@@ -1351,40 +1351,61 @@ let state = defaultState();
 
 function saveGame() {
   state.lastSave = Date.now();
-  try {
-    const payload = JSON.stringify(state);
-    localStorage.setItem('lastSmithSave', payload);
-    localStorage.setItem('lastSmithSaveBackup', payload);
-  } catch(e) {}
+  const saveString = JSON.stringify(state);
+  
+  // Если игра открыта в Telegram и есть CloudStorage
+  if (window.Telegram?.WebApp?.CloudStorage) {
+    // Сохраняем в облако
+    Telegram.WebApp.CloudStorage.setItem('lastSmithSave', saveString, (err, success) => {
+      if (err) console.error('Ошибка облачного сохранения', err);
+    });
+  } else {
+    // Резервный вариант, если открыто в обычном браузере
+    try { localStorage.setItem('lastSmithSave', saveString); } catch(e) {}
+  }
 }
-function loadGame() {
-  try {
-    let s = localStorage.getItem('lastSmithSave');
-    if (!s) s = localStorage.getItem('lastSmithSaveBackup');
-    if (!s) return false;
-    const parsed = JSON.parse(s);
-    const def = defaultState();
-    state = Object.assign(def, parsed);
-    state.resources = Object.assign({}, def.resources, parsed.resources || {});
-    state.eggs = parsed.eggs || {};
-    state.monsters = Array.isArray(parsed.monsters) ? parsed.monsters : [];
-    state.weapons = Array.isArray(parsed.weapons) ? parsed.weapons : [];
-    state.incubator = Array.isArray(parsed.incubator) ? parsed.incubator : [];
-    state.digging = Array.isArray(parsed.digging) ? parsed.digging : [];
-    state.machines = Array.isArray(parsed.machines) ? parsed.machines : [];
-    state.weaponCollection = parsed.weaponCollection || {};
-    state.eventBossesCleared = parsed.eventBossesCleared || {};
-    if (typeof state.uidCounter !== 'number' || !isFinite(state.uidCounter) || state.uidCounter < 1) {
-      const maxUid = Math.max(0,
-        ...state.monsters.map(m => m.uid || 0),
-        ...state.weapons.map(w => w.uid || 0),
-        ...state.machines.map(m => m.uid || 0)
-      );
-      state.uidCounter = maxUid + 1;
+function loadGameAsync() {
+  return new Promise((resolve) => {
+    // Функция для обработки полученной строки
+    const processSave = (s) => {
+      if (!s) return resolve(false);
+      try {
+        const parsed = JSON.parse(s);
+        const def = defaultState();
+        state = Object.assign(def, parsed);
+        state.resources = Object.assign({}, def.resources, parsed.resources || {});
+        state.eggs = parsed.eggs || {};
+        state.monsters = Array.isArray(parsed.monsters) ? parsed.monsters : [];
+        state.weapons = Array.isArray(parsed.weapons) ? parsed.weapons : [];
+        state.incubator = Array.isArray(parsed.incubator) ? parsed.incubator : [];
+        state.digging = Array.isArray(parsed.digging) ? parsed.digging : [];
+        state.machines = Array.isArray(parsed.machines) ? parsed.machines : [];
+        state.weaponCollection = parsed.weaponCollection || {};
+        
+        if (typeof state.uidCounter !== 'number' || !isFinite(state.uidCounter) || state.uidCounter < 1) {
+          const maxUid = Math.max(0,
+            ...state.monsters.map(m => m.uid || 0),
+            ...state.weapons.map(w => w.uid || 0),
+            ...state.machines.map(m => m.uid || 0)
+          );
+          state.uidCounter = maxUid + 1;
+        }
+        resolve(true);
+      } catch(e) {
+        resolve(false);
+      }
+    };
+
+    if (window.Telegram?.WebApp?.CloudStorage) {
+      // Читаем из облака
+      Telegram.WebApp.CloudStorage.getItem('lastSmithSave', (err, value) => {
+        processSave(value);
+      });
+    } else {
+      // Читаем из памяти браузера
+      processSave(localStorage.getItem('lastSmithSave'));
     }
-    if (typeof state.snowflakes !== 'number') state.snowflakes = 0;
-    return true;
-  } catch(e) { return false; }
+  });
 }
 
 /* ===== СПРАЙТЫ ===== */
@@ -3388,8 +3409,8 @@ setInterval(() => { saveGame(); }, 10000);
 setInterval(() => { addSessionTime(1); }, 1000);
 
 /* ===== ИНИЦИАЛИЗАЦИЯ ===== */
-function init() {
-  const loaded = loadGame();
+async function init() {
+  const loaded = await loadGameAsync();
   if (loaded && state.started) {
     document.getElementById('prologScreen').classList.add('hidden');
     if (!state.xp) state.xp = 0;
