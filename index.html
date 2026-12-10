@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Последний Кузнец</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -12,6 +13,7 @@
     --line:#4a3a24; --line-bright:#6b5436;
     --gold:#c9a44a; --gold-dim:#7a6430; --rust:#a8503a;
     --text:#d8c9a8; --text-dim:#8a7a5a; --green:#6a8a4a; --relic:#d4a017;
+    --ice:#8fd8ff; --ice-deep:#3a7aa8; --snow:#e8f4ff;
   }
   html,body { width:100%; height:100%; overflow:hidden; background:var(--bg);
     font-family:'VT323',monospace; color:var(--text); font-size:18px;
@@ -24,13 +26,14 @@
   #app { width:100%; height:100%; max-width:860px; margin:0 auto;
     display:flex; flex-direction:column; border-left:2px solid var(--line);
     border-right:2px solid var(--line); position:relative; z-index:1; }
-  #resources { display:grid; grid-template-columns:repeat(5,1fr); background:var(--bg2);
+  #resources { display:grid; grid-template-columns:repeat(6,1fr); background:var(--bg2);
     border-bottom:2px solid var(--line-bright); padding:10px 0; flex-shrink:0; }
   .res { text-align:center; padding:4px; position:relative; }
   .res::after { content:''; position:absolute; right:0; top:20%; bottom:20%; width:1px; background:var(--line); }
   .res:last-child::after { display:none; }
-  .res-label { font-size:12px; color:var(--text-dim); letter-spacing:2px; text-transform:uppercase; }
-  .res-val { font-size:22px; color:var(--gold); letter-spacing:1px; }
+  .res-label { font-size:11px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase; }
+  .res-val { font-size:20px; color:var(--gold); letter-spacing:1px; }
+  .res-val.ice { color:var(--ice); }
   #titleBar { padding:12px 18px; border-bottom:2px solid var(--line-bright);
     display:flex; justify-content:space-between; align-items:center;
     background:var(--bg2); flex-shrink:0; cursor:pointer; gap:10px; }
@@ -58,6 +61,7 @@
     background: var(--rust); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
   .block-header .bh-icon.gold::before { background: var(--gold); }
   .block-header .bh-icon.green::before { background: var(--green); }
+  .block-header .bh-icon.ice::before { background: var(--ice); }
   .block-header .bh-count { margin-left: auto; font-size: 15px;
     color: var(--text-dim); letter-spacing: 1px; }
   .block.empty { border-style: dashed; border-color: var(--line); opacity: 0.85; }
@@ -85,6 +89,8 @@
   .m-card.legend { border-color:var(--gold);
     box-shadow: inset 0 0 0 1px var(--bg), inset 0 0 0 2px var(--line), 0 0 12px rgba(201,164,74,0.3); }
   .m-card.legend::before { content:'✦'; position:absolute; top:3px; right:6px; color:var(--gold); font-size:14px; }
+  .m-card.event { border-color:var(--ice); box-shadow: inset 0 0 0 1px var(--bg), inset 0 0 0 2px var(--line), 0 0 14px rgba(143,216,255,0.5); }
+  .m-card.event::before { content:'❄'; position:absolute; top:3px; right:6px; color:var(--ice); font-size:14px; }
   .m-card.relic { border-color:var(--relic);
     box-shadow: inset 0 0 0 1px var(--bg), inset 0 0 0 2px var(--line), 0 0 20px rgba(212,160,23,0.6);
     animation:relicPulse 2s infinite; }
@@ -119,6 +125,8 @@
   .btn:disabled { opacity:0.3; cursor:not-allowed; }
   .btn.big { font-size:20px; padding:16px 32px; }
   .btn.small { padding:8px 14px; min-height:40px; font-size:14px; }
+  .btn.ice { border-color:var(--ice-deep); color:var(--ice); }
+  .btn.ice:hover { background:var(--ice-deep); color:#fff; }
   #tabs { flex-shrink:0; background:var(--bg2); border-top:2px solid var(--line-bright); }
   .tab-row { display:flex; }
   .tab-row.main { border-bottom:1px solid var(--line); }
@@ -127,13 +135,16 @@
     text-transform:uppercase; position:relative; display:flex; flex-direction:column;
     align-items:center; justify-content:center; gap:2px; transition:all 0.15s; min-height:56px; }
   .tab:last-child { border-right:none; }
-  .tab-row.main .tab { padding:14px 4px; font-size:15px; font-weight:bold; }
+  .tab-row.main .tab { padding:14px 4px; font-size:14px; font-weight:bold; }
   .tab-row.sub .tab { padding:12px 4px; font-size:14px; }
   .tab.active { color:var(--gold); background:var(--panel2); }
   .tab-row.main .tab.active { transform:translateY(-6px);
     box-shadow:0 -4px 12px rgba(201,164,74,0.25); border-top:2px solid var(--gold); z-index:2; }
   .tab-row.main .tab.active::before { content:'◆'; position:absolute; top:2px;
     left:50%; transform:translateX(-50%); font-size:8px; color:var(--gold); }
+  .tab.event-tab.active { color:var(--ice); border-top-color:var(--ice);
+    box-shadow:0 -4px 12px rgba(143,216,255,0.35); }
+  .tab.event-tab.active::before { content:'❄'; color:var(--ice); }
   .tab-label { font-size:inherit; }
   .tab-hint { font-size:11px; color:var(--text-dim); }
   .tab.active .tab-hint { color:var(--gold-dim); }
@@ -144,8 +155,10 @@
     padding:22px; width:100%; max-width:520px; max-height:90vh; overflow-y:auto;
     position:relative; box-shadow:0 0 30px rgba(0,0,0,0.8), inset 0 0 0 2px var(--bg);
     border-radius:2px; -webkit-overflow-scrolling:touch; }
+  .modal-content.ice { border-color:var(--ice-deep); box-shadow:0 0 40px rgba(143,216,255,0.4), inset 0 0 0 2px var(--bg); }
   .modal h2 { color:var(--gold); font-size:24px; letter-spacing:3px;
     margin-bottom:16px; text-align:center; border-bottom:1px solid var(--line); padding-bottom:10px; }
+  .modal.ice h2 { color:var(--ice); }
   .close-btn { position:absolute; top:10px; right:12px; background:transparent;
     border:1px solid var(--line-bright); color:var(--text); width:40px; height:40px;
     font-size:22px; cursor:pointer; font-family:'VT323',monospace; border-radius:2px; }
@@ -157,12 +170,14 @@
   .big-sprite { display:flex; justify-content:center; margin:12px 0 18px; }
   .big-sprite canvas { image-rendering:pixelated; width:160px; height:160px;
     border:2px solid var(--line-bright); background:var(--bg); padding:8px; }
+  .big-sprite canvas.ice { border-color:var(--ice-deep); background:#0a1a26; }
   .detail-row { display:flex; justify-content:space-between; padding:10px 0;
     border-bottom:1px solid var(--line); font-size:16px; gap:12px; }
   .detail-row .label { color:var(--text-dim); flex-shrink:0; }
   .detail-row .value { color:var(--gold); text-align:right; }
   .lore { font-size:15px; color:var(--text-dim); line-height:1.5; padding:14px;
     background:var(--bg2); border-left:3px solid var(--rust); margin:14px 0; font-style:italic; }
+  .lore.ice { border-left-color:var(--ice-deep); }
   .chance-row { display:flex; justify-content:space-between; align-items:center;
     padding:10px 14px; margin-bottom:6px; background:var(--bg2);
     border-left:3px solid var(--line-bright); font-size:15px; }
@@ -217,6 +232,7 @@
     overflow:hidden; text-overflow:ellipsis; }
   .toast.relic { border-color:var(--relic); color:var(--relic);
     box-shadow:0 0 30px rgba(212,160,23,0.7); }
+  .toast.ice { border-color:var(--ice); color:var(--ice); box-shadow:0 0 30px rgba(143,216,255,0.7); }
   @keyframes toastIn { from{transform:translateY(-20px);opacity:0} to{transform:translateY(0);opacity:1} }
   .egg-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:12px; }
   .egg-card { background:var(--bg2); border:2px solid var(--line-bright);
@@ -229,6 +245,7 @@
   .egg-card.rare { border-color:#4a7a7a; }
   .egg-card.legend { border-color:var(--gold); }
   .egg-card.relic-egg { border-color:var(--relic); box-shadow:0 0 15px rgba(212,160,23,0.5); }
+  .egg-card.event-egg { border-color:var(--ice); box-shadow:0 0 15px rgba(143,216,255,0.5); }
   .egg-card.relic-egg .egg-sprite canvas { filter: drop-shadow(0 0 6px rgba(212,160,23,0.8)); }
   .egg-card .egg-sprite { width:56px; height:56px; margin-bottom:6px; }
   .egg-card .egg-sprite canvas { image-rendering:pixelated; width:100%; height:100%; }
@@ -273,20 +290,26 @@
   .arena-wave.locked { opacity:0.4; cursor:not-allowed; border-left-color:var(--line); }
   .arena-wave.selected { border-left-color:var(--gold); background:var(--panel2); box-shadow:inset 0 0 0 1px var(--gold-dim); }
   .arena-wave.cleared { border-left-color:var(--green); }
+  .arena-wave.event-wave { border-left-color:var(--ice-deep); }
+  .arena-wave.event-wave:hover { border-left-color:var(--ice); }
+  .arena-wave.event-wave.selected { border-left-color:var(--ice); box-shadow:inset 0 0 0 1px var(--ice-deep); }
   .arena-wave .info { flex:1; }
   .arena-wave .title { font-size:17px; color:var(--text); }
   .arena-wave .sub { font-size:13px; color:var(--text-dim); margin-top:2px; }
   .arena-wave .reward { font-size:13px; color:var(--gold); margin-top:2px; }
+  .arena-wave.event-wave .reward { color:var(--ice); }
   .arena-actions { margin-top:12px; }
   .arena-actions .btn { width:100%; padding:14px; font-size:18px; }
   #battleScreen { position:fixed; inset:0; z-index:1500; background:rgba(10,7,4,0.97);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     padding:16px; overflow-y:auto; }
+  #battleScreen.ice { background:rgba(6,18,26,0.97); }
   #battleScreen.hidden { display:none; }
   .battle-wrap { width:100%; max-width:560px; display:flex; flex-direction:column; gap:14px; }
   .battle-stage { display:flex; justify-content:space-between; align-items:flex-end;
     gap:10px; padding:16px 8px; background:var(--bg2); border:2px solid var(--line-bright);
     border-radius:2px; position:relative; min-height:200px; }
+  .battle-stage.ice { background:linear-gradient(180deg,#0e2230,#0a1a26); border-color:var(--ice-deep); }
   .battle-fighter { display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; min-width:0; }
   .battle-fighter .sprite-box { width:90px; height:90px; position:relative; }
   .battle-fighter .sprite-box canvas { width:100%; height:100%; image-rendering:pixelated; }
@@ -297,6 +320,7 @@
     position:relative; overflow:hidden; border-radius:2px; }
   .battle-hp-fill { height:100%; background:linear-gradient(90deg,var(--rust),#ff6b35); transition:width 0.4s; }
   .battle-hp-fill.enemy { background:linear-gradient(90deg,#5a1a10,#a8503a); }
+  .battle-hp-fill.ice { background:linear-gradient(90deg,var(--ice-deep),var(--ice)); }
   .battle-hp-text { font-size:12px; color:var(--text-dim); text-align:center; }
   .battle-vs { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
     font-size:22px; color:var(--gold); letter-spacing:2px; opacity:0.5; pointer-events:none; }
@@ -312,6 +336,7 @@
   }
   .battle-log { background:var(--bg2); border:2px solid var(--line); padding:12px;
     height:110px; overflow-y:auto; font-size:14px; line-height:1.5; border-radius:2px; }
+  .battle-log.ice { background:#0a1a26; border-color:var(--ice-deep); }
   .battle-log .battle-msg { padding:3px 0; border-bottom:1px dashed var(--line); }
   .battle-log .battle-msg:last-child { border-bottom:none; }
   .battle-msg.player { color:var(--green); }
@@ -355,6 +380,30 @@
   .dig-choice .dc-req { font-size:13px; color:var(--text-dim); }
   .dig-choice .dc-rate { font-size:14px; color:var(--gold); }
   .hidden { display:none !important; }
+  /* streak / leaderboard / goal / ref */
+  .streak-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px; }
+  .streak-day { background:var(--bg2); border:2px solid var(--line); border-radius:2px;
+    padding:8px 4px; text-align:center; font-size:13px; }
+  .streak-day.claimed { border-color:var(--green); color:var(--green); }
+  .streak-day.today { border-color:var(--gold); color:var(--gold); box-shadow:0 0 10px rgba(201,164,74,0.4); }
+  .streak-day .sd-num { font-size:11px; color:var(--text-dim); }
+  .streak-day.claimed .sd-num, .streak-day.today .sd-num { color:inherit; }
+  .leader-row { display:flex; align-items:center; gap:10px; padding:10px 14px;
+    background:var(--bg2); border-left:3px solid var(--line-bright);
+    margin-bottom:6px; border-radius:2px; font-size:16px; }
+  .leader-row.me { border-left-color:var(--gold); background:var(--panel2); }
+  .leader-row .lr-place { color:var(--gold); width:28px; font-weight:bold; }
+  .leader-row .lr-name { flex:1; color:var(--text); }
+  .leader-row .lr-score { color:var(--gold); }
+  .goal-box { background:var(--bg2); border-left:4px solid var(--ice-deep);
+    padding:14px; border-radius:2px; margin-bottom:10px; }
+  .goal-box .goal-title { color:var(--ice); font-size:16px; margin-bottom:4px; }
+  .goal-box .goal-desc { color:var(--text-dim); font-size:14px; }
+  .ref-box { background:var(--bg2); border:1px solid var(--line-bright);
+    padding:12px; border-radius:2px; margin-top:10px; }
+  .ref-link { background:var(--bg); border:1px dashed var(--line-bright);
+    padding:8px 10px; font-size:13px; color:var(--gold); word-break:break-all;
+    margin:8px 0; border-radius:2px; }
   @media (max-width:520px) {
     html,body { font-size:17px; }
     #main { padding:12px 12px; padding-bottom:190px; }
@@ -364,13 +413,13 @@
     .m-name { font-size:15px; min-height:30px; }
     .m-stats { font-size:12px; }
     .search-bar input { font-size:16px; padding:10px 12px; }
-    .tab-row.main .tab { font-size:13px; letter-spacing:1px; padding:12px 2px; }
+    .tab-row.main .tab { font-size:12px; letter-spacing:1px; padding:12px 2px; }
     .tab-row.sub .tab { font-size:13px; padding:10px 2px; }
     .tab-hint { display:none; }
     .title-text { font-size:17px; letter-spacing:2px; }
     .hud { font-size:13px; }
-    .res-label { font-size:10px; letter-spacing:1px; }
-    .res-val { font-size:19px; }
+    .res-label { font-size:9px; letter-spacing:0; }
+    .res-val { font-size:17px; }
     .battle-stage { min-height:180px; padding:12px 4px; }
     .battle-fighter .sprite-box { width:70px; height:70px; }
     .battle-log { height:90px; font-size:13px; }
@@ -404,6 +453,7 @@
     <div class="res"><div class="res-label">Металл</div><div class="res-val" id="resMetal">0</div></div>
     <div class="res"><div class="res-label">Крист.</div><div class="res-val" id="resCrystal">0</div></div>
     <div class="res"><div class="res-label">Энерг.</div><div class="res-val" id="resEnergy">0</div></div>
+    <div class="res"><div class="res-label">❄ Снеж.</div><div class="res-val ice" id="resSnowflakes">0</div></div>
   </div>
   <div id="titleBar" onclick="titleTap()">
     <div class="title-text" id="titleText">ОБИТАТЕЛИ / ЯЙЦА</div>
@@ -420,6 +470,7 @@
           <option value="rare">Редкий</option>
           <option value="legend">Легендарный</option>
           <option value="relic">Реликт</option>
+          <option value="event">Ивентовый</option>
         </select>
       </div>
       <div class="block" id="blockMonsters">
@@ -459,6 +510,26 @@
         <div class="arena-actions">
           <button class="btn" id="arenaStartBtn" onclick="startArenaBattle()" disabled>В БОЙ</button>
         </div>
+      </div>
+    </div>
+    <div id="viewEvent" class="hidden">
+      <div class="block" style="border-color:var(--ice-deep);box-shadow:0 0 20px rgba(143,216,255,0.15),inset 0 0 0 1px var(--bg)">
+        <div class="block-header" style="color:var(--ice);border-bottom-color:var(--ice-deep)"><span class="bh-icon ice"></span>❄ Зимний ивент · Стужа Пустошей<span class="bh-count" id="eventTimer"></span></div>
+        <div style="color:var(--text-dim);font-size:14px;line-height:1.5;margin-bottom:10px">
+          Победи ледяных боссов — получи <b style="color:var(--ice)">снежинки ❄</b>. За них в лавке ивента покупаются зимние яйца и снежные петы.
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon"></span>Ледяные боссы</div>
+        <div id="eventBosses"></div>
+      </div>
+      <div class="block">
+        <div class="block-header" style="color:var(--ice);border-bottom-color:var(--ice-deep)"><span class="bh-icon ice"></span>Лавка снежинок</div>
+        <div id="eventShop"></div>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon ice"></span>Мои снежные петы<span class="bh-count" id="eventMonCount">0</span></div>
+        <div class="monster-grid" id="eventMonsterGrid"></div>
       </div>
     </div>
     <div id="viewForge" class="hidden">
@@ -512,6 +583,7 @@
             <option value="rare">Редкий</option>
             <option value="legend">Легендарный</option>
             <option value="relic">Реликт</option>
+            <option value="event">Ивентовый</option>
           </select>
         </div>
         <div class="section">Коллекция обитателей</div>
@@ -547,6 +619,35 @@
         <div class="detail-row"><span class="label">В игре:</span><span class="value" id="profTime">0 мин</span></div>
         <div class="detail-row"><span class="label">Собрано петов:</span><span class="value" id="profPets">0</span></div>
         <div class="detail-row"><span class="label">Скрафчено оружия:</span><span class="value" id="profWeapons">0</span></div>
+        <div class="detail-row"><span class="label">Макс. волна арены:</span><span class="value" id="profMaxWave">0</span></div>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon ice"></span>Цель</div>
+        <div class="goal-box">
+          <div class="goal-title" id="goalTitle">Пройди волну 6 арены</div>
+          <div class="goal-desc" id="goalDesc">Прогресс: 0 / 6</div>
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon gold"></span>Ежедневные награды<span class="bh-count" id="streakCount"></span></div>
+        <div id="streakBox"></div>
+        <div style="margin-top:8px;text-align:center;color:var(--text-dim);font-size:13px">Заходи каждый день — на 7-й получишь легендарное яйцо</div>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon gold"></span>Сундук за оффлайн</div>
+        <div id="offlineChestBox" style="text-align:center"></div>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon"></span>Таблица рекордов<span class="bh-count">ТОП</span></div>
+        <div id="leaderboardBox"></div>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon green"></span>Пригласи друга</div>
+        <div class="ref-box">
+          <div style="color:var(--text-dim);font-size:14px">Приведи друга — вы оба получите награду. Отправь ему ссылку:</div>
+          <div class="ref-link" id="refLink">—</div>
+          <button class="btn" style="width:100%;padding:12px" onclick="shareRef()">Поделиться</button>
+        </div>
       </div>
       <div class="block">
         <div class="block-header gold">Твоя коллекция</div>
@@ -565,6 +666,7 @@
       <div class="tab active" data-view="monsters" onclick="switchView('monsters')"><div class="tab-label">ОБИТАТЕЛИ</div><div class="tab-hint">яйца</div></div>
       <div class="tab" data-view="dig" onclick="switchView('dig')"><div class="tab-label">КОПАТЬ</div><div class="tab-hint">добыча</div></div>
       <div class="tab" data-view="arena" onclick="switchView('arena')"><div class="tab-label">АРЕНА</div><div class="tab-hint">бой</div></div>
+      <div class="tab event-tab" data-view="event" onclick="switchView('event')"><div class="tab-label">❄ ИВЕНТ</div><div class="tab-hint">зима</div></div>
       <div class="tab" data-view="forge" onclick="switchView('forge')"><div class="tab-label">КУЗНЯ</div><div class="tab-hint">крафт</div></div>
     </div>
     <div class="tab-row sub">
@@ -645,11 +747,25 @@
   <div class="modal-content">
     <button class="close-btn" onclick="closeModal('nameModal')">×</button>
     <h2>Сменить имя</h2>
-    <input type="text" id="newNameInput" placeholder="Твоё новое имя" style="width:100%; padding:12px; background:var(--bg2); border:2px solid var(--line); color:var(--gold); font-family:'VT323'; font-size:20px; text-align:center; margin-bottom:10px">
+    <input type="text" id="newNameInput" placeholder="Твоё новое имя" maxlength="15" style="width:100%; padding:12px; background:var(--bg2); border:2px solid var(--line); color:var(--gold); font-family:'VT323'; font-size:20px; text-align:center; margin-bottom:10px">
     <div style="text-align:center; color:var(--text-dim); font-size:14px; margin-bottom:10px">Стоимость: <span id="nameCost" style="color:var(--gold)">Бесплатно</span></div>
     <button class="btn primary" style="width:100%; padding:14px" onclick="confirmNameChange()">Сменить</button>
   </div>
 </div>
+
+<div class="modal hidden" id="subscribeModal">
+  <div class="modal-content ice">
+    <button class="close-btn" onclick="closeModal('subscribeModal')">×</button>
+    <h2 style="color:var(--ice)">❄ Зимний подарок</h2>
+    <div style="text-align:center;font-size:16px;line-height:1.5;margin-bottom:16px">
+      Подпишись на канал игры и получи <b style="color:var(--gold)">легендарное яйцо</b> в подарок!<br>
+      <span style="color:var(--text-dim);font-size:14px">(награда выдаётся один раз)</span>
+    </div>
+    <button class="btn ice" style="width:100%;padding:14px;margin-bottom:8px" onclick="openSubscribeLink()">Подписаться на канал</button>
+    <button class="btn" style="width:100%;padding:14px" onclick="claimSubscribeReward()">Я подписался — забрать яйцо</button>
+  </div>
+</div>
+
 <div id="adminPanel" class="hidden">
   <div class="admin-content">
     <h2>⚙ АДМИН-ПАНЕЛЬ</h2>
@@ -662,6 +778,7 @@
         <input type="number" id="admCrystal" placeholder="Кристалл" value="50">
         <input type="number" id="admEnergy" placeholder="Энергия" value="100">
         <input type="number" id="admGold" placeholder="Золото" value="1000">
+        <input type="number" id="admSnow" placeholder="Снежинки" value="100">
       </div>
       <button class="admin-btn" onclick="adminGiveAll()">+ Выдать все ресурсы</button>
       <button class="admin-btn" onclick="adminFillAll()">Заполнить всё по 9999</button>
@@ -674,7 +791,7 @@
       <button class="admin-btn" onclick="adminSetLevel()">Установить уровень</button>
     </div>
     <div class="admin-section">
-      <div class="admin-label">Яйца</div>
+      <div class="admin-label">Яйца (обычные)</div>
       <select id="adminEggType">
         <option value="common">Обычное яйцо</option>
         <option value="uncommon">Необычное яйцо</option>
@@ -684,6 +801,15 @@
       </select>
       <input type="number" id="admEggCount" placeholder="Количество" value="1" style="margin-bottom:8px">
       <button class="admin-btn" onclick="adminGiveEgg()">Дать выбранное яйцо</button>
+    </div>
+    <div class="admin-section">
+      <div class="admin-label">Яйца (ивент)</div>
+      <select id="adminEventEggType">
+        <option value="snow">Снежное яйцо</option>
+        <option value="frost">Морозное яйцо</option>
+      </select>
+      <input type="number" id="admEventEggCount" placeholder="Количество" value="1" style="margin-bottom:8px">
+      <button class="admin-btn" onclick="adminGiveEventEgg()">Дать выбранное ивент-яйцо</button>
     </div>
     <div class="admin-section">
       <div class="admin-label">Обитатель</div>
@@ -737,9 +863,31 @@
 <div id="toasts"></div>
 <script>
 /* =========================================================================
-   ПОСЛЕДНИЙ КУЗНЕЦ — v2.1 (исправлены баги: uidCounter, XP, loadGame,
-   реликт-спрайты, фильтр коллекции, волны, оффлайн, заголовок equipModal)
+   ПОСЛЕДНИЙ КУЗНЕЦ — v3 (зимний ивент, профиль, streak, лидерборд, реф)
    ========================================================================= */
+
+/* ===== TELEGRAM ===== */
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+function tgUserName() {
+  try {
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const u = tg.initDataUnsafe.user;
+      return u.first_name || u.username || 'Безымянный Кузнец';
+    }
+  } catch(e) {}
+  return null;
+}
+function tgUserId() {
+  try {
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) return String(tg.initDataUnsafe.user.id);
+  } catch(e) {}
+  return 'local';
+}
+if (tg) { try { tg.ready(); tg.expand(); } catch(e) {} }
+
+/* ===== КОНФИГ (замени на свои) ===== */
+const SUBSCRIBE_CONFIG = { channel: 'https://t.me/your_channel', rewardEgg: 'legend' };
+const REF_CONFIG = { baseUrl: 'https://t.me/your_bot?start=ref_' };
 
 /* ===== ПРОЛОГ ===== */
 const PROLOG_SCENES = [
@@ -917,6 +1065,16 @@ const MONSTERS_DATA = [
   { id:40, name:'Первый', sprite:'GUARDIAN2', rarity:'legend', atk:800, wrk:200, lore:'Первый конструкт первого кузнеца. Видел рождение мира и его гибель.' }
 ];
 
+/* ===== ИВЕНТОВЫЕ ПЕТЫ (зимние) ===== */
+const EVENT_MONSTERS = [
+  { id:101, name:'Снежок', sprite:'SNOWBALL', rarity:'event', atk:20, wrk:20, lore:'Маленький снеговичок, оживлённый магией зимы. Любит кататься с горок.', event:true },
+  { id:102, name:'Морозко', sprite:'FROST', rarity:'event', atk:60, wrk:35, lore:'Дух мороза. Дышит холодом, замораживает воду в кристаллы.', event:true },
+  { id:103, name:'Ледянка', sprite:'ICE_GOLEM', rarity:'event', atk:80, wrk:50, lore:'Голем из вечного льда. Медлителен, но сокрушает всё на пути.', event:true },
+  { id:104, name:'Пурга', sprite:'BLIZZARD', rarity:'event', atk:130, wrk:60, lore:'Снежный вихрь с глазами. Сбивает с пути даже опытных путников.', event:true },
+  { id:105, name:'Дед Мороз', sprite:'SANTA', rarity:'event', atk:260, wrk:100, lore:'Сам повелитель зимы. Приносит подарки тем, кто смел и силён.', event:true }
+];
+const ALL_MONSTERS = MONSTERS_DATA.concat(EVENT_MONSTERS);
+
 /* ===== СПРАЙТЫ ===== */
 const SPRITES = {
   SLIME: ["................","................","......2222......","....22aaaa22....","...2aaaaaaaa2...","..2aabaaaabaa2..","..2aaaaaaaaaa2..","..2aabaaaabaa2..","...2aaaaaaaa2...","....2aabbaa2....","...3aaaaaaaa3...","..3aaaaaaaaaa3..","..3aaaaaaaaaa3..","..333333333333..","...3.........3..","................"],
@@ -959,7 +1117,13 @@ const SPRITES = {
   MINOTAUR2: ["..11........11..",".1aa1......1aa1.",".1a2a1....1a2a1.","..1a2a1111a2a1..","...1a22222a1....","...1a2b22b2a1...","...1aa2222aa1...","..1aa211112aa1..",".1aa1.1aa1.1aa1.",".1a1..1aa1..1a1.",".1a1..1aa1..1a1.",".1aa1.1aa1.1aa1.","..1aa1aa1aa1....","...1aa1111aa1...","...11......11...","................"],
   WRAITH2: ["......1111......",".....1aaaa1.....","....1abbbba1....","...1ab2222ba1...","...1ab2bb2ba1...","...1ab2222ba1...","..1aab2222baa1..","..1aab2222baa1..","..1aab2222baa1..","..1aab2222baa1..","..1aab2222baa1..","...1aab22baa1...","....1aabbaa1....","...1a1.aa.1a1...","...11..11..11...","................"],
   HYDRA2: ["..1....1....1...",".1a1..1a1..1a1..",".1aa11aa11aa1...","..1a2aaaa2a1....","...1a2222a1.....","...1ab22ba1.....","...1a2bb2a1.....","..1a222222a1....","..1ab2222ba1....","..1ab2222ba1....","...1a2222a1.....","...1a2222a1.....","..1aa2222aa1....",".1a1.1aa1.1a1...",".11..1aa1..11...",".....11.11......"],
-  GUARDIAN2: ["................","...1111111111...","..1aaaaaaaaaa1..",".1abbbbbbbbbba1.",".1ab11111111ba1.",".1ab1b2222b1ba1.",".1ab1b2222b1ba1.",".1ab11111111ba1.",".1abbbbbbbbbba1.",".1a2222222222a1.","1aa2222222222aa1","1a222222222222a1","1aa2222222222aa1",".1aa22222222aa1.","..1aa1aa1aa1aa1.","..11.11.11.11.11"]
+  GUARDIAN2: ["................","...1111111111...","..1aaaaaaaaaa1..",".1abbbbbbbbbba1.",".1ab11111111ba1.",".1ab1b2222b1ba1.",".1ab1b2222b1ba1.",".1ab11111111ba1.",".1abbbbbbbbbba1.",".1a2222222222a1.","1aa2222222222aa1","1a222222222222a1","1aa2222222222aa1",".1aa22222222aa1.","..1aa1aa1aa1aa1.","..11.11.11.11.11"],
+  /* EVENT SPRITES */
+  SNOWBALL: ["................","................",".....111111.....","....1aaaaaa1....","...1aaaaaaaa1...","..1abaaaaaaba1..","..1abaaaaaaba1..","...1aaaaaaaa1...","....1abbbba1....",".....1aaaa1.....","....11111111....","....1aaaaaa1....","....1aaaaaa1....","....11aaaa11....",".....111111.....","................"],
+  FROST: ["................","......1111......",".....1aaaa1.....","....1abbbba1....","...1ab2222ba1...","...1ab2bb2ba1...","...1ab2222ba1...","..1aab2222baa1..","..1aab2222baa1..","..1aab2222baa1..","..1aab2222baa1..","...1aab22baa1...","....1aabbaa1....","...1a1.aa.1a1...","...11..11..11...","................"],
+  ICE_GOLEM: ["................","....11111111....","...1aaaaaaaa1...","..1abbbbbbbba1..","..1ab111111ba1..","..1ab1b22b1ba1..","..1ab1b22b1ba1..","..1ab111111ba1..","..1abbbbbbbba1..","..1a22222222a1..",".1aa22222222aa1.",".1a2222222222a1.",".1aa22222222aa1.","..1aa222222aa1..","...1aa1aa1aa1...","...11.11.11.11.."],
+  BLIZZARD: ["................",".....1....1.....","....1a1..1a1....","...1aa1..1aa1...","..1a2a1..1a2a1..","...1aa1111aa1...","....1aaaaaa1....","....1ab22ba1....","....1ab22ba1....",".....1aaaa1.....","....11aaaa11....","...1a1.1a.1a1...","...11..11..11...","......1aa1......",".......11.......","................"],
+  SANTA: ["................",".....111111.....","....1aaaaaa1....","...1aaaaaaaa1...","...1a2aaaa2a1...","...1aaaaaaaa1...","...1a2aaaa2a1...","...1aa2222aa1...","..1aa111111aa1..",".1aa1bbbbbb1aa1.",".1a1.bbbbbb.1a1.",".1a1.bbbbbb.1a1.",".1aa1bbbbbb1aa1.","..1aa1bbbb1aa1..","...11.1111.11...","......1aa1......"]
 };
 
 /* ===== ПАЛИТРЫ ===== */
@@ -974,6 +1138,8 @@ const PALETTES = {
   EGG_RARE: { '1':'#4a7a7a', 'a':'#6aaaaa' },
   EGG_LEGEND: { '1':'#a87628', 'a':'#d4a017' },
   EGG_RELIC: { '1':'#d4a017', 'a':'#ffe08a' },
+  EGG_SNOW: { '1':'#3a7aa8', 'a':'#8fd8ff' },
+  EGG_FROST: { '1':'#1a3a5a', 'a':'#4ecdc4' },
   RELIC_OVERRIDE: { '1':'#8a6a1a', '2':'#a87628', '3':'#c9a44a', 'a':'#d4a017', 'b':'#ffe08a' },
   TOAD: { '1':'#2a3a1a', '2':'#5a7a3a', 'a':'#7aa850', 'b':'#1a130c' },
   BEETLE: { '1':'#3a2010', '2':'#6a4a28', 'a':'#8a6a3a', 'b':'#1a130c' },
@@ -1009,7 +1175,13 @@ const PALETTES = {
   MINOTAUR2: { '1':'#4a2a1a', '2':'#8a5a3a', 'a':'#ba8a5a', 'b':'#1a130c' },
   WRAITH2: { '1':'#2a2a4a', '2':'#4a4a7a', 'a':'#7a7aaa', 'b':'#1a130c' },
   HYDRA2: { '1':'#1a3a1a', '2':'#3a6a3a', 'a':'#5a9a5a', 'b':'#1a130c' },
-  GUARDIAN2: { '1':'#3a2a5a', '2':'#6a5a8a', 'a':'#9a8aba', 'b':'#d4c8ff' }
+  GUARDIAN2: { '1':'#3a2a5a', '2':'#6a5a8a', 'a':'#9a8aba', 'b':'#d4c8ff' },
+  /* EVENT */
+  SNOWBALL: { '1':'#3a7aa8', 'a':'#e8f4ff', 'b':'#1a3a5a' },
+  FROST: { '1':'#3a7aa8', '2':'#8fd8ff', 'a':'#e8f4ff', 'b':'#1a3a5a' },
+  ICE_GOLEM: { '1':'#3a7aa8', '2':'#6ab8e8', 'a':'#a8e0ff', 'b':'#1a3a5a' },
+  BLIZZARD: { '1':'#3a7aa8', '2':'#8fd8ff', 'a':'#c8e8ff', 'b':'#ff6b35' },
+  SANTA: { '1':'#8a1a1a', '2':'#e8f4ff', 'a':'#c8a890', 'b':'#1a1a2a' }
 };
 
 const EGGS = {
@@ -1017,7 +1189,9 @@ const EGGS = {
   uncommon: { name:'Необычное яйцо', rarity:'uncommon', time:60, pal:'EGG_UNCOMMON' },
   rare: { name:'Редкое яйцо', rarity:'rare', time:180, pal:'EGG_RARE' },
   legend: { name:'Легендарное яйцо', rarity:'legend', time:300, pal:'EGG_LEGEND' },
-  relic: { name:'Реликтовое яйцо', rarity:'relic', time:600, pal:'EGG_RELIC' }
+  relic: { name:'Реликтовое яйцо', rarity:'relic', time:600, pal:'EGG_RELIC' },
+  snow: { name:'Снежное яйцо', rarity:'event', time:120, pal:'EGG_SNOW' },
+  frost: { name:'Морозное яйцо', rarity:'event', time:300, pal:'EGG_FROST' }
 };
 
 const EGG_TABLES = {
@@ -1025,10 +1199,12 @@ const EGG_TABLES = {
   uncommon: { common:40, uncommon:45, rare:14, legend:1 },
   rare: { common:0, uncommon:30, rare:55, legend:15 },
   legend: { common:0, uncommon:0, rare:45, legend:55 },
-  relic: { common:0, uncommon:0, rare:30, legend:55 }
+  relic: { common:0, uncommon:0, rare:30, legend:55 },
+  snow: { common:0, uncommon:0, rare:0, legend:0 },
+  frost: { common:0, uncommon:0, rare:0, legend:0 }
 };
 
-const RARITY_NAMES = { common:'Обычный', uncommon:'Необычный', rare:'Редкий', legend:'Легендарный', relic:'Реликт' };
+const RARITY_NAMES = { common:'Обычный', uncommon:'Необычный', rare:'Редкий', legend:'Легендарный', relic:'Реликт', event:'Ивентовый' };
 
 /* ===== ОРУЖИЕ ===== */
 const WEAPONS_DATA = [
@@ -1108,6 +1284,21 @@ const WEAPON_TABLES = {
   relic: { common:0, uncommon:10, rare:50, legend:40 }
 };
 
+/* ===== ИВЕНТ ===== */
+const EVENT_CONFIG = {
+  name: 'Стужа Пустошей',
+  shopEggs: {
+    snow:  { cost: 50,  eggType: 'snow' },
+    frost: { cost: 200, eggType: 'frost' }
+  }
+};
+const EVENT_BOSSES = [
+  { id:'e1', name:'Снеговик', enemy:{ name:'Снеговик-страж', sprite:'SNOWBALL', pal:'SNOWBALL', atk:30, hp:120, event:true }, reward:{ snowflakes:15 }, reqLevel:1 },
+  { id:'e2', name:'Снежный голем', enemy:{ name:'Снежный голем', sprite:'ICE_GOLEM', pal:'ICE_GOLEM', atk:55, hp:260, event:true }, reward:{ snowflakes:30 }, reqLevel:1 },
+  { id:'e3', name:'Пурга', enemy:{ name:'Пурга', sprite:'BLIZZARD', pal:'BLIZZARD', atk:80, hp:450, event:true }, reward:{ snowflakes:55 }, reqLevel:1 },
+  { id:'e4', name:'Дед Мороз', enemy:{ name:'Дед Мороз', sprite:'SANTA', pal:'SANTA', atk:150, hp:900, event:true }, reward:{ snowflakes:120 }, reqLevel:1 }
+];
+
 /* ===== ОПЫТ И УРОВНИ ===== */
 const XP_REWARDS = {
   hatch: 20,
@@ -1115,7 +1306,8 @@ const XP_REWARDS = {
   craftEgg: 5,
   craftMachine: 30,
   release: 5,
-  battleWin: 50
+  battleWin: 50,
+  eventWin: 80
 };
 
 function getXpForLevel(lvl) {
@@ -1141,6 +1333,7 @@ function defaultState() {
     started: false,
     resources: { ore:0, coal:0, metal:0, crystal:0, energy:0 },
     gold: 0, level: 1, xp: 0,
+    snowflakes: 0,
     monsters: [], eggs: {}, incubator: [], weapons: [],
     digging: [], machines: [],
     weaponCollection: {},
@@ -1148,7 +1341,9 @@ function defaultState() {
     totalOre: 0,
     totalCoal: 0,
     arenaMaxWave: 0,
+    eventBossesCleared: {},
     lastSave: 0,
+    lastOfflineCalc: 0,
     uidCounter: 1
   };
 }
@@ -1156,11 +1351,16 @@ let state = defaultState();
 
 function saveGame() {
   state.lastSave = Date.now();
-  try { localStorage.setItem('lastSmithSave', JSON.stringify(state)); } catch(e) {}
+  try {
+    const payload = JSON.stringify(state);
+    localStorage.setItem('lastSmithSave', payload);
+    localStorage.setItem('lastSmithSaveBackup', payload);
+  } catch(e) {}
 }
 function loadGame() {
   try {
-    const s = localStorage.getItem('lastSmithSave');
+    let s = localStorage.getItem('lastSmithSave');
+    if (!s) s = localStorage.getItem('lastSmithSaveBackup');
     if (!s) return false;
     const parsed = JSON.parse(s);
     const def = defaultState();
@@ -1173,6 +1373,7 @@ function loadGame() {
     state.digging = Array.isArray(parsed.digging) ? parsed.digging : [];
     state.machines = Array.isArray(parsed.machines) ? parsed.machines : [];
     state.weaponCollection = parsed.weaponCollection || {};
+    state.eventBossesCleared = parsed.eventBossesCleared || {};
     if (typeof state.uidCounter !== 'number' || !isFinite(state.uidCounter) || state.uidCounter < 1) {
       const maxUid = Math.max(0,
         ...state.monsters.map(m => m.uid || 0),
@@ -1181,6 +1382,7 @@ function loadGame() {
       );
       state.uidCounter = maxUid + 1;
     }
+    if (typeof state.snowflakes !== 'number') state.snowflakes = 0;
     return true;
   } catch(e) { return false; }
 }
@@ -1251,6 +1453,7 @@ function startGame() {
     saveGame();
   }
   updateUI();
+  maybeShowSubscribe();
 }
 
 /* ===== РЕНДЕР ОБИТАТЕЛЕЙ ===== */
@@ -1270,14 +1473,16 @@ function renderMonsters() {
   block.classList.remove('empty');
   let shown = 0;
   state.monsters.forEach(m => {
-    const data = MONSTERS_DATA.find(d => d.id === m.dataId);
+    const data = ALL_MONSTERS.find(d => d.id === m.dataId);
     if (!data) return;
     if (q && !data.name.toLowerCase().includes(q)) return;
-    if (filt && filt !== 'relic' && data.rarity !== filt) return;
+    const rar = data.rarity;
     if (filt === 'relic' && !m.relic) return;
+    if (filt === 'event' && rar !== 'event') return;
+    if (filt && filt !== 'relic' && filt !== 'event' && rar !== filt) return;
     shown++;
     const card = document.createElement('div');
-    card.className = 'm-card ' + (m.relic ? 'relic' : data.rarity);
+    card.className = 'm-card ' + (m.relic ? 'relic' : rar);
     card.onclick = () => openDetail(m.uid);
     const c = document.createElement('canvas');
     drawMonsterSprite(c, data, m.relic, 4);
@@ -1344,7 +1549,7 @@ function renderEggs() {
     const egg = EGGS[k];
     if (!egg) return;
     const card = document.createElement('div');
-    card.className = 'egg-card ' + egg.rarity + (k === 'relic' ? ' relic-egg' : '');
+    card.className = 'egg-card ' + egg.rarity + (k === 'relic' ? ' relic-egg' : '') + (egg.rarity === 'event' ? ' event-egg' : '');
     card.onclick = () => openEggModal(k);
     const c = document.createElement('canvas');
     drawSprite(c, 'EGG', egg.pal, 4);
@@ -1371,14 +1576,19 @@ function openEggModal(type) {
   box.innerHTML = '';
   const order = ['common','uncommon','rare','legend'];
   const names = { common:'Обычный', uncommon:'Необычный', rare:'Редкий', legend:'Легендарный' };
+  let hasAny = false;
   order.forEach(rar => {
     if (table[rar] && table[rar] > 0) {
+      hasAny = true;
       const row = document.createElement('div');
       row.className = 'chance-row ' + rar;
       row.innerHTML = `<span class="chance-name">${names[rar]}</span><span class="chance-val">${table[rar]}%</span>`;
       box.appendChild(row);
     }
   });
+  if (!hasAny) {
+    box.innerHTML = '<div style="color:var(--ice);text-align:center;font-size:15px;padding:8px">❄ Ивентовое яйцо — внутри только снежные петы</div>';
+  }
   document.getElementById('eggModalRelicNote').style.display = (type === 'relic') ? 'block' : 'none';
   document.getElementById('eggModal').classList.remove('hidden');
 }
@@ -1413,8 +1623,8 @@ function hatchEgg(incUid) {
   const result = rollMonsterFromEgg(inc.eggType);
   if (!result) { showToast('Ошибка выпадения'); return; }
   state.monsters.push({ uid: state.uidCounter++, dataId: result.dataId, relic: result.relic, weaponUid: null });
-  const data = MONSTERS_DATA.find(d => d.id === result.dataId);
-  showToast(`Вылупился: ${data.name}${result.relic ? ' ✦ РЕЛИКТ' : ''}`, result.relic ? 'relic' : '');
+  const data = ALL_MONSTERS.find(d => d.id === result.dataId);
+  showToast(`Вылупился: ${data.name}${result.relic ? ' ✦ РЕЛИКТ' : ''}`, result.relic ? 'relic' : (data.rarity === 'event' ? 'ice' : ''));
   addXp(XP_REWARDS.hatch);
   saveGame();
   renderMonsters();
@@ -1423,6 +1633,13 @@ function hatchEgg(incUid) {
 }
 
 function rollMonsterFromEgg(eggType) {
+  if (eggType === 'snow' || eggType === 'frost') {
+    const pool = eggType === 'frost'
+      ? EVENT_MONSTERS.filter(m => m.id === 103 || m.id === 104 || m.id === 105)
+      : EVENT_MONSTERS;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    return { dataId: picked.id, relic: false };
+  }
   const table = EGG_TABLES[eggType];
   if (!table) return null;
   let relic = false;
@@ -1448,7 +1665,7 @@ function rollMonsterFromEgg(eggType) {
 
 /* ===== МОДАЛКА ПЕТА ===== */
 function getMonsterAtkTotal(m) {
-  const data = MONSTERS_DATA.find(d => d.id === m.dataId);
+  const data = ALL_MONSTERS.find(d => d.id === m.dataId);
   if (!data) return 0;
   let atk = data.atk + (m.relic ? Math.floor(data.atk * 0.5) : 0);
   if (m.weaponUid) {
@@ -1461,7 +1678,7 @@ function getMonsterAtkTotal(m) {
 function openDetail(uid) {
   const m = state.monsters.find(x => x.uid === uid);
   if (!m) return;
-  const data = MONSTERS_DATA.find(d => d.id === m.dataId);
+  const data = ALL_MONSTERS.find(d => d.id === m.dataId);
   if (!data) return;
   document.getElementById('detailName').textContent = data.name + (m.relic ? ' ✦ РЕЛИКТ' : '');
   const c = document.getElementById('detailCanvas');
@@ -1509,11 +1726,11 @@ function renderCollection() {
   state.monsters.forEach(m => { seen[m.dataId] = (seen[m.dataId] || 0) + 1; });
   const relicSeen = {};
   state.monsters.forEach(m => { if (m.relic) relicSeen[m.dataId] = (relicSeen[m.dataId] || 0) + 1; });
-  MONSTERS_DATA.forEach(data => {
+  ALL_MONSTERS.forEach(data => {
     if (q && !data.name.toLowerCase().includes(q)) return;
+    if (filt === 'relic' && !(relicSeen[data.id] > 0)) return;
     if (filt && filt !== 'relic' && data.rarity !== filt) return;
     const count = seen[data.id] || 0;
-    if (filt === 'relic' && !(relicSeen[data.id] > 0)) return;
     const card = document.createElement('div');
     card.className = 'm-card ' + data.rarity;
     if (count === 0) card.style.opacity = '0.4';
@@ -1617,7 +1834,7 @@ function openWeaponModal(uid) {
   const equippedBy = (state.monsters || []).find(m => m.weaponUid === w.uid);
   actions.innerHTML = '';
   if (equippedBy) {
-    const mon = MONSTERS_DATA.find(d => d.id === equippedBy.dataId);
+    const mon = ALL_MONSTERS.find(d => d.id === equippedBy.dataId);
     actions.innerHTML += `<div style="text-align:center;color:var(--gold);font-size:15px;margin-bottom:8px">Экипировано на: ${mon ? mon.name : '?'}</div>`;
     actions.innerHTML += `<button class="btn" style="width:100%;padding:10px;margin-bottom:8px" onclick="unequipWeapon(${w.uid})">Снять с пета</button>`;
   }
@@ -1692,19 +1909,17 @@ function unequipWeapon(weaponUid) {
 }
 
 /* ===== ОТПУСК ПЕТА ===== */
-const RELEASE_GOLD = { common: 2, uncommon: 5, rare: 20, legend: 100 };
+const RELEASE_GOLD = { common: 2, uncommon: 5, rare: 20, legend: 100, event: 15 };
 
 function releaseMonster(uid) {
   const mon = state.monsters.find(m => m.uid === uid);
   if (!mon) return;
-  const data = MONSTERS_DATA.find(d => d.id === mon.dataId);
+  const data = ALL_MONSTERS.find(d => d.id === mon.dataId);
   if (!data) return;
   let gold = RELEASE_GOLD[data.rarity] || 10;
   if (mon.relic) gold *= 2;
   if (!confirm('Отпустить ' + data.name + ' за ' + gold + ' золота?')) return;
-  if (state.digging) {
-    state.digging = state.digging.filter(d => d.uid !== uid);
-  }
+  if (state.digging) state.digging = state.digging.filter(d => d.uid !== uid);
   state.monsters = state.monsters.filter(m => m.uid !== uid);
   state.gold += gold;
   state.releasedCount = (state.releasedCount || 0) + 1;
@@ -1734,7 +1949,8 @@ const PET_FAVORITES = {
   21: 'ore', 22: 'coal', 23: 'metal', 24: 'crystal', 25: 'ore',
   26: 'energy', 27: 'ore', 28: 'coal', 29: 'metal', 30: 'crystal',
   31: 'energy', 32: 'crystal', 33: 'metal', 34: 'coal', 35: 'crystal',
-  36: 'ore', 37: 'metal', 38: 'crystal', 39: 'energy', 40: 'crystal'
+  36: 'ore', 37: 'metal', 38: 'crystal', 39: 'energy', 40: 'crystal',
+  101: 'crystal', 102: 'energy', 103: 'ore', 104: 'crystal', 105: 'crystal'
 };
 
 function getDigIncome() {
@@ -1743,7 +1959,7 @@ function getDigIncome() {
     if (!d || typeof d !== 'object') return;
     const m = state.monsters.find(x => x.uid === d.uid);
     if (!m) return;
-    const data = MONSTERS_DATA.find(x => x.id === m.dataId);
+    const data = ALL_MONSTERS.find(x => x.id === m.dataId);
     if (!data) return;
     const res = DIG_RESOURCES[d.res];
     if (!res) return;
@@ -1767,7 +1983,7 @@ function renderDig() {
     return;
   }
   state.monsters.forEach(m => {
-    const data = MONSTERS_DATA.find(d => d.id === m.dataId);
+    const data = ALL_MONSTERS.find(d => d.id === m.dataId);
     if (!data) return;
     const digEntry = (state.digging || []).find(d => d.uid === m.uid);
     const isDigging = !!digEntry;
@@ -1787,7 +2003,7 @@ function renderDig() {
       const res = DIG_RESOURCES[digEntry.res];
       st.innerHTML = `<span style="color:${res.color}">${res.name}</span>`;
     } else {
-      const fav = DIG_RESOURCES[PET_FAVORITES[data.id]];
+      const fav = DIG_RESOURCES[PET_FAVORITES[data.id]] || DIG_RESOURCES.ore;
       st.innerHTML = `Любит: <span style="color:${fav.color}">${fav.name}</span>`;
     }
     card.appendChild(st);
@@ -1814,7 +2030,7 @@ function openDigChoice(uid) {
   pendingDigUid = uid;
   const m = state.monsters.find(x => x.uid === uid);
   if (!m) return;
-  const data = MONSTERS_DATA.find(d => d.id === m.dataId);
+  const data = ALL_MONSTERS.find(d => d.id === m.dataId);
   if (!data) return;
   document.getElementById('equipModalTitle').textContent = 'Что копать?';
   const list = document.getElementById('equipList');
@@ -2181,6 +2397,448 @@ function claimTask(id) {
   showToast('Задание выполнено! +награда');
 }
 
+/* ===== ЕЖЕДНЕВНЫЕ НАГРАДЫ (STREAK) ===== */
+const STREAK_REWARDS = [
+  { day:1, gold:30, ore:100 },
+  { day:2, gold:40, coal:60 },
+  { day:3, gold:50, crystal:2 },
+  { day:4, gold:60, ore:200, coal:100 },
+  { day:5, gold:80, crystal:3, energy:10 },
+  { day:6, gold:100, crystal:5, energy:20 },
+  { day:7, legendEgg:1, gold:150 }
+];
+
+function loadStreak() {
+  try {
+    const s = JSON.parse(localStorage.getItem('smithStreak') || 'null');
+    if (s && s.date && typeof s.day === 'number') return s;
+  } catch(e) {}
+  return { day: 0, date: null, lastClaim: 0 };
+}
+function saveStreak(s) { try { localStorage.setItem('smithStreak', JSON.stringify(s)); } catch(e) {} }
+
+function renderStreak() {
+  const box = document.getElementById('streakBox');
+  if (!box) return;
+  const s = loadStreak();
+  const today = todayStr();
+  let currentDay = s.day || 0;
+  let canClaim = false;
+  if (s.date !== today) {
+    if (s.date) {
+      const last = new Date(s.date + 'T00:00:00');
+      const nowD = new Date(today + 'T00:00:00');
+      const diff = Math.round((nowD - last) / 86400000);
+      currentDay = diff === 1 ? Math.min(7, s.day) : 0;
+    } else currentDay = 0;
+    canClaim = true;
+  }
+  const nextDay = Math.min(7, currentDay + 1);
+  const grid = document.createElement('div');
+  grid.className = 'streak-grid';
+  for (let i = 1; i <= 7; i++) {
+    const div = document.createElement('div');
+    div.className = 'streak-day' + (i < nextDay || (i === currentDay && s.date === today) ? ' claimed' : '') + (canClaim && i === nextDay ? ' today' : '');
+    const r = STREAK_REWARDS[i-1];
+    let label = '💰' + (r.gold||0);
+    if (r.legendEgg) label = '🥚';
+    if (r.crystal) label += ' +💎';
+    div.innerHTML = `<div>${label}</div><div class="sd-num">День ${i}</div>`;
+    grid.appendChild(div);
+  }
+  box.innerHTML = '';
+  box.appendChild(grid);
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.style.cssText = 'width:100%;margin-top:10px;padding:12px';
+  btn.disabled = !canClaim;
+  btn.textContent = canClaim ? 'Забрать награду (День ' + nextDay + ')' : 'Сегодня уже получено';
+  btn.onclick = () => claimStreak(nextDay);
+  box.appendChild(btn);
+  const cnt = document.getElementById('streakCount');
+  if (cnt) cnt.textContent = 'день ' + (s.date === today ? s.day : currentDay) + ' / 7';
+}
+
+function claimStreak(day) {
+  const today = todayStr();
+  const s = loadStreak();
+  if (s.date === today) { showToast('Сегодня уже получено'); return; }
+  const r = STREAK_REWARDS[day - 1];
+  if (!r) return;
+  if (r.gold) state.gold += r.gold;
+  if (r.ore) state.resources.ore += r.ore;
+  if (r.coal) state.resources.coal += r.coal;
+  if (r.crystal) state.resources.crystal += r.crystal;
+  if (r.energy) state.resources.energy += r.energy;
+  if (r.legendEgg) { state.eggs.legend = (state.eggs.legend || 0) + 1; }
+  saveStreak({ day: day, date: today, lastClaim: Date.now() });
+  saveGame();
+  updateUI();
+  renderStreak();
+  showToast('🎁 Награда за день ' + day + ' получена!', 'relic');
+}
+
+/* ===== ОФФЛАЙН-СУНДУК ===== */
+function renderOfflineChest() {
+  const box = document.getElementById('offlineChestBox');
+  if (!box) return;
+  const pending = getPendingOffline();
+  if (pending.seconds < 300) {
+    box.innerHTML = '<div style="color:var(--text-dim);font-size:15px;padding:10px">Отдохни 5+ минут — и получишь сундук</div>';
+    return;
+  }
+  const hours = (pending.seconds / 3600).toFixed(1);
+  box.innerHTML = `
+    <div style="color:var(--gold);font-size:18px;margin-bottom:6px">Сундук за ${hours} ч</div>
+    <div style="color:var(--text-dim);font-size:14px;margin-bottom:10px">${pending.preview}</div>
+    <button class="btn" style="width:100%;padding:12px" onclick="claimOfflineChest()">Забрать сундук</button>
+  `;
+}
+
+function getPendingOffline() {
+  const now = Date.now();
+  const last = state.lastSave || 0;
+  if (!last) return { seconds: 0, preview: '' };
+  let seconds = Math.min((now - last) / 1000, 8 * 3600);
+  if (seconds < 0) seconds = 0;
+  const incomeObj = getDigIncome();
+  let ore = 0, coal = 0, metal = 0, crystal = 0, energy = 0;
+  Object.keys(incomeObj).forEach(res => {
+    const amt = incomeObj[res] * 0.05 * seconds;
+    if (res === 'ore') ore += amt;
+    if (res === 'coal') coal += amt;
+    if (res === 'metal') metal += amt;
+    if (res === 'crystal') crystal += amt;
+    if (res === 'energy') energy += amt;
+  });
+  const goldBonus = Math.floor(seconds / 3600) * 5;
+  const parts = [];
+  if (ore >= 1) parts.push('+' + Math.floor(ore) + ' руды');
+  if (coal >= 1) parts.push('+' + Math.floor(coal) + ' угля');
+  if (metal >= 1) parts.push('+' + Math.floor(metal) + ' металла');
+  if (crystal >= 1) parts.push('+' + Math.floor(crystal) + ' крист.');
+  if (energy >= 1) parts.push('+' + Math.floor(energy) + ' энерг.');
+  if (goldBonus >= 1) parts.push('+' + goldBonus + ' золота');
+  return { seconds, preview: parts.length ? parts.join(', ') : 'мало ресурсов', data: { ore, coal, metal, crystal, energy, gold: goldBonus } };
+}
+
+function claimOfflineChest() {
+  const p = getPendingOffline();
+  if (p.seconds < 300) { showToast('Сундук ещё не готов (нужно 5 минут)'); return; }
+  if (!p.data) return;
+  state.resources.ore += p.data.ore;
+  state.resources.coal += p.data.coal;
+  state.resources.metal += p.data.metal;
+  state.resources.crystal += p.data.crystal;
+  state.resources.energy += p.data.energy;
+  state.gold += p.data.gold;
+  state.lastOfflineCalc = Date.now();
+  state.lastSave = Date.now();
+  saveGame();
+  updateUI();
+  renderOfflineChest();
+  showToast('Сундук получен!', 'relic');
+}
+
+function calcOfflineIncome() {
+  const p = getPendingOffline();
+  if (p.seconds >= 300 && p.data) {
+    const hours = (p.seconds / 3600).toFixed(1);
+    showToast('С возвращением! Оффлайн ' + hours + ' ч — открой сундук в профиле', 'relic');
+  }
+}
+
+/* ===== ЛИДЕРБОРД ===== */
+function getLeaderboard() {
+  let board = [];
+  try {
+    board = JSON.parse(localStorage.getItem('smithLeaderboard') || '[]');
+  } catch(e) { board = []; }
+  const myName = getPlayerName();
+  const myEntry = {
+    name: myName,
+    wave: state.arenaMaxWave || 0,
+    level: state.level || 1,
+    gold: state.gold || 0,
+    isMe: true
+  };
+  board = board.filter(e => e.name !== myName);
+  board.push(myEntry);
+  board.sort((a,b) => (b.wave - a.wave) || (b.level - a.level) || (b.gold - a.gold));
+  const top = board.slice(0, 10);
+  try { localStorage.setItem('smithLeaderboard', JSON.stringify(board.slice(0, 50))); } catch(e) {}
+  return top;
+}
+
+function renderLeaderboard() {
+  const box = document.getElementById('leaderboardBox');
+  if (!box) return;
+  const top = getLeaderboard();
+  box.innerHTML = '';
+  top.forEach((e, i) => {
+    const row = document.createElement('div');
+    row.className = 'leader-row' + (e.isMe ? ' me' : '');
+    row.innerHTML = `<div class="lr-place">${i+1}.</div><div class="lr-name">${e.name}${e.isMe ? ' (ты)' : ''}</div><div class="lr-score">В${e.wave} · УР${e.level}</div>`;
+    box.appendChild(row);
+  });
+  if (top.length === 0) box.innerHTML = '<div class="block-empty-msg">Пока пусто</div>';
+}
+
+/* ===== ЦЕЛЬ ===== */
+const GOALS = [
+  { id:'wave6', text:'Пройди волну 6 арены', target:6, getProgress:() => state.arenaMaxWave || 0 },
+  { id:'level10', text:'Достигни 10 уровня', target:10, getProgress:() => state.level || 1 },
+  { id:'eventBoss', text:'Победи всех ледяных боссов', target:4, getProgress:() => Object.keys(state.eventBossesCleared || {}).length },
+  { id:'collect5', text:'Собери 5 снежных петов', target:5, getProgress:() => state.monsters.filter(m => { const d = ALL_MONSTERS.find(x => x.id === m.dataId); return d && d.rarity === 'event'; }).length }
+];
+
+function renderGoal() {
+  const t = document.getElementById('goalTitle');
+  const d = document.getElementById('goalDesc');
+  if (!t || !d) return;
+  for (const g of GOALS) {
+    const p = Math.min(g.target, g.getProgress());
+    if (p < g.target) {
+      t.textContent = g.text;
+      d.textContent = 'Прогресс: ' + p + ' / ' + g.target;
+      return;
+    }
+  }
+  t.textContent = 'Все цели выполнены!';
+  d.textContent = 'Ты — легенда кузни.';
+}
+
+/* ===== РЕФЕРАЛКА ===== */
+function getRefLink() {
+  const uid = tgUserId();
+  return REF_CONFIG.baseUrl + uid;
+}
+function renderRef() {
+  const el = document.getElementById('refLink');
+  if (el) el.textContent = getRefLink();
+}
+function shareRef() {
+  const url = getRefLink();
+  const text = 'Играю в Последний Кузнец — попробуй и ты!';
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text));
+  } else if (navigator.share) {
+    navigator.share({ title: 'Последний Кузнец', text: text, url: url }).catch(()=>{});
+  } else {
+    try { navigator.clipboard.writeText(url); showToast('Ссылка скопирована'); } catch(e) { showToast(url); }
+  }
+}
+function checkRef() {
+  const url = new URL(window.location.href);
+  const ref = url.searchParams.get('ref');
+  if (!ref) return;
+  const key = 'smithRefClaimed_' + ref;
+  if (localStorage.getItem(key)) return;
+  try {
+    state.gold += 200;
+    state.eggs.rare = (state.eggs.rare || 0) + 1;
+    localStorage.setItem(key, '1');
+    showToast('🎁 Реферальный бонус: +200 золота, редкое яйцо', 'relic');
+    saveGame();
+    updateUI();
+  } catch(e) {}
+}
+
+/* ===== ПОДПИСКА ===== */
+function maybeShowSubscribe() {
+  if (localStorage.getItem('smithSubClaimed')) return;
+  setTimeout(() => {
+    if (!localStorage.getItem('smithSubShown')) {
+      localStorage.setItem('smithSubShown', '1');
+      document.getElementById('subscribeModal').classList.remove('hidden');
+    }
+  }, 1500);
+}
+function openSubscribeLink() {
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(SUBSCRIBE_CONFIG.channel);
+  else window.open(SUBSCRIBE_CONFIG.channel, '_blank');
+}
+function claimSubscribeReward() {
+  if (localStorage.getItem('smithSubClaimed')) { showToast('Награда уже получена'); return; }
+  localStorage.setItem('smithSubClaimed', '1');
+  if (!state.eggs) state.eggs = {};
+  state.eggs[SUBSCRIBE_CONFIG.rewardEgg] = (state.eggs[SUBSCRIBE_CONFIG.rewardEgg] || 0) + 1;
+  showToast('🎁 Легендарное яйцо получено!', 'relic');
+  closeModal('subscribeModal');
+  saveGame();
+  updateUI();
+}
+
+/* ===== ИВЕНТ ===== */
+function isBossCleared(id) { return !!(state.eventBossesCleared && state.eventBossesCleared[id]); }
+
+function renderEvent() {
+  const timer = document.getElementById('eventTimer');
+  if (timer) {
+    const now = new Date();
+    const end = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+    if (now > end) timer.textContent = 'завершён';
+    else {
+      const ms = end - now;
+      const d = Math.floor(ms / 86400000);
+      const h = Math.floor((ms % 86400000) / 3600000);
+      timer.textContent = 'до конца: ' + d + 'д ' + h + 'ч';
+    }
+  }
+  const bossesBox = document.getElementById('eventBosses');
+  if (bossesBox) {
+    bossesBox.innerHTML = '';
+    EVENT_BOSSES.forEach(b => {
+      const cleared = isBossCleared(b.id);
+      const row = document.createElement('div');
+      row.className = 'arena-wave event-wave' + (cleared ? ' cleared' : '');
+      row.onclick = () => openEventBossModal(b.id);
+      row.innerHTML = `<div class="info"><div class="title">${b.name}${cleared ? ' ✓' : ''}</div><div class="sub">ATK ${b.enemy.atk} · HP ${b.enemy.hp}</div><div class="reward">❄ +${b.reward.snowflakes} снежинок</div></div>`;
+      bossesBox.appendChild(row);
+    });
+  }
+  const shopBox = document.getElementById('eventShop');
+  if (shopBox) {
+    shopBox.innerHTML = '';
+    Object.keys(EVENT_CONFIG.shopEggs).forEach(k => {
+      const item = EVENT_CONFIG.shopEggs[k];
+      const egg = EGGS[item.eggType];
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.style.borderLeftColor = 'var(--ice-deep)';
+      const can = (state.snowflakes || 0) >= item.cost;
+      row.innerHTML = `<div class="info"><div class="title">${egg.name}</div><div class="sub">Снежное яйцо с зимними петами</div><div class="sub" style="color:var(--ice);font-size:13px">❄ ${item.cost} снежинок</div></div><button class="btn ice" ${can ? '' : 'disabled'} onclick="buyEventEgg('${item.eggType}', ${item.cost})">Купить</button>`;
+      shopBox.appendChild(row);
+    });
+  }
+  const evGrid = document.getElementById('eventMonsterGrid');
+  if (evGrid) {
+    evGrid.innerHTML = '';
+    const list = state.monsters.filter(m => { const d = ALL_MONSTERS.find(x => x.id === m.dataId); return d && d.rarity === 'event'; });
+    document.getElementById('eventMonCount').textContent = list.length;
+    if (list.length === 0) {
+      evGrid.innerHTML = '<div class="block-empty-msg" style="grid-column:1/-1">Пока нет снежных петов. Купи яйцо в лавке.</div>';
+    } else {
+      list.forEach(m => {
+        const data = ALL_MONSTERS.find(d => d.id === m.dataId);
+        if (!data) return;
+        const card = document.createElement('div');
+        card.className = 'm-card event';
+        card.onclick = () => openDetail(m.uid);
+        const c = document.createElement('canvas');
+        drawMonsterSprite(c, data, false, 4);
+        const wrap = document.createElement('div');
+        wrap.className = 'm-sprite'; wrap.appendChild(c); card.appendChild(wrap);
+        const nm = document.createElement('div');
+        nm.className = 'm-name'; nm.textContent = data.name; card.appendChild(nm);
+        const st = document.createElement('div');
+        st.className = 'm-stats'; st.innerHTML = `❄ Атака: ${data.atk}<br>Добыча: ${data.wrk}/сек`; card.appendChild(st);
+        evGrid.appendChild(card);
+      });
+    }
+  }
+}
+
+function buyEventEgg(eggType, cost) {
+  if ((state.snowflakes || 0) < cost) { showToast('Недостаточно снежинок'); return; }
+  state.snowflakes -= cost;
+  if (!state.eggs) state.eggs = {};
+  state.eggs[eggType] = (state.eggs[eggType] || 0) + 1;
+  showToast('❄ Куплено: ' + EGGS[eggType].name, 'ice');
+  saveGame();
+  updateUI();
+  renderEvent();
+}
+
+let pendingEventBoss = null;
+function openEventBossModal(bossId) {
+  const boss = EVENT_BOSSES.find(b => b.id === bossId);
+  if (!boss) return;
+  pendingEventBoss = bossId;
+  if (state.monsters.length === 0) { showToast('Нет петов для боя'); return; }
+  selectedArenaPetUid = null;
+  document.getElementById('arenaGrid');
+  openEventFighterSelect(boss);
+}
+
+function openEventFighterSelect(boss) {
+  const list = document.getElementById('equipList');
+  list.innerHTML = '';
+  document.getElementById('equipModalTitle').textContent = 'Бой с ' + boss.name + ' — выбери пета';
+  state.monsters.forEach(m => {
+    const data = ALL_MONSTERS.find(d => d.id === m.dataId);
+    if (!data) return;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.cursor = 'pointer';
+    row.style.borderLeftColor = 'var(--ice-deep)';
+    row.onclick = () => { startEventBattle(boss.id, m.uid); closeModal('equipModal'); };
+    row.innerHTML = `<div class="info"><div class="title">${data.name}${m.relic ? ' ✦' : ''}</div><div class="sub">A${getMonsterAtkTotal(m)} · HP ${100 + data.atk*2 + Math.floor(data.wrk*1.5)}</div></div>`;
+    list.appendChild(row);
+  });
+  document.getElementById('equipModal').classList.remove('hidden');
+}
+
+function startEventBattle(bossId, petUid) {
+  const boss = EVENT_BOSSES.find(b => b.id === bossId);
+  const mon = state.monsters.find(m => m.uid === petUid);
+  if (!boss || !mon) return;
+  const data = ALL_MONSTERS.find(d => d.id === mon.dataId);
+  if (!data) return;
+  const atkTotal = getMonsterAtkTotal(mon);
+  const playerMaxHp = 100 + data.atk * 2 + Math.floor(data.wrk * 1.5);
+  battle = {
+    event: true,
+    waveId: null,
+    bossId: boss.id,
+    monsterUid: mon.uid,
+    playerName: data.name,
+    playerSprite: data.sprite,
+    playerPal: mon.relic ? 'RELIC_OVERRIDE' : data.sprite,
+    playerAtk: atkTotal,
+    playerHp: playerMaxHp,
+    playerMaxHp: playerMaxHp,
+    playerEnergy: 3,
+    playerBlocking: false,
+    enemyName: boss.enemy.name,
+    enemySprite: boss.enemy.sprite,
+    enemyPal: boss.enemy.pal,
+    enemyAtk: boss.enemy.atk,
+    enemyHp: boss.enemy.hp,
+    enemyMaxHp: boss.enemy.hp,
+    log: [],
+    finished: false,
+    turnLocked: false
+  };
+  document.getElementById('battleScreen').classList.add('ice');
+  document.getElementById('battleStage').classList.add('ice');
+  document.getElementById('battleLog').classList.add('ice');
+  openBattleScreen();
+}
+
+function finishEventBattle(win) {
+  const b = battle;
+  if (!b || !b.event) return;
+  b.finished = true;
+  if (win) {
+    b.log.push({ type:'result-win', text:`ПОБЕДА! ${b.enemyName} повержен.` });
+    const boss = EVENT_BOSSES.find(x => x.id === b.bossId);
+    if (boss) {
+      state.snowflakes = (state.snowflakes || 0) + boss.reward.snowflakes;
+      if (!state.eventBossesCleared) state.eventBossesCleared = {};
+      state.eventBossesCleared[boss.id] = true;
+      showToast('❄ +' + boss.reward.snowflakes + ' снежинок!', 'ice');
+    }
+    addXp(XP_REWARDS.eventWin);
+  } else {
+    b.log.push({ type:'result-lose', text:`ПОРАЖЕНИЕ. ${b.enemyName} оказался сильнее.` });
+  }
+  saveGame();
+  updateUI();
+  renderBattle();
+  renderEvent();
+}
+
 /* ===== АРЕНА ===== */
 const ARENA_WAVES = [
   { id:1, name:'Крысы',    enemy:{ name:'Крысиный король', sprite:'RAT',     pal:'RAT',     atk:12,  hp:70   }, reward:{ gold:25,  ore:60 },                  reqLevel:1 },
@@ -2209,7 +2867,7 @@ function renderArena() {
       grid.innerHTML = '<div class="block-empty-msg" style="grid-column:1/-1">Нет петов. Вылупи из яйца.</div>';
     } else {
       state.monsters.forEach(m => {
-        const data = MONSTERS_DATA.find(d => d.id === m.dataId);
+        const data = ALL_MONSTERS.find(d => d.id === m.dataId);
         if (!data) return;
         const isSelected = selectedArenaPetUid === m.uid;
         const card = document.createElement('div');
@@ -2266,11 +2924,15 @@ function startArenaBattle() {
   const wave = ARENA_WAVES.find(w => w.id === selectedWaveId);
   if (!wave) return;
   if (!isWaveUnlocked(wave)) { showToast('Волна ещё закрыта'); return; }
-  const data = MONSTERS_DATA.find(d => d.id === mon.dataId);
+  const data = ALL_MONSTERS.find(d => d.id === mon.dataId);
   if (!data) return;
   const atkTotal = getMonsterAtkTotal(mon);
   const playerMaxHp = 100 + data.atk * 2 + Math.floor(data.wrk * 1.5);
+  document.getElementById('battleScreen').classList.remove('ice');
+  document.getElementById('battleStage').classList.remove('ice');
+  document.getElementById('battleLog').classList.remove('ice');
   battle = {
+    event: false,
     waveId: wave.id,
     monsterUid: mon.uid,
     playerName: data.name,
@@ -2312,6 +2974,8 @@ function renderBattle() {
   const ePct = Math.max(0, (b.enemyHp / b.enemyMaxHp) * 100);
   document.getElementById('bfPlayerHpFill').style.width = pPct + '%';
   document.getElementById('bfEnemyHpFill').style.width = ePct + '%';
+  document.getElementById('bfPlayerHpFill').className = 'battle-hp-fill' + (b.event ? ' ice' : '');
+  document.getElementById('bfEnemyHpFill').className = 'battle-hp-fill enemy' + (b.event ? ' ice' : '');
   document.getElementById('bfPlayerHpText').textContent = Math.max(0, b.playerHp) + '/' + b.playerMaxHp;
   document.getElementById('bfEnemyHpText').textContent = Math.max(0, b.enemyHp) + '/' + b.enemyMaxHp;
   const energyBox = document.getElementById('battleEnergy');
@@ -2379,7 +3043,8 @@ function performAction(action) {
   shakeFighter('enemy');
   renderBattle();
   if (b.enemyHp <= 0) {
-    finishBattle(true);
+    if (b.event) finishEventBattle(true);
+    else finishBattle(true);
     return;
   }
   setTimeout(() => {
@@ -2397,7 +3062,8 @@ function performAction(action) {
     shakeFighter('player');
     renderBattle();
     if (b.playerHp <= 0) {
-      finishBattle(false);
+      if (b.event) finishEventBattle(false);
+      else finishBattle(false);
       return;
     }
     b.turnLocked = false;
@@ -2455,34 +3121,12 @@ function shakeFighter(who) {
 
 function closeBattleScreen() {
   document.getElementById('battleScreen').classList.add('hidden');
+  document.getElementById('battleScreen').classList.remove('ice');
+  document.getElementById('battleStage').classList.remove('ice');
+  document.getElementById('battleLog').classList.remove('ice');
   battle = null;
   renderArena();
-}
-
-/* ===== ОФФЛАЙН ===== */
-const OFFLINE_MAX_HOURS = 8;
-function calcOfflineIncome() {
-  if (!state.lastSave || !state.digging || state.digging.length === 0) return;
-  const now = Date.now();
-  const elapsedMs = Math.min(now - state.lastSave, OFFLINE_MAX_HOURS * 3600 * 1000);
-  if (elapsedMs < 60000) return;
-  const seconds = elapsedMs / 1000;
-  const OFFLINE_RATE = 0.05;
-  const incomeObj = getDigIncome();
-  let totalStr = '';
-  Object.keys(incomeObj).forEach(res => {
-    const amt = incomeObj[res] * OFFLINE_RATE * seconds;
-    if (amt >= 1) {
-      state.resources[res] = (state.resources[res] || 0) + amt;
-      if (res === 'ore') state.totalOre = (state.totalOre || 0) + amt;
-      if (res === 'coal') state.totalCoal = (state.totalCoal || 0) + amt;
-      totalStr += '+' + Math.floor(amt) + ' ' + DIG_RESOURCES[res].name + ' ';
-    }
-  });
-  if (totalStr) {
-    const hours = (seconds / 3600).toFixed(1);
-    showToast('Пока тебя не было (' + hours + ' ч): ' + totalStr.trim());
-  }
+  renderEvent();
 }
 
 /* ===== ВКЛАДКИ ===== */
@@ -2495,7 +3139,7 @@ function switchView(name) {
   if (tabEl) tabEl.classList.add('active');
   const titles = {
     monsters:'ОБИТАТЕЛИ / ЯЙЦА', dig:'КОПАТЬ', arena:'АРЕНА',
-    forge:'КУЗНЯ', weapons:'ОРУЖИЕ', machines:'МАШИНЫ',
+    event:'❄ ЗИМНИЙ ИВЕНТ', forge:'КУЗНЯ', weapons:'ОРУЖИЕ', machines:'МАШИНЫ',
     collection:'КОЛЛЕКЦИЯ', profile:'ПРОФИЛЬ', tasks:'ЗАДАНИЯ'
   };
   document.getElementById('titleText').textContent = titles[name] || '';
@@ -2506,8 +3150,9 @@ function switchView(name) {
   if (name === 'dig') renderDig();
   if (name === 'machines') renderMachines();
   if (name === 'arena') renderArena();
+  if (name === 'event') renderEvent();
   if (name === 'tasks') renderTasks();
-  if (name === 'profile') renderProfile();
+  if (name === 'profile') { renderProfile(); renderStreak(); renderOfflineChest(); renderLeaderboard(); renderRef(); renderGoal(); }
 }
 
 function updateResourceNumbers() {
@@ -2516,6 +3161,7 @@ function updateResourceNumbers() {
   document.getElementById('resMetal').textContent = Math.floor(state.resources.metal);
   document.getElementById('resCrystal').textContent = Math.floor(state.resources.crystal);
   document.getElementById('resEnergy').textContent = Math.floor(state.resources.energy);
+  document.getElementById('resSnowflakes').textContent = Math.floor(state.snowflakes || 0);
   document.getElementById('hudGold').textContent = state.gold;
 }
 
@@ -2551,7 +3197,7 @@ function titleTap() {
 function openAdmin() {
   const monsterSel = document.getElementById('adminMonsterId');
   if (monsterSel.options.length === 0) {
-    MONSTERS_DATA.forEach(d => {
+    ALL_MONSTERS.forEach(d => {
       const opt = document.createElement('option');
       opt.value = d.id;
       opt.textContent = d.name + ' (' + RARITY_NAMES[d.rarity] + ')';
@@ -2587,6 +3233,8 @@ function adminGiveAll() {
     if (res === 'gold') state.gold += amt;
     else state.resources[res] = (state.resources[res] || 0) + amt;
   });
+  const snowInp = document.getElementById('admSnow');
+  if (snowInp) state.snowflakes = (state.snowflakes || 0) + (parseInt(snowInp.value) || 0);
   updateUI(); saveGame(); showToast('Ресурсы выданы');
 }
 function adminFillAll() {
@@ -2594,6 +3242,7 @@ function adminFillAll() {
     state.resources[res] = (state.resources[res] || 0) + 9999;
   });
   state.gold += 9999;
+  state.snowflakes = (state.snowflakes || 0) + 999;
   updateUI(); saveGame(); showToast('+9999 всего');
 }
 function adminSetLevel() {
@@ -2608,10 +3257,17 @@ function adminGiveEgg() {
   state.eggs[t] = (state.eggs[t] || 0) + n;
   renderEggs(); saveGame(); showToast('+' + n + ' ' + EGGS[t].name);
 }
+function adminGiveEventEgg() {
+  const t = document.getElementById('adminEventEggType').value;
+  const n = Math.max(1, parseInt(document.getElementById('admEventEggCount').value) || 1);
+  if (!state.eggs) state.eggs = {};
+  state.eggs[t] = (state.eggs[t] || 0) + n;
+  renderEggs(); saveGame(); showToast('+' + n + ' ' + EGGS[t].name);
+}
 function adminSpawnMonster() {
   const id = parseInt(document.getElementById('adminMonsterId').value);
   const relic = document.getElementById('admMonsterRelic').checked;
-  const data = MONSTERS_DATA.find(d => d.id === id);
+  const data = ALL_MONSTERS.find(d => d.id === id);
   if (!data) return;
   state.monsters.push({ uid: state.uidCounter++, dataId: data.id, relic: relic, weaponUid: null });
   renderMonsters(); saveGame(); showToast('+' + data.name + (relic ? ' ✦' : ''));
@@ -2637,12 +3293,26 @@ function adminGiveMachine() {
 function adminReset() {
   if (!confirm('Сбросить всё?')) return;
   localStorage.removeItem('lastSmithSave');
+  localStorage.removeItem('lastSmithSaveBackup');
   localStorage.removeItem('lastSmithDailyTasks');
+  localStorage.removeItem('smithStreak');
+  localStorage.removeItem('smithLeaderboard');
+  localStorage.removeItem('smithSubClaimed');
+  localStorage.removeItem('smithSubShown');
   location.reload();
 }
 
 /* ===== ПРОФИЛЬ ===== */
-function getPlayerName() { return localStorage.getItem('playerName') || 'Безымянный Кузнец'; }
+function getPlayerName() {
+  const saved = localStorage.getItem('playerName');
+  if (saved) return saved;
+  const tgName = tgUserName();
+  if (tgName) {
+    localStorage.setItem('playerName', tgName);
+    return tgName;
+  }
+  return 'Безымянный Кузнец';
+}
 function setPlayerName(name) { localStorage.setItem('playerName', name); }
 function getSessionTime() { return parseInt(localStorage.getItem('totalPlayTime') || '0'); }
 function addSessionTime(sec) { localStorage.setItem('totalPlayTime', getSessionTime() + sec); }
@@ -2657,12 +3327,13 @@ function renderProfile() {
   document.getElementById('profTime').textContent = (h>0 ? h+'ч ' : '') + m + 'м';
   document.getElementById('profPets').textContent = state.monsters.length;
   document.getElementById('profWeapons').textContent = (state.weapons || []).length;
+  document.getElementById('profMaxWave').textContent = state.arenaMaxWave || 0;
 
   const grid = document.getElementById('profCollection');
   grid.innerHTML = '';
   const seen = {};
   state.monsters.forEach(m => { seen[m.dataId] = (seen[m.dataId] || 0) + 1; });
-  MONSTERS_DATA.forEach(data => {
+  ALL_MONSTERS.forEach(data => {
     const count = seen[data.id] || 0;
     const card = document.createElement('div');
     card.className = 'm-card ' + data.rarity;
@@ -2706,6 +3377,7 @@ function confirmNameChange() {
   closeModal('nameModal');
   updateUI();
   renderProfile();
+  renderLeaderboard();
 }
 
 /* ===== ТИКИ ===== */
@@ -2733,9 +3405,13 @@ function init() {
     if (!state.totalOre) state.totalOre = 0;
     if (!state.totalCoal) state.totalCoal = 0;
     if (typeof state.arenaMaxWave !== 'number') state.arenaMaxWave = 0;
+    if (typeof state.snowflakes !== 'number') state.snowflakes = 0;
+    if (!state.eventBossesCleared) state.eventBossesCleared = {};
     loadTasks();
     calcOfflineIncome();
+    checkRef();
     updateUI();
+    renderProfile();
   } else {
     initProlog();
     showPrologScene();
@@ -2746,6 +3422,8 @@ function init() {
     }
     const vt = document.getElementById('viewTasks');
     if (vt && !vt.classList.contains('hidden')) renderTasks();
+    const vp = document.getElementById('viewProfile');
+    if (vp && !vp.classList.contains('hidden')) { renderStreak(); renderOfflineChest(); }
   }, 60000);
 }
 
