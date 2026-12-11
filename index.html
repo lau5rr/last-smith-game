@@ -3266,7 +3266,7 @@ function finishBattle(win) {
   } else {
     b.log.push({ type:'result-lose', text:`ПОРАЖЕНИЕ. Волна ${b.waveId} не пройдена.` });
   }
-  addXp(XP_REWARDS.battleWin);
+  if (win) addXp(XP_REWARDS.battleWin);
   saveGame();
   updateUI();
   renderBattle();
