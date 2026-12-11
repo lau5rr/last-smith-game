@@ -1423,7 +1423,7 @@ async function saveCloudChunks(saveString) {
   const currentMeta = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
   if (!currentMeta.ok) return false;
   const rawMeta = String(currentMeta.value || '').trim();
-  const match = /^v2\\|([ab])\\|(\\d+)$/.exec(rawMeta);
+  const match = /^v2\|([ab])\|(\d+)$/.exec(rawMeta);
   const slot = match ? (match[1] === 'a' ? 'b' : 'a') : 'a';
   for (let i=0; i<count; i++) {
     const result = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_' + slot + '_' + i,
@@ -1446,7 +1446,7 @@ async function loadCloudChunks() {
   const metaResult = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
   if (!metaResult.ok) return { status:'error', value:null };
   const raw = String(metaResult.value || '').trim();
-  const v2 = /^v2\\|([ab])\\|(\\d+)$/.exec(raw);
+  const v2 = /^v2\|([ab])\|(\d+)$/.exec(raw);
   const legacyCount = raw && !v2 ? Number(raw) : 0;
   const count = v2 ? Number(v2[2]) : legacyCount;
   if (raw && (!Number.isInteger(count) || count < 1 || count > 100)) {
