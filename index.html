@@ -892,7 +892,7 @@ function tgUserId() {
 if (tg) { try { tg.ready(); tg.expand(); } catch(e) {} }
 
 // Проверяем номер сборки отдельно от HTML: даже закэшированная Mini App сможет узнать о релизе.
-const GAME_BUILD_VERSION = '20261211-3';
+const GAME_BUILD_VERSION = '20261211-4';
 async function checkGameBuildVersion() {
   try {
     const response = await fetch('./version.json?check=' + Date.now(), { cache:'no-store' });
