@@ -892,7 +892,7 @@ function tgUserId() {
 if (tg) { try { tg.ready(); tg.expand(); } catch(e) {} }
 
 // Проверяем номер сборки отдельно от HTML: даже закэшированная Mini App сможет узнать о релизе.
-const GAME_BUILD_VERSION = '20261211-2';
+const GAME_BUILD_VERSION = '20261211-3';
 async function checkGameBuildVersion() {
   try {
     const response = await fetch('./version.json?check=' + Date.now(), { cache:'no-store' });
@@ -1417,17 +1417,28 @@ async function saveCloudChunks(saveString) {
   if (!tg?.CloudStorage || !isValidSaveString(saveString)) return false;
   const count = Math.ceil(saveString.length / CLOUD_CHUNK_SIZE);
   if (!count || count > 100) return false;
-  // Сначала записываем все части, а метаданные — последними: незавершённая запись не станет новой версией.
+
+  // Два набора чанков работают как A/B-слоты: активное сохранение не трогаем,
+  // пока новое полностью не записано и не проверено. Указатель переключается последним.
+  const currentMeta = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
+  if (!currentMeta.ok) return false;
+  const rawMeta = String(currentMeta.value || '').trim();
+  const match = /^v2\\|([ab])\\|(\\d+)$/.exec(rawMeta);
+  const slot = match ? (match[1] === 'a' ? 'b' : 'a') : 'a';
   for (let i=0; i<count; i++) {
-    const result = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_' + i,
+    const result = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_' + slot + '_' + i,
       saveString.slice(i*CLOUD_CHUNK_SIZE,(i+1)*CLOUD_CHUNK_SIZE));
     if (!result.ok) return false;
   }
-  const meta = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_meta', String(count));
-  if (!meta.ok) return false;
-  // Перечитываем сохранение и сравниваем, чтобы не считать запись успешной без подтверждения.
-  const verified = await loadCloudChunks();
-  return verified.status === 'ok' && verified.value === saveString;
+  let check = '';
+  for (let i=0; i<count; i++) {
+    const part = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_' + slot + '_' + i);
+    if (!part.ok || typeof part.value !== 'string') return false;
+    check += part.value;
+  }
+  if (check !== saveString || !isValidSaveString(check)) return false;
+  const meta = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_meta', 'v2|' + slot + '|' + count);
+  return !!meta.ok;
 }
 
 async function loadCloudChunks() {
@@ -1435,14 +1446,17 @@ async function loadCloudChunks() {
   const metaResult = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
   if (!metaResult.ok) return { status:'error', value:null };
   const raw = String(metaResult.value || '').trim();
-  const count = raw ? Number(raw) : 0;
+  const v2 = /^v2\\|([ab])\\|(\\d+)$/.exec(raw);
+  const legacyCount = raw && !v2 ? Number(raw) : 0;
+  const count = v2 ? Number(v2[2]) : legacyCount;
   if (raw && (!Number.isInteger(count) || count < 1 || count > 100)) {
     return { status:'error', value:null };
   }
   if (count > 0) {
+    const prefix = v2 ? CLOUD_SAVE_PREFIX + '_' + v2[1] + '_' : CLOUD_SAVE_PREFIX + '_';
     let result = '';
     for (let i=0; i<count; i++) {
-      const part = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_' + i);
+      const part = await cloudCall('getItem', prefix + i);
       if (!part.ok || typeof part.value !== 'string') return { status:'error', value:null };
       result += part.value;
     }
