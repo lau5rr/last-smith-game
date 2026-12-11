@@ -891,6 +891,26 @@ function tgUserId() {
 }
 if (tg) { try { tg.ready(); tg.expand(); } catch(e) {} }
 
+// Проверяем номер сборки отдельно от HTML: даже закэшированная Mini App сможет узнать о релизе.
+const GAME_BUILD_VERSION = '20261211-2';
+async function checkGameBuildVersion() {
+  try {
+    const response = await fetch('./version.json?check=' + Date.now(), { cache:'no-store' });
+    if (!response.ok) return;
+    const data = await response.json();
+    const latest = String(data.version || '');
+    if (!latest || latest === GAME_BUILD_VERSION) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('v') !== latest) {
+      url.searchParams.set('v', latest);
+      window.location.replace(url.toString());
+    }
+  } catch(e) { /* При отсутствии сети игра продолжает запускаться. */ }
+}
+checkGameBuildVersion();
+setInterval(() => { if (!document.hidden) checkGameBuildVersion(); }, 180000);
+window.addEventListener('pageshow', () => checkGameBuildVersion());
+
 /* ===== КОНФИГ (замени на свои) ===== */
 const SUBSCRIBE_CONFIG = { channel: 'https://t.me/lastblacksmith', rewardEgg: 'legend' };
 const REF_CONFIG = { baseUrl: 'https://t.me/lastblacksmith_bot?start=ref_' };
@@ -1360,55 +1380,103 @@ let state = defaultState();
 
 const CLOUD_SAVE_PREFIX = 'lastSmithSave';
 const CLOUD_CHUNK_SIZE = 1600;
+let cloudWritesAllowed = false;
+let cloudSaveQueue = Promise.resolve();
+let cloudSaveLastOK = null;
+
+// Telegram CloudStorage отвечает через callback. Таймаут не позволяет загрузке зависнуть навсегда.
 function cloudCall(method, ...args) {
   return new Promise(resolve => {
     try {
       const cloud = tg?.CloudStorage;
-      if (!cloud || typeof cloud[method] !== 'function') return resolve(null);
-      cloud[method](...args, (err, value) => resolve(err ? null : (method === 'setItem' ? true : value)));
-    } catch(e) { resolve(null); }
+      if (!cloud || typeof cloud[method] !== 'function') return resolve({ ok:false, value:null });
+      let finished = false;
+      const timer = setTimeout(() => {
+        if (!finished) { finished = true; resolve({ ok:false, value:null }); }
+      }, 8000);
+      cloud[method](...args, (err, value) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        resolve(err ? { ok:false, value:null } : { ok:true, value: method === 'setItem' ? true : value });
+      });
+    } catch(e) { resolve({ ok:false, value:null }); }
   });
 }
+
+function isValidSaveString(value) {
+  if (typeof value !== 'string' || !value.length) return false;
+  try {
+    const parsed = JSON.parse(value);
+    return !!parsed && typeof parsed === 'object' && !Array.isArray(parsed) &&
+      (typeof parsed.lastSave === 'number' || typeof parsed.started === 'boolean');
+  } catch(e) { return false; }
+}
+
 async function saveCloudChunks(saveString) {
-  const cloud = tg?.CloudStorage;
-  if (!cloud) return false;
+  if (!tg?.CloudStorage || !isValidSaveString(saveString)) return false;
   const count = Math.ceil(saveString.length / CLOUD_CHUNK_SIZE);
+  if (!count || count > 100) return false;
+  // Сначала записываем все части, а метаданные — последними: незавершённая запись не станет новой версией.
   for (let i=0; i<count; i++) {
-    const ok = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_' + i, saveString.slice(i*CLOUD_CHUNK_SIZE,(i+1)*CLOUD_CHUNK_SIZE));
-    if (ok === null || ok === false) return false;
+    const result = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_' + i,
+      saveString.slice(i*CLOUD_CHUNK_SIZE,(i+1)*CLOUD_CHUNK_SIZE));
+    if (!result.ok) return false;
   }
-  const metaOk = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_meta', String(count));
-  return metaOk === true;
+  const meta = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_meta', String(count));
+  if (!meta.ok) return false;
+  // Перечитываем сохранение и сравниваем, чтобы не считать запись успешной без подтверждения.
+  const verified = await loadCloudChunks();
+  return verified.status === 'ok' && verified.value === saveString;
 }
+
 async function loadCloudChunks() {
-  const cloud = tg?.CloudStorage;
-  if (!cloud) return null;
-  const countRaw = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
-  const count = parseInt(countRaw || '0',10);
-  if (!count || count > 100) {
-    const legacy = await cloudCall('getItem', CLOUD_SAVE_PREFIX);
-    return legacy || null;
+  if (!tg?.CloudStorage) return { status:'unavailable', value:null };
+  const metaResult = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
+  if (!metaResult.ok) return { status:'error', value:null };
+  const raw = String(metaResult.value || '').trim();
+  const count = raw ? Number(raw) : 0;
+  if (raw && (!Number.isInteger(count) || count < 1 || count > 100)) {
+    return { status:'error', value:null };
   }
-  let result = '';
-  for (let i=0; i<count; i++) {
-    const chunk = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_' + i);
-    if (typeof chunk !== 'string') return null;
-    result += chunk;
+  if (count > 0) {
+    let result = '';
+    for (let i=0; i<count; i++) {
+      const part = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_' + i);
+      if (!part.ok || typeof part.value !== 'string') return { status:'error', value:null };
+      result += part.value;
+    }
+    return isValidSaveString(result) ? { status:'ok', value:result } : { status:'error', value:null };
   }
-  return result;
+  // Поддержка старого формата, использовавшего один ключ.
+  const legacy = await cloudCall('getItem', CLOUD_SAVE_PREFIX);
+  if (!legacy.ok) return { status:'error', value:null };
+  if (typeof legacy.value === 'string' && legacy.value.length) {
+    return isValidSaveString(legacy.value) ? { status:'ok', value:legacy.value, legacy:true } : { status:'error', value:null };
+  }
+  return { status:'empty', value:null };
 }
-let cloudSaveQueue = Promise.resolve();
+
+function queueCloudSave(saveString) {
+  if (!cloudWritesAllowed || !tg?.CloudStorage) return;
+  cloudSaveQueue = cloudSaveQueue
+    .then(() => saveCloudChunks(saveString))
+    .then(ok => { cloudSaveLastOK = !!ok; })
+    .catch(() => { cloudSaveLastOK = false; });
+}
+
 function saveGame() {
   state.lastSave = Date.now();
   state.lastActiveAt = state.lastSave;
   const saveString = JSON.stringify(state);
   try { localStorage.setItem('lastSmithSave', saveString); } catch(e) {}
-  if (tg?.CloudStorage) cloudSaveQueue = cloudSaveQueue.then(() => saveCloudChunks(saveString));
+  queueCloudSave(saveString);
 }
+
 function loadGameAsync() {
   return new Promise((resolve) => {
     const processSave = (s) => {
-      if (!s) return resolve(false);
+      if (!isValidSaveString(s)) return false;
       try {
         const parsed = JSON.parse(s);
         const def = defaultState();
@@ -1425,15 +1493,51 @@ function loadGameAsync() {
           const maxUid = Math.max(0,...state.monsters.map(m=>m.uid||0),...state.weapons.map(w=>w.uid||0),...state.machines.map(m=>m.uid||0));
           state.uidCounter = maxUid + 1;
         }
-        resolve(true);
-      } catch(e) { resolve(false); }
+        return true;
+      } catch(e) { return false; }
     };
-    if (tg?.CloudStorage) {
-      loadCloudChunks().then(value => {
-        if (value) processSave(value);
-        else processSave(localStorage.getItem('lastSmithSave'));
-      });
-    } else processSave(localStorage.getItem('lastSmithSave'));
+
+    const localSave = (() => { try { return localStorage.getItem('lastSmithSave'); } catch(e) { return null; } })();
+    if (!tg?.CloudStorage) {
+      cloudWritesAllowed = false;
+      return resolve(processSave(localSave));
+    }
+
+    loadCloudChunks().then(cloud => {
+      if (cloud.status === 'ok') {
+        cloudWritesAllowed = true;
+        const localIsValid = isValidSaveString(localSave);
+        let selected = cloud.value;
+        // Если на этом устройстве остался более новый локальный прогресс после неудачной синхронизации,
+        // сохраняем его; иначе облако остаётся главным источником данных.
+        if (localIsValid) {
+          try {
+            const localTime = Number(JSON.parse(localSave).lastSave || 0);
+            const cloudTime = Number(JSON.parse(cloud.value).lastSave || 0);
+            if (localTime > cloudTime) selected = localSave;
+          } catch(e) {}
+        }
+        const loaded = processSave(selected);
+        if (loaded) {
+          try { localStorage.setItem('lastSmithSave', selected); } catch(e) {}
+          if (selected !== cloud.value) queueCloudSave(selected);
+        }
+        resolve(loaded);
+      } else if (cloud.status === 'empty') {
+        // Облако подтвердило, что сохранения действительно нет: можно безопасно перенести локальную копию.
+        cloudWritesAllowed = true;
+        const loaded = processSave(localSave);
+        if (loaded) queueCloudSave(localSave);
+        resolve(loaded);
+      } else {
+        // При сетевой ошибке НЕ записываем локальную копию поверх облака.
+        cloudWritesAllowed = false;
+        resolve(processSave(localSave));
+      }
+    }).catch(() => {
+      cloudWritesAllowed = false;
+      resolve(processSave(localSave));
+    });
   });
 }
 
