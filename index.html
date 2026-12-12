@@ -2273,7 +2273,17 @@ function renderMachines() {
         if (!mach) {
           const row = document.createElement('div');
           row.className = 'row';
-          row.innerHTML = '<div class="info"><div class="title">Сохранённая машина ×' + count + '</div><div class="sub">ID ' + id + ' · запись сохранена, описание отсутствует в текущем каталоге</div></div>';
+          const info = document.createElement('div');
+          info.className = 'info';
+          const title = document.createElement('div');
+          title.className = 'title';
+          title.textContent = 'Сохранённая машина ×' + count;
+          const sub = document.createElement('div');
+          sub.className = 'sub';
+          sub.textContent = 'ID ' + id + ' · запись сохранена, описание отсутствует в текущем каталоге';
+          info.appendChild(title);
+          info.appendChild(sub);
+          row.appendChild(info);
           list.appendChild(row);
           return;
         }
