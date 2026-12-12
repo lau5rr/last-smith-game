@@ -1321,7 +1321,7 @@ function getXpForLevel(lvl) {
   return Math.floor(120 * Math.pow(1.6, lvl - 2));
 }
 
-function addXp(amount) {
+function addXp(amount, persist = true) {
   state.xp = (state.xp || 0) + amount;
   let leveledUp = false;
   while (state.xp >= getXpForLevel(state.level + 1)) {
@@ -1329,7 +1329,7 @@ function addXp(amount) {
     leveledUp = true;
   }
   if (leveledUp) showToast(' НОВЫЙ УРОВЕНЬ: ' + state.level, 'relic');
-  saveGame();
+  if (persist) saveGame();
   updateUI();
 }
 
@@ -2555,11 +2555,14 @@ function craftEgg(type) {
   // Сначала проверяем рецепт и инвентарь, затем списываем цену.
   if (!state.eggs || typeof state.eggs !== 'object' || Array.isArray(state.eggs)) state.eggs = {};
   const previousCount = Math.max(0, Math.floor(Number(state.eggs[type]) || 0));
+  const previousXp = Number(state.xp) || 0;
+  const previousLevel = Number(state.level) || 1;
   payCost(cost);
   state.eggs[type] = previousCount + 1;
 
   try {
-    addXp(XP_REWARDS.craftEgg);
+    // XP is part of the same transaction as the egg: persist only once.
+    addXp(XP_REWARDS.craftEgg, false);
     if (!saveGame()) throw new Error('Local save failed');
     try { updateUI(); } catch (e) { console.error('UI refresh after egg craft failed:', e); }
     try { renderEggs(); } catch (e) { console.error('Egg inventory render failed:', e); }
@@ -2575,6 +2578,8 @@ function craftEgg(type) {
     state.gold += cost.gold || 0;
     state.eggs[type] = previousCount;
     if (state.eggs[type] <= 0) delete state.eggs[type];
+    state.xp = previousXp;
+    state.level = previousLevel;
     saveGame();
     try { updateUI(); } catch (e) {}
     showToast('Не удалось создать яйцо. Ресурсы возвращены');
