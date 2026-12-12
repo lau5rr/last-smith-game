@@ -2380,7 +2380,7 @@ function craftEgg(type) {
 
   try {
     addXp(XP_REWARDS.craftEgg);
-    saveGame();
+    if (!saveGame()) throw new Error('Local save failed');
     try { updateUI(); } catch (e) { console.error('UI refresh after egg craft failed:', e); }
     try { renderEggs(); } catch (e) { console.error('Egg inventory render failed:', e); }
     try { renderForgeEggs(); } catch (e) { console.error('Forge refresh failed:', e); }
@@ -2905,9 +2905,16 @@ function buyEventEgg(eggType, cost) {
   if ((Number(state.snowflakes) || 0) < price) { showToast('Недостаточно снежинок'); return; }
   if (!state.eggs || typeof state.eggs !== 'object' || Array.isArray(state.eggs)) state.eggs = {};
   const previousCount = Math.max(0, Math.floor(Number(state.eggs[eggType]) || 0));
-  state.snowflakes = (Number(state.snowflakes) || 0) - price;
+  const previousSnowflakes = Number(state.snowflakes) || 0;
+  state.snowflakes = previousSnowflakes - price;
   state.eggs[eggType] = previousCount + 1;
-  saveGame();
+  if (!saveGame()) {
+    state.snowflakes = previousSnowflakes;
+    state.eggs[eggType] = previousCount;
+    if (state.eggs[eggType] <= 0) delete state.eggs[eggType];
+    showToast('Не удалось сохранить яйцо. Снежинки возвращены');
+    return;
+  }
   try { updateUI(); } catch (e) { console.error('UI refresh after event egg purchase failed:', e); }
   try { renderEggs(); } catch (e) { console.error('Event egg inventory render failed:', e); }
   try { renderEvent(); } catch (e) { console.error('Event shop refresh failed:', e); }
