@@ -1403,6 +1403,8 @@ function saveGame() {
   if (!gameReady) return;
   state.lastSave = Date.now();
   state.lastActiveAt = state.lastSave;
+  // Browser localStorage is shared by the WebView origin; tag snapshots by account.
+  state._telegramUserId = tgUserId();
   const saveString = JSON.stringify(state);
   let localSaved = false;
   try {
@@ -1430,8 +1432,8 @@ function saveGame() {
   return localSaved;
 }
 async function loadGameAsync() {
-  // Keep each save as an independent snapshot. Never combine inventories from
-  // different snapshots: localStorage can be shared by different Telegram users.
+  // Telegram CloudStorage is account-scoped; browser localStorage is not.
+  const currentUserId = tgUserId();
   const candidates = [];
   try {
     const local = localStorage.getItem('lastSmithSave');
@@ -1457,10 +1459,6 @@ async function loadGameAsync() {
       const value = Object.assign({}, def, parsed);
       value.resources = Object.assign({}, def.resources, parsed.resources || {});
       value.eggs = parsed.eggs && typeof parsed.eggs === 'object' && !Array.isArray(parsed.eggs) ? parsed.eggs : {};
-      // Normalize legacy IDs: older saves may contain numeric IDs as strings.
-      // Rendering uses strict comparisons against the game's catalog IDs.
-      // Normalize known legacy IDs, but NEVER discard unknown inventory records.
-      // An item from an older/event catalog must remain in the save for recovery.
       value.monsters = Array.isArray(parsed.monsters) ? parsed.monsters
         .filter(item => item && typeof item === 'object')
         .map(item => {
@@ -1487,46 +1485,47 @@ async function loadGameAsync() {
         ...value.weapons.map(item => Number(item?.uid) || 0),
         ...value.machines.map(item => Number(item?.uid) || 0)),
         savedUidCounter = Number(parsed.uidCounter);
-      // The default value (1) must not hide a missing or stale counter.
       value.uidCounter = Math.max(1, Number.isFinite(savedUidCounter) ? savedUidCounter : 1, maxUid + 1);
       return value;
     } catch(e) { return null; }
   };
 
-  const parsedCandidates = candidates
+  let parsedCandidates = candidates
     .map(candidate => ({ source: candidate.source, value: parseCandidate(candidate.raw) }))
     .filter(candidate => candidate.value);
-  if (!parsedCandidates.length) return false;
 
-  // Prefer a complete save with the most owned items; use save time only as a
-  // tie-breaker. This selects ONE snapshot and preserves its currencies/progress.
-  const score = (v) => {
-    const eggCount = Object.values(v.eggs || {}).reduce((a,b) => a + Math.max(0, Number(b) || 0), 0);
-    const collectionCount = Object.values(v.weaponCollection || {}).reduce((a,b) => a + Math.max(0, Number(b) || 0), 0);
-    return (v.started ? 1000 : 0) +
-      v.monsters.length * 100 +
-      v.incubator.length * 80 +
-      v.weapons.length * 30 +
-      v.machines.length * 25 +
-      eggCount * 20 +
-      collectionCount * 5 +
-      Math.max(0, Number(v.level) || 1) * 2;
-  };
+  // Never load a snapshot explicitly owned by another Telegram account.
+  parsedCandidates = parsedCandidates.filter(candidate => {
+    const owner = candidate.value._telegramUserId;
+    return !owner || String(owner) === currentUserId;
+  });
 
-  let best = parsedCandidates[0];
-  for (const candidate of parsedCandidates.slice(1)) {
-    const candidateScore = score(candidate.value);
-    const bestScore = score(best.value);
-    const candidateTime = Math.max(0, Number(candidate.value.lastSave) || 0);
-    const bestTime = Math.max(0, Number(best.value.lastSave) || 0);
-    if (candidateScore > bestScore ||
-        (candidateScore === bestScore && candidateTime > bestTime)) {
-      best = candidate;
+  if (tg && currentUserId !== 'local') {
+    const cloudExists = parsedCandidates.some(candidate => candidate.source === 'cloud');
+    if (cloudExists) {
+      // An unowned local snapshot is ambiguous; use it only when no cloud save exists.
+      parsedCandidates = parsedCandidates.filter(candidate =>
+        candidate.source === 'cloud' ||
+        ((candidate.source === 'local' || candidate.source === 'backup') &&
+          candidate.value._telegramUserId === currentUserId)
+      );
     }
   }
 
+  if (!parsedCandidates.length) return false;
+
+  // Newest snapshot wins for the same account. On a timestamp tie, prefer cloud.
+  const priority = candidate => candidate.source === 'cloud' ? 2 : candidate.source === 'local' ? 1 : 0;
+  parsedCandidates.sort((a, b) => {
+    const at = Math.max(0, Number(a.value.lastSave) || 0);
+    const bt = Math.max(0, Number(b.value.lastSave) || 0);
+    return bt - at || priority(b) - priority(a);
+  });
+
+  const best = parsedCandidates[0];
   state = best.value;
-  console.info('Save loaded from:', best.source);
+  state._telegramUserId = currentUserId;
+  console.info('Save loaded from:', best.source, 'for account:', currentUserId);
   return true;
 }
 
