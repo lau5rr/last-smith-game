@@ -1363,11 +1363,28 @@ const CLOUD_SAVE_PREFIX = 'lastSmithSave';
 const CLOUD_CHUNK_SIZE = 1600;
 function cloudCall(method, ...args) {
   return new Promise(resolve => {
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    // A missing/delayed Telegram callback must never freeze the whole game at startup.
+    const timeout = setTimeout(() => finish(null), 3000);
     try {
       const cloud = tg?.CloudStorage;
-      if (!cloud || typeof cloud[method] !== 'function') return resolve(null);
-      cloud[method](...args, (err, value) => resolve(err ? null : (method === 'setItem' ? true : value)));
-    } catch(e) { resolve(null); }
+      if (!cloud || typeof cloud[method] !== 'function') {
+        clearTimeout(timeout);
+        return finish(null);
+      }
+      cloud[method](...args, (err, value) => {
+        clearTimeout(timeout);
+        finish(err ? null : (method === 'setItem' ? true : value));
+      });
+    } catch(e) {
+      clearTimeout(timeout);
+      finish(null);
+    }
   });
 }
 async function saveCloudChunks(saveString) {
