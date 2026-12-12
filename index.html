@@ -1370,7 +1370,7 @@ function cloudCall(method, ...args) {
     } catch(e) { resolve(null); }
   });
 }
-async async function saveCloudChunks(saveString) {
+async function saveCloudChunks(saveString) {
   const cloud = tg?.CloudStorage;
   if (!cloud) return false;
   const count = Math.ceil(saveString.length / CLOUD_CHUNK_SIZE);
