@@ -1404,6 +1404,7 @@ function saveGame() {
   state.lastSave = Date.now();
   state.lastActiveAt = state.lastSave;
   const saveString = JSON.stringify(state);
+  let localSaved = false;
   try {
     const previous = localStorage.getItem('lastSmithSave');
     if (previous && previous !== saveString) {
@@ -1415,8 +1416,13 @@ function saveGame() {
       } catch(e) {}
     }
     localStorage.setItem('lastSmithSave', saveString);
+    localSaved = localStorage.getItem('lastSmithSave') === saveString;
   } catch(e) {}
-  if (tg?.CloudStorage) cloudSaveQueue = cloudSaveQueue.then(() => saveCloudChunks(saveString));
+  if (tg?.CloudStorage) {
+    cloudSaveQueue = cloudSaveQueue.then(() => saveCloudChunks(saveString));
+    return true;
+  }
+  return localSaved;
 }
 async function loadGameAsync() {
   const candidates = [];
@@ -2194,16 +2200,29 @@ function renderMachines() {
 
 function craftMachine(id) {
   const mach = MACHINES_DATA.find(m => m.id === id);
-  if (!mach) return;
+  if (!mach) { showToast('Ошибка: машина не найдена'); return; }
   if (!canAfford(mach.cost)) { showToast('Недостаточно ресурсов'); return; }
+  if (!Array.isArray(state.machines)) state.machines = [];
+  const previousUid = state.uidCounter;
+  const previousLength = state.machines.length;
   payCost(mach.cost);
-  if (!state.machines) state.machines = [];
   state.machines.push({ uid: state.uidCounter++, dataId: id });
+  if (!saveGame()) {
+    state.machines.length = previousLength;
+    state.uidCounter = previousUid;
+    state.resources.ore += mach.cost.ore || 0;
+    state.resources.coal += mach.cost.coal || 0;
+    state.resources.metal += mach.cost.metal || 0;
+    state.resources.crystal += mach.cost.crystal || 0;
+    state.resources.energy += mach.cost.energy || 0;
+    state.gold += mach.cost.gold || 0;
+    updateUI();
+    showToast('Не удалось сохранить покупку. Ресурсы возвращены');
+    return;
+  }
+  try { addXp(XP_REWARDS.craftMachine); } catch(e) { console.error(e); }
+  try { updateUI(); renderMachines(); } catch(e) { console.error('Machine UI refresh failed:', e); }
   showToast('Собрано: ' + mach.name);
-  addXp(XP_REWARDS.craftMachine);
-  saveGame();
-  updateUI();
-  renderMachines();
 }
 
 function tickMachines() {
@@ -2385,11 +2404,12 @@ function craftEgg(type) {
 
 function craftWeapon(tier) {
   const cost = WEAPON_CRAFT_COSTS[tier];
-  if (!cost) return;
+  if (!cost) { showToast('Ошибка: рецепт оружия не найден'); return; }
   if (!canAfford(cost)) { showToast('Недостаточно ресурсов'); return; }
-  payCost(cost);
   const table = WEAPON_TABLES[tier];
+  if (!table) { showToast('Ошибка: таблица оружия не найдена'); return; }
   const total = Object.values(table).reduce((a,b)=>a+b,0);
+  if (!(total > 0)) { showToast('Ошибка: пустая таблица оружия'); return; }
   let r = Math.random() * total;
   let chosenRarity = 'common';
   for (const [rar, w] of Object.entries(table)) {
@@ -2399,16 +2419,32 @@ function craftWeapon(tier) {
   const pool = WEAPONS_DATA.filter(w => w.rarity === chosenRarity);
   if (pool.length === 0) { showToast('Ошибка: нет оружия этой редкости'); return; }
   const picked = pool[Math.floor(Math.random() * pool.length)];
-  if (!state.weapons) state.weapons = [];
+  if (!Array.isArray(state.weapons)) state.weapons = [];
+  if (!state.weaponCollection || typeof state.weaponCollection !== 'object') state.weaponCollection = {};
+  const previousUid = state.uidCounter;
+  const previousLength = state.weapons.length;
+  const previousCollection = Number(state.weaponCollection[picked.id]) || 0;
+  payCost(cost);
   state.weapons.push({ uid: state.uidCounter++, dataId: picked.id });
-  if (!state.weaponCollection) state.weaponCollection = {};
-  state.weaponCollection[picked.id] = (state.weaponCollection[picked.id] || 0) + 1;
+  state.weaponCollection[picked.id] = previousCollection + 1;
+  if (!saveGame()) {
+    state.weapons.length = previousLength;
+    state.uidCounter = previousUid;
+    state.weaponCollection[picked.id] = previousCollection;
+    state.resources.ore += cost.ore || 0;
+    state.resources.coal += cost.coal || 0;
+    state.resources.metal += cost.metal || 0;
+    state.resources.crystal += cost.crystal || 0;
+    state.resources.energy += cost.energy || 0;
+    state.gold += cost.gold || 0;
+    updateUI();
+    showToast('Не удалось сохранить оружие. Ресурсы возвращены');
+    return;
+  }
+  try { addXp(XP_REWARDS.craftWeapon); } catch(e) { console.error(e); }
+  try { updateUI(); renderForgeWeapons(); } catch(e) { console.error('Weapon UI refresh failed:', e); }
   showToast('Сковано: ' + picked.name + ' (' + RARITY_NAMES[picked.rarity] + ')',
     picked.rarity === 'legend' ? 'relic' : '');
-  addXp(XP_REWARDS.craftWeapon);
-  saveGame();
-  updateUI();
-  renderForgeWeapons();
 }
 
 /* ===== ЗАДАНИЯ ===== */
