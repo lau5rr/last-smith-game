@@ -1641,7 +1641,7 @@ async function loadGameAsync() {
     if (cloudExists) {
       // An unowned local snapshot is ambiguous; use it only when no cloud save exists.
       parsedCandidates = parsedCandidates.filter(candidate =>
-        candidate.source === 'cloud' ||
+        candidate.source === 'cloud' || candidate.source === 'server' ||
         ((candidate.source === 'local' || candidate.source === 'backup') &&
           candidate.value._telegramUserId === currentUserId)
       );
@@ -1651,7 +1651,7 @@ async function loadGameAsync() {
   if (!parsedCandidates.length) return false;
 
   // Newest snapshot wins for the same account. On a timestamp tie, prefer cloud.
-  const priority = candidate => candidate.source === 'cloud' ? 2 : candidate.source === 'local' ? 1 : 0;
+  const priority = candidate => candidate.source === 'server' ? 3 : candidate.source === 'cloud' ? 2 : candidate.source === 'local' ? 1 : 0;
   parsedCandidates.sort((a, b) => {
     const at = Math.max(0, Number(a.value.lastSave) || 0);
     const bt = Math.max(0, Number(b.value.lastSave) || 0);
