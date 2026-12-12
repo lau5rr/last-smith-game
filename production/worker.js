@@ -418,19 +418,27 @@ export default {
         const serialized=JSON.stringify(s);
         if(serialized.length>850000){return json({error:'Save is too large'},413);} 
 
-        await env.DB.prepare(`
-          INSERT INTO lastsmith_player_saves
-          (telegram_id,player_name,save_json,level,score,updated_at)
-          VALUES(?,?,?,?,?,?)
-          ON CONFLICT(telegram_id) DO UPDATE SET
-          player_name=excluded.player_name,
-          save_json=excluded.save_json,
-          level=excluded.level,
-          score=excluded.score,
-          updated_at=excluded.updated_at
-        `).bind(
-          user.id,user.name,serialized,level,score,now
-        ).run();
+        let writeResult;
+        if(existing){
+          // Compare-and-swap: only update the exact revision that was just read.
+          // This closes the race where two devices both pass the earlier revision check.
+          writeResult=await env.DB.prepare(`
+            UPDATE lastsmith_player_saves
+            SET player_name=?,save_json=?,level=?,score=?,updated_at=?
+            WHERE telegram_id=?
+              AND COALESCE(CAST(json_extract(save_json,'$._serverRevision') AS INTEGER),0)=?
+          `).bind(user.name,serialized,level,score,now,user.id,serverRevision).run();
+        }else{
+          // If another device creates the first save concurrently, one insert wins.
+          writeResult=await env.DB.prepare(`
+            INSERT OR IGNORE INTO lastsmith_player_saves
+            (telegram_id,player_name,save_json,level,score,updated_at)
+            VALUES(?,?,?,?,?,?)
+          `).bind(user.id,user.name,serialized,level,score,now).run();
+        }
+        if(!Number(writeResult?.meta?.changes||0)){
+          return json({error:"Сохранение изменилось на другом устройстве. Перезапусти игру, чтобы загрузить последнюю версию."},409);
+        }
 
         const referralPayout=await applyPendingReferralRewards(env.DB,user.id,env.BOT_TOKEN);
         const revisionRow=await env.DB.prepare("SELECT json_extract(save_json,'$._serverRevision') AS revision FROM lastsmith_player_saves WHERE telegram_id=?").bind(user.id).first();
