@@ -892,50 +892,8 @@ function tgUserId() {
 if (tg) { try { tg.ready(); tg.expand(); } catch(e) {} }
 
 /* ===== КОНФИГ ===== */
-const LASTSMITH_API = 'https://lastsmith.diniabariev.workers.dev';
 const SUBSCRIBE_CONFIG = { channel: 'https://t.me/lastblacksmith', rewardEgg: 'legend' };
 const REF_CONFIG = { baseUrl: 'https://t.me/lastblacksmith_bot?start=ref_' };
-
-function apiReady() {
-  return !!(tg && tg.initData && LASTSMITH_API.startsWith('https://'));
-}
-async function apiRequest(path, options={}) {
-  if (!apiReady()) throw new Error('Открой игру через Telegram-бота');
-  const response = await fetch(LASTSMITH_API + path, {
-    ...options,
-    headers: {
-      'Content-Type':'application/json',
-      'Authorization':'tma ' + tg.initData,
-      ...(options.headers || {})
-    }
-  });
-  const data = await response.json().catch(()=>({}));
-  if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
-  return data;
-}
-async function serverLoadSave() {
-  try {
-    const result = await apiRequest('/api/save');
-    return result && result.save && typeof result.save === 'object' ? result.save : null;
-  } catch (error) {
-    console.warn('Загрузка облачного сохранения:', error);
-    return null;
-  }
-}
-let serverSaveQueue = Promise.resolve();
-function serverQueueSave(saveString) {
-  if (!apiReady()) return;
-  serverSaveQueue = serverSaveQueue.catch(()=>{}).then(async()=>{
-    try {
-      await apiRequest('/api/save', {
-        method:'POST',
-        body:JSON.stringify({save:JSON.parse(saveString)})
-      });
-    } catch(error) {
-      console.warn('Сохранение на сервер:', error);
-    }
-  });
-}
 
 /* ===== ПРОЛОГ ===== */
 const PROLOG_SCENES = [
@@ -1448,15 +1406,13 @@ function saveGame() {
   const saveString = JSON.stringify(state);
   try { localStorage.setItem('lastSmithSave', saveString); } catch(e) {}
   if (tg?.CloudStorage) cloudSaveQueue = cloudSaveQueue.then(() => saveCloudChunks(saveString));
-  serverQueueSave(saveString);
 }
 function loadGameAsync() {
   return new Promise((resolve) => {
     const processSave = (s) => {
-      if (!s) return false;
+      if (!s) return resolve(false);
       try {
-        const parsed = typeof s === 'string' ? JSON.parse(s) : s;
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+        const parsed = JSON.parse(s);
         const def = defaultState();
         state = Object.assign(def, parsed);
         state.resources = Object.assign({}, def.resources, parsed.resources || {});
@@ -1471,44 +1427,15 @@ function loadGameAsync() {
           const maxUid = Math.max(0,...state.monsters.map(m=>m.uid||0),...state.weapons.map(m=>m.uid||0),...state.machines.map(m=>m.uid||0));
           state.uidCounter = maxUid + 1;
         }
-        return true;
-      } catch(e) { return false; }
-    };
-
-    const localSave = (() => { try { return localStorage.getItem('lastSmithSave'); } catch(e) { return null; } })();
-    const loadLegacy = () => {
-      if (!tg?.CloudStorage) {
-        const loaded = processSave(localSave);
-        if (loaded && apiReady()) serverQueueSave(JSON.stringify(state));
-        resolve(loaded);
-        return;
-      }
-      loadCloudChunks().then(value => {
-        const selected = value || localSave;
-        const loaded = processSave(selected);
-        if (loaded) {
-          try { localStorage.setItem('lastSmithSave', typeof selected === 'string' ? selected : JSON.stringify(state)); } catch(e) {}
-          if (!value && apiReady()) serverQueueSave(JSON.stringify(state));
-        }
-        resolve(loaded);
-      }).catch(() => {
-        const loaded = processSave(localSave);
-        if (loaded && apiReady()) serverQueueSave(JSON.stringify(state));
-        resolve(loaded);
-      });
-    };
-
-    if (!apiReady()) { loadLegacy(); return; }
-    serverLoadSave().then(serverSave => {
-      if (serverSave && processSave(serverSave)) {
-        const serialized = JSON.stringify(state);
-        try { localStorage.setItem('lastSmithSave', serialized); } catch(e) {}
         resolve(true);
-      } else {
-        // Переносим старое сохранение с устройства/Telegram Cloud, если серверная запись ещё не создана.
-        loadLegacy();
-      }
-    }).catch(loadLegacy);
+      } catch(e) { resolve(false); }
+    };
+    if (tg?.CloudStorage) {
+      loadCloudChunks().then(value => {
+        if (value) processSave(value);
+        else processSave(localStorage.getItem('lastSmithSave'));
+      }).catch(() => processSave(localStorage.getItem('lastSmithSave')));
+    } else processSave(localStorage.getItem('lastSmithSave'));
   });
 }
 
@@ -2665,45 +2592,13 @@ function calcOfflineIncome() {
 }
 
 /* ===== ЛИДЕРБОРД ===== */
-async function getLeaderboard() {
-  const result = await apiRequest('/api/leaderboard');
-  return Array.isArray(result.players) ? result.players : [];
+function getLeaderboard() {
+  return [];
 }
-async function renderLeaderboard() {
+function renderLeaderboard() {
   const box = document.getElementById('leaderboardBox');
   if (!box) return;
-  box.textContent = 'Загружаем общий рейтинг...';
-  try {
-    const players = await getLeaderboard();
-    box.innerHTML = '';
-    if (!players.length) {
-      box.textContent = 'Пока нет игроков в рейтинге. Сыграй немного — и появишься здесь!';
-      return;
-    }
-    players.forEach((player, index) => {
-      const row = document.createElement('div');
-      row.className = 'leader-row' + (player.isYou ? ' me' : '');
-      const place = document.createElement('span');
-      place.className = 'lr-place';
-      place.textContent = '#' + (player.rank || index + 1);
-      const name = document.createElement('span');
-      name.className = 'lr-name';
-      name.textContent = (player.name || 'Кузнец') + (player.isYou ? ' (ты)' : '');
-      const level = document.createElement('span');
-      level.className = 'lr-level';
-      level.textContent = 'УР. ' + (Number(player.level) || 1);
-      const score = document.createElement('span');
-      score.className = 'lr-score';
-      score.textContent = (Number(player.score) || 0).toLocaleString('ru-RU');
-      row.append(place, name, level, score);
-      box.appendChild(row);
-    });
-  } catch(error) {
-    console.warn('Загрузка рейтинга:', error);
-    box.textContent = apiReady()
-      ? 'Не удалось загрузить рейтинг. Попробуй открыть профиль ещё раз.'
-      : 'Рейтинг доступен при запуске игры через Telegram-бота.';
-  }
+  box.innerHTML = '<div class="block-empty-msg">Глобальный рейтинг временно отключён, пока настраивается сервер.</div>';
 }
 
 /* ===== РЕФЕРАЛКА ===== */
