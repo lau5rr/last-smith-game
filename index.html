@@ -2958,7 +2958,7 @@ function calcOfflineIncome() {
   if (!p || p.seconds < 300 || !p.data) return;
   const hours = p.seconds >= 3600 ? (p.seconds / 3600).toFixed(1) + ' ч' : Math.floor(p.seconds / 60) + ' мин';
   const text = document.getElementById('offlineRewardText');
-  if (text) text.innerHTML = p.preview + '<div style="font-size:13px;color:#9dcbe5;margin-top:6px">Отсутствие: ' + hours + ' ч</div>';
+  if (text) text.innerHTML = p.preview + '<div style="font-size:13px;color:#9dcbe5;margin-top:6px">Отсутствие: ' + hours + '</div>';
   const modal = document.getElementById('offlineRewardModal');
   if (modal) modal.classList.remove('hidden');
   const chest = document.getElementById('offlineChestAnimation');
