@@ -112,7 +112,6 @@ function scoreOf(s) {
 }
 
 
-const BOT_WEBHOOK_SECRET = "lswh_7f0a2b9c4e6d8a1f3c5b7d9e2a4f6c8b";
 const GAME_URL = "https://lastsmith.diniabariev.workers.dev";
 const WELCOME_TEXT = "<b>⚒️ Добро пожаловать в «Последний Кузнец»!</b>\n\nЗдесь ты станешь мастером кузницы: добывай ресурсы, собирай питомцев, создавай оружие и побеждай могучих боссов!\n\n🔥 <b>Твой путь начинается прямо сейчас.</b>\n\nВыбирай, куда отправиться:";
 const BOT_KEYBOARD = {inline_keyboard:[
@@ -215,10 +214,9 @@ export default {
       return json({error:"Настройка webhook перенесена в админ-панель игры."},410);
     }
     const currentWebhookPath=!!webhookSecret && url.pathname==="/telegram/webhook/"+webhookSecret;
-    const legacyWebhookPath=url.pathname==="/telegram/webhook/"+BOT_WEBHOOK_SECRET;
-    if ((currentWebhookPath || legacyWebhookPath) && request.method==="POST") {
+    if (currentWebhookPath && request.method==="POST") {
       const suppliedSecret=request.headers.get("X-Telegram-Bot-Api-Secret-Token")||"";
-      if (suppliedSecret!==webhookSecret && suppliedSecret!==BOT_WEBHOOK_SECRET) return json({error:"Forbidden"},403);
+      if (!webhookSecret || suppliedSecret!==webhookSecret) return json({error:"Forbidden"},403);
       const update=await request.json().catch(()=>null);
       if (update) await handleBotUpdate(update,env);
       return json({ok:true});
