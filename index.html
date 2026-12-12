@@ -2385,22 +2385,28 @@ function craftMachine(id) {
   if (!Array.isArray(state.machines)) state.machines = [];
   const previousUid = state.uidCounter;
   const previousLength = state.machines.length;
+  const previousXp = Number(state.xp) || 0;
+  const previousLevel = Number(state.level) || 1;
   payCost(mach.cost);
-  state.machines.push({ uid: state.uidCounter++, dataId: id });
-  if (!saveGame()) {
+  state.machines.push({ uid: state.uidCounter++, dataId: String(id) });
+  try {
+    addXp(XP_REWARDS.craftMachine, false);
+    if (!saveGame()) throw new Error('Local save failed');
+  } catch (error) {
     state.machines.length = previousLength;
     state.uidCounter = previousUid;
+    state.xp = previousXp;
+    state.level = previousLevel;
     state.resources.ore += mach.cost.ore || 0;
     state.resources.coal += mach.cost.coal || 0;
     state.resources.metal += mach.cost.metal || 0;
     state.resources.crystal += mach.cost.crystal || 0;
     state.resources.energy += mach.cost.energy || 0;
     state.gold += mach.cost.gold || 0;
-    updateUI();
+    try { updateUI(); } catch(e) {}
     showToast('Не удалось сохранить покупку. Ресурсы возвращены');
     return;
   }
-  try { addXp(XP_REWARDS.craftMachine); } catch(e) { console.error(e); }
   try { updateUI(); renderMachines(); } catch(e) { console.error('Machine UI refresh failed:', e); }
   showToast('Собрано: ' + mach.name);
 }
@@ -2614,24 +2620,30 @@ function craftWeapon(tier) {
   const previousUid = state.uidCounter;
   const previousLength = state.weapons.length;
   const previousCollection = Number(state.weaponCollection[picked.id]) || 0;
+  const previousXp = Number(state.xp) || 0;
+  const previousLevel = Number(state.level) || 1;
   payCost(cost);
-  state.weapons.push({ uid: state.uidCounter++, dataId: picked.id });
+  state.weapons.push({ uid: state.uidCounter++, dataId: String(picked.id) });
   state.weaponCollection[picked.id] = previousCollection + 1;
-  if (!saveGame()) {
+  try {
+    addXp(XP_REWARDS.craftWeapon, false);
+    if (!saveGame()) throw new Error('Local save failed');
+  } catch (error) {
     state.weapons.length = previousLength;
     state.uidCounter = previousUid;
     state.weaponCollection[picked.id] = previousCollection;
+    state.xp = previousXp;
+    state.level = previousLevel;
     state.resources.ore += cost.ore || 0;
     state.resources.coal += cost.coal || 0;
     state.resources.metal += cost.metal || 0;
     state.resources.crystal += cost.crystal || 0;
     state.resources.energy += cost.energy || 0;
     state.gold += cost.gold || 0;
-    updateUI();
+    try { updateUI(); } catch(e) {}
     showToast('Не удалось сохранить оружие. Ресурсы возвращены');
     return;
   }
-  try { addXp(XP_REWARDS.craftWeapon); } catch(e) { console.error(e); }
   try { updateUI(); renderForgeWeapons(); } catch(e) { console.error('Weapon UI refresh failed:', e); }
   showToast('Сковано: ' + picked.name + ' (' + RARITY_NAMES[picked.rarity] + ')',
     picked.rarity === 'legend' ? 'relic' : '');
