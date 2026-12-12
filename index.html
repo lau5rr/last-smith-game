@@ -1391,29 +1391,55 @@ async function saveCloudChunks(saveString) {
   const cloud = tg?.CloudStorage;
   if (!cloud) return false;
   const count = Math.ceil(saveString.length / CLOUD_CHUNK_SIZE);
+  // Write a fresh generation first; the active pointer changes only after every chunk is stored.
+  const generation = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8);
   for (let i=0; i<count; i++) {
-    const ok = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_' + i, saveString.slice(i*CLOUD_CHUNK_SIZE,(i+1)*CLOUD_CHUNK_SIZE));
-    if (ok === null || ok === false) return false;
+    const ok = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_' + generation + '_' + i,
+      saveString.slice(i*CLOUD_CHUNK_SIZE,(i+1)*CLOUD_CHUNK_SIZE));
+    if (ok !== true) return false;
   }
-  const metaOk = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_meta', String(count));
-  return metaOk === true;
+  const meta = JSON.stringify({ version: 2, generation, count });
+  return (await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_meta', meta)) === true;
 }
 async function loadCloudChunks() {
   const cloud = tg?.CloudStorage;
   if (!cloud) return null;
-  const countRaw = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
-  const count = parseInt(countRaw || '0',10);
-  if (!count || count > 100) {
+  const metaRaw = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
+  if (typeof metaRaw !== 'string' || !metaRaw) {
     const legacy = await cloudCall('getItem', CLOUD_SAVE_PREFIX);
-    return legacy || null;
+    return typeof legacy === 'string' && legacy ? legacy : null;
+  }
+
+  // Version 2 uses immutable chunk generations, so an interrupted upload cannot
+  // overwrite the last complete save referenced by metadata.
+  try {
+    const meta = JSON.parse(metaRaw);
+    if (meta && meta.version === 2 && typeof meta.generation === 'string' &&
+        /^\d+_[a-z0-9]+$/i.test(meta.generation) &&
+        Number.isInteger(meta.count) && meta.count > 0 && meta.count <= 100) {
+      let result = '';
+      for (let i=0; i<meta.count; i++) {
+        const chunk = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_' + meta.generation + '_' + i);
+        if (typeof chunk !== 'string') return null;
+        result += chunk;
+      }
+      return result || null;
+    }
+  } catch(e) {}
+
+  // Backward compatibility with the previous numeric chunk-count metadata.
+  const legacyCount = parseInt(metaRaw, 10);
+  if (!Number.isInteger(legacyCount) || legacyCount <= 0 || legacyCount > 100) {
+    const legacy = await cloudCall('getItem', CLOUD_SAVE_PREFIX);
+    return typeof legacy === 'string' && legacy ? legacy : null;
   }
   let result = '';
-  for (let i=0; i<count; i++) {
+  for (let i=0; i<legacyCount; i++) {
     const chunk = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_' + i);
     if (typeof chunk !== 'string') return null;
     result += chunk;
   }
-  return result;
+  return result || null;
 }
 let cloudSaveQueue = Promise.resolve();
 function saveGame() {
