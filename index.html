@@ -1546,7 +1546,11 @@ function queueServerSave(saveString) {
   serverSaveError = "";
   if (!telegramAuthHeaders()) { serverSaveError = "Telegram не передал данные авторизации"; return; }
   serverSaveQueue = serverSaveQueue.then(async () => {
-    const queuedSave = JSON.parse(saveString);
+    // Read the latest in-memory state when this queued request actually runs.
+    // Earlier snapshots may have been queued before a server-issued reward was applied.
+    const queuedSave = state && typeof state === "object"
+      ? JSON.parse(JSON.stringify(state))
+      : JSON.parse(saveString);
     queuedSave._serverRevision = Math.max(Number(queuedSave._serverRevision)||0, Number(state._serverRevision)||0);
     const result = await serverRequest("/api/save", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({save:queuedSave}) });
     if (result && result.ok) {
