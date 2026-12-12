@@ -23,12 +23,21 @@
       radial-gradient(circle at 80% 70%, rgba(168,80,58,0.03) 0%, transparent 30%); }
   body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:998;
     background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%); }
-  /* Зимняя атмосфера ивента */
-  body.winter-event #app { border-color:#75603a; box-shadow:0 0 22px rgba(116,83,43,.13); }
-  body.winter-event #titleBar { background:linear-gradient(100deg,#211b12,#30251a 55%,#211b12); border-color:#9a7840; }
-  body.winter-event #main { background-image:radial-gradient(circle at 12% 8%,rgba(220,198,150,.13) 0 1px,transparent 2px),radial-gradient(circle at 78% 22%,rgba(190,205,170,.10) 0 1px,transparent 2px),linear-gradient(180deg,rgba(48,58,35,.16),transparent 58%); background-size:83px 91px,127px 119px,100% 100%; }
-  body.winter-event .section::before { color:#b18a4a; }
-  body.winter-event .block { border-color:#685333; box-shadow:inset 0 0 0 1px #21180f, 2px 2px 0 rgba(0,0,0,.18); }
+  /* Зимняя атмосфера ивента: холодный лёд, снег и праздничные акценты */
+  body.winter-event #app { border-color:#426b86; box-shadow:0 0 26px rgba(94,177,220,.18); }
+  body.winter-event #titleBar { background:linear-gradient(100deg,#102638,#1d4964 52%,#102638); border-color:#79b9dc; }
+  body.winter-event #main {
+    background-image:
+      radial-gradient(circle at 12% 8%,rgba(231,248,255,.55) 0 1px,transparent 2px),
+      radial-gradient(circle at 78% 22%,rgba(190,231,250,.42) 0 1px,transparent 2px),
+      radial-gradient(circle at 42% 65%,rgba(255,255,255,.22) 0 1px,transparent 2px),
+      linear-gradient(180deg,rgba(37,103,140,.20),transparent 58%);
+    background-size:83px 91px,127px 119px,151px 137px,100% 100%;
+  }
+  body.winter-event .section::before { color:#9bdcff; text-shadow:0 0 8px rgba(128,207,247,.35); }
+  body.winter-event .block { border-color:#426d89; box-shadow:inset 0 0 0 1px #102536, 0 0 12px rgba(77,160,207,.08), 2px 2px 0 rgba(0,0,0,.18); }
+  body.winter-event #viewEvent .block-header { text-shadow:0 0 10px rgba(120,204,245,.18); }
+  body.winter-event #viewEvent .event-currency { box-shadow:inset 0 0 18px rgba(125,205,245,.12),0 0 14px rgba(100,185,230,.12); }
   #app { width:100%; height:100%; height:100dvh; max-width:860px; margin:0 auto; padding-top:env(safe-area-inset-top, 0px);
     display:flex; flex-direction:column; border-left:2px solid var(--line);
     border-right:2px solid var(--line); position:relative; z-index:1; }
