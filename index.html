@@ -721,6 +721,7 @@
       <div class="block">
         <div class="block-header"><span class="bh-icon gold"></span>АДМИН-ПАНЕЛЬ</div>
         <div class="block" style="border:1px solid var(--ice);margin-top:10px"><div class="block-header"><span class="bh-icon ice"></span>ВИДИМОСТЬ МОЕГО АККАУНТА</div><div id="adminVisibilityStatus" style="font-size:14px;color:var(--text-dim);margin:8px 0">Проверяем настройки…</div><button id="adminVisibilityBtn" class="btn big ice" style="width:100%" onclick="adminToggleVisibility()">ЗАГРУЗКА…</button><div style="font-size:12px;color:var(--text-dim);margin-top:8px">Скрывает твой аккаунт из общего топа игроков. Админ-панель и сохранение останутся доступны.</div></div>
+        <div class="block" style="border:1px solid var(--gold-dim);margin-top:10px"><div class="block-header"><span class="bh-icon gold"></span>БЕЗОПАСНОСТЬ БОТА</div><div style="font-size:13px;color:var(--text-dim);line-height:1.5;margin:8px 0">После добавления Secret <b>BOT_WEBHOOK_SECRET</b> в настройках Cloudflare нажми кнопку, чтобы переключить Telegram на новый защищённый webhook. Сам секрет никому не отправляй.</div><button id="adminWebhookBtn" class="btn" style="width:100%" onclick="adminSetupWebhook()">ПЕРЕПОДКЛЮЧИТЬ TELEGRAM WEBHOOK</button><div id="adminWebhookStatus" style="font-size:12px;color:var(--text-dim);margin-top:8px"></div></div>
         <div style="font-size:14px;color:var(--text-dim);margin-bottom:12px">Управление игроками. Все операции проверяются сервером.</div>
         <div class="search-bar"><input id="adminSearch" placeholder="Telegram ID или ник"><button class="btn small" onclick="adminSearchPlayers()">НАЙТИ</button></div>
         <div id="adminPlayers" class="block-empty-msg">Загрузка списка игроков…</div>
@@ -1481,6 +1482,21 @@ let serverSaveQueue = Promise.resolve();
 let serverSaveError = '';
 function isAdminUser(){return String(tg?.initDataUnsafe?.user?.id||"")==="1779173955";}
 async function adminLoadVisibility(){try{const d=await serverRequest("/api/admin/visibility");const status=document.getElementById("adminVisibilityStatus"),btn=document.getElementById("adminVisibilityBtn");if(status)status.textContent=d.hidden?"Твой аккаунт скрыт из общего топа.":"Твой аккаунт сейчас виден в общем топе.";if(btn)btn.textContent=d.hidden?"ПОКАЗАТЬ МЕНЯ В ТОПЕ":"СКРЫТЬ МЕНЯ ИЗ ТОПА";if(btn)btn.dataset.hidden=d.hidden?"1":"0";}catch(e){const status=document.getElementById("adminVisibilityStatus");if(status)status.textContent="Не удалось загрузить настройку: "+e.message;}}
+async function adminSetupWebhook(){
+  if(!isAdminUser()){showToast("Доступ запрещён","error");return;}
+  const btn=document.getElementById("adminWebhookBtn"),status=document.getElementById("adminWebhookStatus");
+  if(btn)btn.disabled=true;
+  if(status)status.textContent="Обновляем настройки Telegram…";
+  try{
+    const result=await serverRequest("/api/admin/bot/setup",{method:"POST"});
+    if(!result||!result.webhook)throw new Error("Telegram не подтвердил новый webhook.");
+    if(status)status.textContent="Готово: Telegram использует новый защищённый webhook.";
+    showToast("Telegram webhook успешно обновлён","success");
+  }catch(error){
+    if(status)status.textContent=error.message||"Не удалось обновить webhook.";
+    showToast(error.message||"Ошибка настройки webhook","error");
+  }finally{if(btn)btn.disabled=false;}
+}
 async function adminToggleVisibility(){try{const btn=document.getElementById("adminVisibilityBtn"),hidden=btn?.dataset.hidden!=="1";await serverRequest("/api/admin/visibility",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hidden})});await adminLoadVisibility();showToast(hidden?"Ты скрыт из общего топа":"Ты снова виден в общем топе","success");if(document.getElementById("viewProfile")&&!document.getElementById("viewProfile").classList.contains("hidden"))renderLeaderboard();}catch(e){showToast("Ошибка: "+e.message,"error");}}
 async function adminSearchPlayers(){
   try {
