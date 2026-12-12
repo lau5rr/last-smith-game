@@ -1732,11 +1732,25 @@ function confirmEggIncubate() {
 function putEggInIncubator(type) {
   if (state.incubator.length >= 3) { showToast('Инкубатор заполнен (макс. 3)'); return; }
   if (!state.eggs[type] || state.eggs[type] <= 0) return;
+  const egg = EGGS[type];
+  if (!egg) { showToast('Неизвестный тип яйца нельзя поместить в инкубатор'); return; }
+  const previousCount = state.eggs[type];
+  const previousUid = state.uidCounter;
+  const previousLength = state.incubator.length;
   state.eggs[type]--;
   if (state.eggs[type] <= 0) delete state.eggs[type];
-  const egg = EGGS[type];
-  state.incubator.push({ uid: state.uidCounter++, eggType: type, startTime: Date.now(), endTime: Date.now() + egg.time * 1000 });
-  saveGame();
+  const now = Date.now();
+  state.incubator.push({ uid: state.uidCounter++, eggType: type, startTime: now, endTime: now + egg.time * 1000 });
+  if (!saveGame()) {
+    state.incubator.length = previousLength;
+    state.uidCounter = previousUid;
+    state.eggs[type] = previousCount;
+    updateUI();
+    renderEggs();
+    renderIncubator();
+    showToast('Не удалось сохранить инкубацию. Яйцо возвращено');
+    return;
+  }
   renderEggs();
   renderIncubator();
   showToast(egg.name + ' в инкубаторе (' + egg.time + ' сек)');
@@ -1747,14 +1761,26 @@ function hatchEgg(incUid) {
   if (idx < 0) return;
   const inc = state.incubator[idx];
   if (Date.now() < inc.endTime) return;
-  state.incubator.splice(idx, 1);
   const result = rollMonsterFromEgg(inc.eggType);
   if (!result) { showToast('Ошибка выпадения'); return; }
-  state.monsters.push({ uid: state.uidCounter++, dataId: result.dataId, relic: result.relic, weaponUid: null });
   const data = ALL_MONSTERS.find(d => d.id === result.dataId);
+  if (!data) { showToast('Ошибка: обитатель отсутствует в каталоге'); return; }
+
+  const previousIncubator = state.incubator[idx];
+  const previousUid = state.uidCounter;
+  const previousMonsterLength = state.monsters.length;
+  state.incubator.splice(idx, 1);
+  state.monsters.push({ uid: state.uidCounter++, dataId: result.dataId, relic: result.relic, weaponUid: null });
+  if (!saveGame()) {
+    state.incubator.splice(idx, 0, previousIncubator);
+    state.monsters.length = previousMonsterLength;
+    state.uidCounter = previousUid;
+    renderIncubator();
+    showToast('Не удалось сохранить вылупление. Яйцо осталось в инкубаторе');
+    return;
+  }
   showToast(`Вылупился: ${data.name}${result.relic ? ' ✦ РЕЛИКТ' : ''}`, result.relic ? 'relic' : (data.rarity === 'event' ? 'ice' : ''));
   addXp(XP_REWARDS.hatch);
-  saveGame();
   renderMonsters();
   renderIncubator();
   updateUI();
