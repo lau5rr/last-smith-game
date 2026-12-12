@@ -1419,99 +1419,95 @@ function saveGame() {
     localSaved = localStorage.getItem('lastSmithSave') === saveString;
   } catch(e) {}
   if (tg?.CloudStorage) {
-    cloudSaveQueue = cloudSaveQueue.then(() => saveCloudChunks(saveString));
-    return true;
+    cloudSaveQueue = cloudSaveQueue
+      .then(() => saveCloudChunks(saveString))
+      .catch(error => {
+        console.error('Telegram CloudStorage save failed:', error);
+        return false;
+      });
   }
+  // Do not report success merely because a cloud write was queued.
   return localSaved;
 }
 async function loadGameAsync() {
+  // Keep each save as an independent snapshot. Never combine inventories from
+  // different snapshots: localStorage can be shared by different Telegram users.
   const candidates = [];
-  try { candidates.push(localStorage.getItem('lastSmithSave')); } catch(e) {}
-  try { candidates.push(localStorage.getItem('lastSmithSaveBackup')); } catch(e) {}
+  try {
+    const local = localStorage.getItem('lastSmithSave');
+    if (local) candidates.push({ raw: local, source: 'local' });
+  } catch(e) {}
+  try {
+    const backup = localStorage.getItem('lastSmithSaveBackup');
+    if (backup) candidates.push({ raw: backup, source: 'backup' });
+  } catch(e) {}
   if (tg?.CloudStorage) {
     try {
       const cloudSave = await loadCloudChunks();
-      if (cloudSave) candidates.push(cloudSave);
+      if (cloudSave) candidates.push({ raw: cloudSave, source: 'cloud' });
     } catch(e) {}
   }
+
   const parseCandidate = (raw) => {
     if (!raw) return null;
     try {
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
       const def = defaultState();
-      const value = Object.assign(def, parsed);
+      const value = Object.assign({}, def, parsed);
       value.resources = Object.assign({}, def.resources, parsed.resources || {});
-      value.eggs = parsed.eggs && typeof parsed.eggs === 'object' ? parsed.eggs : {};
+      value.eggs = parsed.eggs && typeof parsed.eggs === 'object' && !Array.isArray(parsed.eggs) ? parsed.eggs : {};
       value.monsters = Array.isArray(parsed.monsters) ? parsed.monsters : [];
       value.weapons = Array.isArray(parsed.weapons) ? parsed.weapons : [];
       value.incubator = Array.isArray(parsed.incubator) ? parsed.incubator : [];
       value.digging = Array.isArray(parsed.digging) ? parsed.digging : [];
       value.machines = Array.isArray(parsed.machines) ? parsed.machines : [];
-      value.weaponCollection = parsed.weaponCollection || {};
+      value.weaponCollection = parsed.weaponCollection && typeof parsed.weaponCollection === 'object' && !Array.isArray(parsed.weaponCollection) ? parsed.weaponCollection : {};
       if (typeof value.uidCounter !== 'number' || !isFinite(value.uidCounter) || value.uidCounter < 1) {
-        const maxUid = Math.max(0,...value.monsters.map(m=>m.uid||0),...value.weapons.map(m=>m.uid||0),...value.machines.map(m=>m.uid||0));
+        const maxUid = Math.max(0,
+          ...value.monsters.map(m => Number(m?.uid) || 0),
+          ...value.weapons.map(m => Number(m?.uid) || 0),
+          ...value.machines.map(m => Number(m?.uid) || 0));
         value.uidCounter = maxUid + 1;
       }
       return value;
     } catch(e) { return null; }
   };
-  const parsedCandidates = candidates.map(parseCandidate).filter(Boolean);
+
+  const parsedCandidates = candidates
+    .map(candidate => ({ source: candidate.source, value: parseCandidate(candidate.raw) }))
+    .filter(candidate => candidate.value);
   if (!parsedCandidates.length) return false;
 
-  // Choose the newest valid save for currencies/progression, but recover inventory
-  // from every valid local/backup/Telegram snapshot instead of discarding it.
+  // Prefer a complete save with the most owned items; use save time only as a
+  // tie-breaker. This selects ONE snapshot and preserves its currencies/progress.
   const score = (v) => {
-    const eggCount = Object.values(v.eggs || {}).reduce((a,b)=>a+(Number(b)||0),0);
-    const collectionCount = Object.values(v.weaponCollection || {}).reduce((a,b)=>a+(Number(b)||0),0);
-    return (v.started ? 1000 : 0) + v.monsters.length*100 + v.incubator.length*80 +
-      v.weapons.length*30 + (v.machines || []).length*25 + eggCount*20 +
-      collectionCount*5 + Math.max(0,Number(v.level)||1)*2 +
-      Math.max(0,Number(v.lastSave)||0)/1e13;
+    const eggCount = Object.values(v.eggs || {}).reduce((a,b) => a + Math.max(0, Number(b) || 0), 0);
+    const collectionCount = Object.values(v.weaponCollection || {}).reduce((a,b) => a + Math.max(0, Number(b) || 0), 0);
+    return (v.started ? 1000 : 0) +
+      v.monsters.length * 100 +
+      v.incubator.length * 80 +
+      v.weapons.length * 30 +
+      v.machines.length * 25 +
+      eggCount * 20 +
+      collectionCount * 5 +
+      Math.max(0, Number(v.level) || 1) * 2;
   };
+
   let best = parsedCandidates[0];
-  for (const candidate of parsedCandidates) {
-    if (score(candidate) > score(best)) best = candidate;
-  }
-
-  const mergeByUid = (field) => {
-    const merged = new Map();
-    for (const snapshot of parsedCandidates) {
-      for (const item of (Array.isArray(snapshot[field]) ? snapshot[field] : [])) {
-        if (!item || typeof item !== 'object') continue;
-        const key = item.uid != null
-          ? 'uid:' + item.uid
-          : 'legacy:' + JSON.stringify(item);
-        if (!merged.has(key)) merged.set(key, item);
-      }
-    }
-    return Array.from(merged.values());
-  };
-  state = best;
-  state.monsters = mergeByUid('monsters');
-  state.weapons = mergeByUid('weapons');
-  state.machines = mergeByUid('machines');
-  state.incubator = mergeByUid('incubator');
-
-  // Egg counts and collection counters use max, not sum, to avoid duplicating
-  // purchases that appear in more than one snapshot.
-  const mergedEggs = {};
-  const mergedCollection = {};
-  for (const snapshot of parsedCandidates) {
-    for (const [key, count] of Object.entries(snapshot.eggs || {})) {
-      mergedEggs[key] = Math.max(Number(mergedEggs[key]) || 0, Number(count) || 0);
-    }
-    for (const [key, count] of Object.entries(snapshot.weaponCollection || {})) {
-      mergedCollection[key] = Math.max(Number(mergedCollection[key]) || 0, Number(count) || 0);
+  for (const candidate of parsedCandidates.slice(1)) {
+    const candidateScore = score(candidate.value);
+    const bestScore = score(best.value);
+    const candidateTime = Math.max(0, Number(candidate.value.lastSave) || 0);
+    const bestTime = Math.max(0, Number(best.value.lastSave) || 0);
+    if (candidateScore > bestScore ||
+        (candidateScore === bestScore && candidateTime > bestTime)) {
+      best = candidate;
     }
   }
-  state.eggs = mergedEggs;
-  state.weaponCollection = mergedCollection;
-  const maxUid = Math.max(0,
-    ...state.monsters.map(x => Number(x.uid) || 0),
-    ...state.weapons.map(x => Number(x.uid) || 0),
-    ...state.machines.map(x => Number(x.uid) || 0));
-  state.uidCounter = Math.max(Number(state.uidCounter) || 1, maxUid + 1);
+
+  state = best.value;
+  console.info('Save loaded from:', best.source);
   return true;
 }
 
