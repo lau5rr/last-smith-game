@@ -2519,7 +2519,10 @@ function getPendingOffline() {
   if (crystal >= 1) parts.push('+' + Math.floor(crystal) + ' крист.');
   if (energy >= 1) parts.push('+' + Math.floor(energy) + ' энерг.');
   if (goldBonus >= 1) parts.push('+' + goldBonus + ' золота');
-  return { seconds, preview: parts.length ? parts.join(', ') : 'мало ресурсов', data: { ore, coal, metal, crystal, energy, gold: goldBonus } };
+  const preview = parts.length
+    ? parts.join(', ')
+    : 'Петы не добывали ресурсы, золото за это время не накопилось';
+  return { seconds, preview, data: { ore, coal, metal, crystal, energy, gold: goldBonus } };
 }
 
 function drawOfflineChestSprite() {
@@ -2561,26 +2564,46 @@ function claimOfflineChest() {
   if (!p || !p.data || p.seconds < 300) {
     const modal = document.getElementById('offlineRewardModal');
     if (modal) modal.classList.add('hidden');
-    const invalidBtn = document.getElementById('offlineOpenBtn'); if (invalidBtn) invalidBtn.disabled = false;
+    const invalidBtn = document.getElementById('offlineOpenBtn');
+    if (invalidBtn) invalidBtn.disabled = false;
     showToast('Награда за отсутствие уже получена или ещё не накоплена');
     return;
   }
+
+  // Не даём повторно применить одну и ту же награду.
+  if (state.offlineClaimInProgress) return;
+  state.offlineClaimInProgress = true;
   const btn = document.getElementById('offlineOpenBtn');
   if (btn) btn.disabled = true;
-  state.resources.ore += Math.floor(p.data.ore || 0);
-  state.resources.coal += Math.floor(p.data.coal || 0);
-  state.resources.metal += Math.floor(p.data.metal || 0);
-  state.resources.crystal += Math.floor(p.data.crystal || 0);
-  state.resources.energy += Math.floor(p.data.energy || 0);
-  state.gold += Math.floor(p.data.gold || 0);
-  state.pendingOfflineReward = null;
-  state.lastOfflineCalc = Date.now();
-  state.lastSave = Date.now();
-  saveGame();
-  updateUI();
-  const modal = document.getElementById('offlineRewardModal');
-  if (modal) modal.classList.add('hidden');
-  showToast('Сундук открыт. Ресурсы добавлены!', 'relic');
+
+  try {
+    if (!state.resources || typeof state.resources !== 'object') state.resources = {};
+    state.resources.ore = (Number(state.resources.ore) || 0) + Math.floor(Number(p.data.ore) || 0);
+    state.resources.coal = (Number(state.resources.coal) || 0) + Math.floor(Number(p.data.coal) || 0);
+    state.resources.metal = (Number(state.resources.metal) || 0) + Math.floor(Number(p.data.metal) || 0);
+    state.resources.crystal = (Number(state.resources.crystal) || 0) + Math.floor(Number(p.data.crystal) || 0);
+    state.resources.energy = (Number(state.resources.energy) || 0) + Math.floor(Number(p.data.energy) || 0);
+    state.gold = (Number(state.gold) || 0) + Math.floor(Number(p.data.gold) || 0);
+
+    state.pendingOfflineReward = null;
+    state.lastOfflineCalc = Date.now();
+    state.lastSave = Date.now();
+
+    // Сначала фиксируем получение и закрываем окно; ошибка перерисовки
+    // интерфейса больше не оставит кнопку серой с уже списанным сундуком.
+    saveGame();
+    const modal = document.getElementById('offlineRewardModal');
+    if (modal) modal.classList.add('hidden');
+
+    try { updateUI(); } catch (uiError) { console.error('Offline chest UI refresh failed:', uiError); }
+    showToast('Сундук открыт. Награда добавлена!', 'relic');
+  } catch (error) {
+    console.error('Offline chest claim failed:', error);
+    if (btn) btn.disabled = false;
+    showToast('Не удалось открыть сундук. Награда сохранена для повторной попытки');
+  } finally {
+    state.offlineClaimInProgress = false;
+  }
 }
 
 function calcOfflineIncome() {
