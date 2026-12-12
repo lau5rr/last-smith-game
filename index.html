@@ -1561,6 +1561,17 @@ function saveGame() {
   // Do not report success merely because a cloud write was queued.
   return localSaved;
 }
+
+// A purchase is committed when any supported durable store confirms the write.
+// localStorage can be unavailable in some Telegram WebViews, while CloudStorage
+// and the authenticated Worker save are asynchronous.
+async function saveGameConfirmed() {
+  if (!gameReady) return false;
+  const localSaved = saveGame();
+  if (localSaved) return true;
+  const results = await Promise.allSettled([cloudSaveQueue, serverSaveQueue]);
+  return results.some(result => result.status === 'fulfilled' && result.value === true);
+}
 async function loadGameAsync() {
   // Telegram CloudStorage is account-scoped; browser localStorage is not.
   const currentUserId = tgUserId();
@@ -2447,7 +2458,7 @@ function renderMachines() {
   }
 }
 
-function craftMachine(id) {
+async function craftMachine(id) {
   const mach = MACHINES_DATA.find(m => m.id === id);
   if (!mach) { showToast('Ошибка: машина не найдена'); return; }
   if (!canAfford(mach.cost)) { showToast('Недостаточно ресурсов'); return; }
@@ -2460,7 +2471,7 @@ function craftMachine(id) {
   state.machines.push({ uid: state.uidCounter++, dataId: String(id) });
   try {
     addXp(XP_REWARDS.craftMachine, false);
-    if (!saveGame()) throw new Error('Local save failed');
+    if (!(await saveGameConfirmed())) throw new Error('No durable save confirmed');
   } catch (error) {
     state.machines.length = previousLength;
     state.uidCounter = previousUid;
@@ -2621,7 +2632,7 @@ function grantEggToInventory(type) {
   return true;
 }
 
-function craftEgg(type) {
+async function craftEgg(type) {
   const cost = EGG_CRAFT_COSTS[type];
   if (!cost || !EGGS[type]) {
     showToast('Ошибка: рецепт яйца не найден');
@@ -2643,7 +2654,7 @@ function craftEgg(type) {
   try {
     // XP is part of the same transaction as the egg: persist only once.
     addXp(XP_REWARDS.craftEgg, false);
-    if (!saveGame()) throw new Error('Local save failed');
+    if (!(await saveGameConfirmed())) throw new Error('No durable save confirmed');
     try { updateUI(); } catch (e) { console.error('UI refresh after egg craft failed:', e); }
     try { renderEggs(); } catch (e) { console.error('Egg inventory render failed:', e); }
     try { renderForgeEggs(); } catch (e) { console.error('Forge refresh failed:', e); }
@@ -2667,7 +2678,7 @@ function craftEgg(type) {
   }
 }
 
-function craftWeapon(tier) {
+async function craftWeapon(tier) {
   const cost = WEAPON_CRAFT_COSTS[tier];
   if (!cost) { showToast('Ошибка: рецепт оружия не найден'); return; }
   if (!canAfford(cost)) { showToast('Недостаточно ресурсов'); return; }
@@ -2696,7 +2707,7 @@ function craftWeapon(tier) {
   state.weaponCollection[picked.id] = previousCollection + 1;
   try {
     addXp(XP_REWARDS.craftWeapon, false);
-    if (!saveGame()) throw new Error('Local save failed');
+    if (!(await saveGameConfirmed())) throw new Error('No durable save confirmed');
   } catch (error) {
     state.weapons.length = previousLength;
     state.uidCounter = previousUid;
