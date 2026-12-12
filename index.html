@@ -1381,6 +1381,48 @@ let gameReady = false;
 
 const CLOUD_SAVE_PREFIX = 'lastSmithSave';
 const CLOUD_CHUNK_SIZE = 1600;
+
+/* ===== REMOTE ACCOUNT SAVE API ===== */
+const SERVER_API_URL = 'https://lastsmith.diniabariev.workers.dev';
+let serverSaveQueue = Promise.resolve();
+function telegramAuthHeaders() {
+  const initData = tg && typeof tg.initData === 'string' ? tg.initData : '';
+  return initData ? { 'Authorization': 'tma ' + initData } : null;
+}
+async function serverRequest(path, options={}) {
+  const auth = telegramAuthHeaders();
+  if (!auth) return null;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(SERVER_API_URL + path, {
+      ...options,
+      headers: { ...auth, ...(options.headers || {}) },
+      signal: controller.signal,
+      cache: 'no-store'
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+    return data;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+function queueServerSave(saveString) {
+  if (!telegramAuthHeaders()) return;
+  serverSaveQueue = serverSaveQueue.then(async () => {
+    const result = await serverRequest('/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ save: JSON.parse(saveString) })
+    });
+    return !!(result && result.ok);
+  }).catch(error => {
+    console.error('Server save failed:', error);
+    return false;
+  });
+}
+
 function cloudCall(method, ...args) {
   return new Promise(resolve => {
     let settled = false;
@@ -1515,6 +1557,7 @@ function saveGame() {
         return false;
       });
   }
+  queueServerSave(saveString);
   // Do not report success merely because a cloud write was queued.
   return localSaved;
 }
@@ -1522,6 +1565,12 @@ async function loadGameAsync() {
   // Telegram CloudStorage is account-scoped; browser localStorage is not.
   const currentUserId = tgUserId();
   const candidates = [];
+  try {
+    const remote = await serverRequest('/api/save');
+    if (remote && remote.save) candidates.push({ raw: JSON.stringify(remote.save), source: 'server' });
+  } catch(error) {
+    console.warn('Server save unavailable; using local/Telegram saves:', error);
+  }
   try {
     const local = localStorage.getItem('lastSmithSave');
     if (local) candidates.push({ raw: local, source: 'local' });
@@ -2969,13 +3018,49 @@ function calcOfflineIncome() {
 }
 
 /* ===== ЛИДЕРБОРД ===== */
-function getLeaderboard() {
-  return [];
+let leaderboardRequestId = 0;
+async function getLeaderboard() {
+  try {
+    const result = await serverRequest('/api/leaderboard');
+    return Array.isArray(result?.players) ? result.players : [];
+  } catch(error) {
+    console.warn('Leaderboard unavailable:', error);
+    return null;
+  }
 }
-function renderLeaderboard() {
+async function renderLeaderboard() {
   const box = document.getElementById('leaderboardBox');
   if (!box) return;
-  box.innerHTML = '<div class="block-empty-msg">Глобальный рейтинг временно отключён, пока настраивается сервер.</div>';
+  const requestId = ++leaderboardRequestId;
+  box.textContent = 'Загружаем рейтинг…';
+  const players = await getLeaderboard();
+  if (requestId !== leaderboardRequestId || !box.isConnected) return;
+  box.replaceChildren();
+  if (players === null) {
+    const msg = document.createElement('div');
+    msg.className = 'block-empty-msg';
+    msg.textContent = 'Рейтинг временно недоступен. Открой игру через Telegram и попробуй ещё раз.';
+    box.appendChild(msg);
+    return;
+  }
+  if (!players.length) {
+    const msg = document.createElement('div');
+    msg.className = 'block-empty-msg';
+    msg.textContent = 'Пока нет игроков в глобальном рейтинге. Стань первым!';
+    box.appendChild(msg);
+    return;
+  }
+  players.forEach(player => {
+    const row = document.createElement('div');
+    row.className = 'leaderboard-row';
+    row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--border,rgba(255,255,255,.08))';
+    const name = document.createElement('span');
+    name.textContent = (player.rank || '') + '. ' + (player.name || 'Кузнец') + (player.isYou ? ' (ты)' : '');
+    const stats = document.createElement('span');
+    stats.textContent = 'УР. ' + (Number(player.level) || 1) + ' · ' + (Number(player.score) || 0);
+    row.append(name, stats);
+    box.appendChild(row);
+  });
 }
 
 /* ===== РЕФЕРАЛКА ===== */
