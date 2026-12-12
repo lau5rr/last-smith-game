@@ -1457,12 +1457,30 @@ async function loadGameAsync() {
       const value = Object.assign({}, def, parsed);
       value.resources = Object.assign({}, def.resources, parsed.resources || {});
       value.eggs = parsed.eggs && typeof parsed.eggs === 'object' && !Array.isArray(parsed.eggs) ? parsed.eggs : {};
-      value.monsters = Array.isArray(parsed.monsters) ? parsed.monsters : [];
-      value.weapons = Array.isArray(parsed.weapons) ? parsed.weapons : [];
-      value.incubator = Array.isArray(parsed.incubator) ? parsed.incubator : [];
+      // Normalize legacy IDs: older saves may contain numeric IDs as strings.
+      // Rendering uses strict comparisons against the game's catalog IDs.
+      value.monsters = Array.isArray(parsed.monsters) ? parsed.monsters
+        .filter(item => item && typeof item === 'object')
+        .map(item => ({ ...item, dataId: Number(item.dataId), uid: Number(item.uid) || 0 }))
+        .filter(item => Number.isFinite(item.dataId) && ALL_MONSTERS.some(data => data.id === item.dataId)) : [];
+      value.weapons = Array.isArray(parsed.weapons) ? parsed.weapons
+        .filter(item => item && typeof item === 'object')
+        .map(item => ({ ...item, dataId: String(item.dataId), uid: Number(item.uid) || 0 }))
+        .filter(item => WEAPONS_DATA.some(data => data.id === item.dataId)) : [];
+      value.incubator = Array.isArray(parsed.incubator) ? parsed.incubator
+        .filter(item => item && typeof item === 'object')
+        .map(item => ({ ...item, uid: Number(item.uid) || 0, eggType: String(item.eggType || '') }))
+        .filter(item => !!EGGS[item.eggType]) : [];
       value.digging = Array.isArray(parsed.digging) ? parsed.digging : [];
-      value.machines = Array.isArray(parsed.machines) ? parsed.machines : [];
+      value.machines = Array.isArray(parsed.machines) ? parsed.machines
+        .filter(item => item && typeof item === 'object')
+        .map(item => ({ ...item, dataId: String(item.dataId), uid: Number(item.uid) || 0 }))
+        .filter(item => MACHINES_DATA.some(data => data.id === item.dataId)) : [];
       value.weaponCollection = parsed.weaponCollection && typeof parsed.weaponCollection === 'object' && !Array.isArray(parsed.weaponCollection) ? parsed.weaponCollection : {};
+      for (const [id, count] of Object.entries(value.eggs)) {
+        value.eggs[id] = Math.max(0, Math.floor(Number(count) || 0));
+        if (!EGGS[id] || value.eggs[id] === 0) delete value.eggs[id];
+      }
       if (typeof value.uidCounter !== 'number' || !isFinite(value.uidCounter) || value.uidCounter < 1) {
         const maxUid = Math.max(0,
           ...value.monsters.map(m => Number(m?.uid) || 0),
