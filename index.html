@@ -721,7 +721,7 @@
       <div class="block">
         <div class="block-header"><span class="bh-icon gold"></span>АДМИН-ПАНЕЛЬ</div>
         <div class="block" style="border:1px solid var(--ice);margin-top:10px"><div class="block-header"><span class="bh-icon ice"></span>ВИДИМОСТЬ МОЕГО АККАУНТА</div><div id="adminVisibilityStatus" style="font-size:14px;color:var(--text-dim);margin:8px 0">Проверяем настройки…</div><button id="adminVisibilityBtn" class="btn big ice" style="width:100%" onclick="adminToggleVisibility()">ЗАГРУЗКА…</button><div style="font-size:12px;color:var(--text-dim);margin-top:8px">Скрывает твой аккаунт из общего топа игроков. Админ-панель и сохранение останутся доступны.</div></div>
-        <div class="block" style="border:1px solid var(--gold-dim);margin-top:10px"><div class="block-header"><span class="bh-icon gold"></span>БЕЗОПАСНОСТЬ БОТА</div><div style="font-size:13px;color:var(--text-dim);line-height:1.5;margin:8px 0">После добавления Secret <b>BOT_WEBHOOK_SECRET</b> в настройках Cloudflare нажми кнопку, чтобы переключить Telegram на новый защищённый webhook. Сам секрет никому не отправляй.</div><button id="adminWebhookBtn" class="btn" style="width:100%" onclick="adminSetupWebhook()">ПЕРЕПОДКЛЮЧИТЬ TELEGRAM WEBHOOK</button><div id="adminWebhookStatus" style="font-size:12px;color:var(--text-dim);margin-top:8px"></div></div>
+        <div class="block" style="border:1px solid var(--gold-dim);margin-top:10px"><div class="block-header"><span class="bh-icon gold"></span>БЕЗОПАСНОСТЬ БОТА</div><div style="font-size:13px;color:var(--text-dim);line-height:1.5;margin:8px 0">После добавления Secret <b>BOT_WEBHOOK_SECRET</b> в настройках Cloudflare нажми кнопку, чтобы переключить Telegram на новый защищённый webhook. Сам секрет никому не отправляй.</div><button id="adminWebhookBtn" class="btn" style="width:100%" onclick="adminSetupWebhook()">ПЕРЕПОДКЛЮЧИТЬ TELEGRAM WEBHOOK</button><div id="adminWebhookStatus" style="font-size:12px;color:var(--text-dim);margin-top:8px"></div></div><button class="btn" style="width:100%;margin-top:8px" onclick="adminPreviewFirstRunGuide()">ПРЕДПРОСМОТР ПЕРВОЙ МИНУТЫ</button>
         <div style="font-size:14px;color:var(--text-dim);margin-bottom:12px">Управление игроками. Все операции проверяются сервером.</div>
         <div class="search-bar"><input id="adminSearch" placeholder="Telegram ID или ник"><button class="btn small" onclick="adminSearchPlayers()">НАЙТИ</button></div>
         <div id="adminPlayers" class="block-empty-msg">Загрузка списка игроков…</div>
@@ -1869,6 +1869,7 @@ const FIRST_RUN_STEPS = [
   {kicker:'05 · ПЕРВЫЕ ЦЕЛИ',title:'Проверь силу своей команды',copy:'Когда питомцы подрастут, отправляйся на арену. Заглядывай в задания за дополнительными наградами и возвращайся к сезонным событиям.',tip:'Не обязательно торопиться. Развивай кузню в своём темпе — прогресс сохраняется в Telegram-аккаунте.',view:'arena'}
 ];
 let firstRunIndex = 0;
+let firstRunPreviewMode = false;
 function renderFirstRunGuide() {
   const step = FIRST_RUN_STEPS[firstRunIndex];
   if (!step) return;
@@ -1893,11 +1894,23 @@ function showFirstRunGuide() {
 function finishFirstRunGuide() {
   const overlay=document.getElementById('firstRunGuide');
   if(overlay) overlay.classList.add('hidden');
+  if(firstRunPreviewMode) {
+    firstRunPreviewMode=false;
+    return;
+  }
   state.tutorialVersion=1;
   state.tutorialCompleted=true;
   saveGame();
   updateUI();
   maybeShowSubscribe();
+}
+function adminPreviewFirstRunGuide() {
+  if(!isAdminUser()) { showToast("Доступ запрещён","error"); return; }
+  firstRunPreviewMode=true;
+  firstRunIndex=0;
+  renderFirstRunGuide();
+  const overlay=document.getElementById('firstRunGuide');
+  if(overlay) overlay.classList.remove('hidden');
 }
 function nextFirstRunGuide() {
   if(firstRunIndex>=FIRST_RUN_STEPS.length-1) { finishFirstRunGuide(); return; }
