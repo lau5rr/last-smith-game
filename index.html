@@ -3388,6 +3388,7 @@ async function checkRef() {
     state.gold = Math.max(0, Number(result.save.gold) || 0);
     state.eggs = result.save.eggs && typeof result.save.eggs === 'object' ? result.save.eggs : state.eggs;
     state.lastSave = Number(result.save.lastSave) || Date.now();
+    state._serverRevision = Math.max(0, Number(result.save._serverRevision) || Number(state._serverRevision) || 0);
     saveGame(); updateUI(); renderEggs(); renderForgeEggs();
     if (!result.alreadyClaimed) showToast('Реферальная награда: +200 золота и редкое яйцо!', 'relic');
   } catch(error) { showToast(error.message || 'Не удалось получить реферальную награду.'); }
@@ -3467,6 +3468,7 @@ async function claimSubscribeReward() {
     if (!result || !result.save) throw new Error('Сервер не вернул сохранение. Попробуй ещё раз.');
     state.eggs = result.save.eggs && typeof result.save.eggs === 'object' ? result.save.eggs : state.eggs;
     state.lastSave = Number(result.save.lastSave) || Date.now();
+    state._serverRevision = Math.max(0, Number(result.save._serverRevision) || Number(state._serverRevision) || 0);
     saveGame();
     updateUI();
     renderEggs();
