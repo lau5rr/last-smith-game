@@ -3933,6 +3933,9 @@ async function init() {
     initProlog();
     showPrologScene();
   }
+  // Re-sync an already loaded Telegram account snapshot to the server on every launch.
+  // This seeds the global leaderboard and makes subscription rewards available on a fresh device.
+  if (loaded) saveGame();
   setInterval(() => {
     if (!dailyTasksDate || dailyTasksDate !== todayStr()) {
       loadTasks();
