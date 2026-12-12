@@ -2891,6 +2891,14 @@ function claimOfflineChest() {
   const btn = document.getElementById('offlineOpenBtn');
   if (btn) btn.disabled = true;
 
+  const before = {
+    resources: { ...(state.resources || {}) },
+    gold: state.gold,
+    pendingOfflineReward: state.pendingOfflineReward,
+    lastOfflineCalc: state.lastOfflineCalc,
+    lastSave: state.lastSave,
+    lastActiveAt: state.lastActiveAt
+  };
   try {
     if (!state.resources || typeof state.resources !== 'object') state.resources = {};
     state.resources.ore = (Number(state.resources.ore) || 0) + Math.floor(Number(p.data.ore) || 0);
@@ -2902,20 +2910,24 @@ function claimOfflineChest() {
 
     state.pendingOfflineReward = null;
     state.lastOfflineCalc = Date.now();
-    state.lastSave = Date.now();
 
-    // Сначала фиксируем получение и закрываем окно; ошибка перерисовки
-    // интерфейса больше не оставит кнопку серой с уже списанным сундуком.
-    saveGame();
+    // Не подтверждаем получение, пока локальная запись не прошла проверку чтением.
+    if (!saveGame()) throw new Error('Offline reward save failed');
     const modal = document.getElementById('offlineRewardModal');
     if (modal) modal.classList.add('hidden');
 
-    try { updateUI(); } catch (uiError) { console.error('Offline chest UI refresh failed:', uiError); }
-    showToast('Сундук открыт. Награда добавлена!', 'relic');
+    try { updateUI(); } catch (uiError) { console.error('Offline reward UI refresh failed:', uiError); }
+    showToast('Награда за возвращение получена!', 'relic');
   } catch (error) {
-    console.error('Offline chest claim failed:', error);
+    state.resources = before.resources;
+    state.gold = before.gold;
+    state.pendingOfflineReward = before.pendingOfflineReward;
+    state.lastOfflineCalc = before.lastOfflineCalc;
+    state.lastSave = before.lastSave;
+    state.lastActiveAt = before.lastActiveAt;
+    console.error('Offline reward claim failed:', error);
     if (btn) btn.disabled = false;
-    showToast('Не удалось открыть сундук. Награда сохранена для повторной попытки');
+    showToast('Не удалось сохранить награду. Она осталась доступна — попробуй ещё раз.');
   } finally {
     state.offlineClaimInProgress = false;
   }
