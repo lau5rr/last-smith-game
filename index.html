@@ -1561,7 +1561,20 @@ function renderMonsters() {
   let shown = 0;
   state.monsters.forEach(m => {
     const data = ALL_MONSTERS.find(d => d.id === m.dataId);
-    if (!data) return;
+    if (!data) {
+      const archivedName = 'Сохранённый обитатель';
+      if (q && !archivedName.toLowerCase().includes(q)) return;
+      if (filt && filt !== 'event') return;
+      shown++;
+      const card = document.createElement('div');
+      card.className = 'm-card';
+      const nm = document.createElement('div');
+      nm.className = 'm-name'; nm.textContent = archivedName;
+      const st = document.createElement('div');
+      st.className = 'm-stats'; st.textContent = 'ID ' + String(m.dataId) + ' · запись сохранена';
+      card.appendChild(nm); card.appendChild(st); grid.appendChild(card);
+      return;
+    }
     if (q && !data.name.toLowerCase().includes(q)) return;
     const rar = data.rarity;
     if (filt === 'relic' && !m.relic) return;
@@ -1634,7 +1647,18 @@ function renderEggs() {
   block.classList.remove('empty');
   keys.forEach(k => {
     const egg = EGGS[k];
-    if (!egg) return;
+    if (!egg) {
+      const card = document.createElement('div');
+      card.className = 'egg-card';
+      const nm = document.createElement('div');
+      nm.className = 'egg-name'; nm.textContent = 'Сохранённое яйцо';
+      const cnt = document.createElement('div');
+      cnt.className = 'egg-count'; cnt.textContent = '×' + state.eggs[k];
+      const note = document.createElement('div');
+      note.className = 'm-stats'; note.textContent = 'Тип: ' + k + ' · сохранено, но отсутствует в каталоге';
+      card.appendChild(nm); card.appendChild(cnt); card.appendChild(note); grid.appendChild(card);
+      return;
+    }
     const card = document.createElement('div');
     card.className = 'egg-card ' + egg.rarity + (k === 'relic' ? ' relic-egg' : '') + (egg.rarity === 'event' ? ' event-egg' : '');
     card.onclick = () => openEggModal(k);
@@ -1877,7 +1901,19 @@ function renderWeapons() {
   let shown = 0;
   weapons.forEach(w => {
     const data = WEAPONS_DATA.find(x => x.id === w.dataId);
-    if (!data) return;
+    if (!data) {
+      const archivedName = 'Сохранённое оружие';
+      if (q && !archivedName.toLowerCase().includes(q)) return;
+      shown++;
+      const card = document.createElement('div');
+      card.className = 'm-card';
+      const nm = document.createElement('div');
+      nm.className = 'm-name'; nm.textContent = archivedName;
+      const st = document.createElement('div');
+      st.className = 'm-stats'; st.textContent = 'ID ' + String(w.dataId) + ' · запись сохранена';
+      card.appendChild(nm); card.appendChild(st); grid.appendChild(card);
+      return;
+    }
     if (q && !data.name.toLowerCase().includes(q)) return;
     if (filt && data.rarity !== filt) return;
     shown++;
@@ -2195,8 +2231,14 @@ function renderMachines() {
       machines.forEach(m => { grouped[m.dataId] = (grouped[m.dataId] || 0) + 1; });
       Object.keys(grouped).forEach(id => {
         const mach = MACHINES_DATA.find(x => x.id === id);
-        if (!mach) return;
         const count = grouped[id];
+        if (!mach) {
+          const row = document.createElement('div');
+          row.className = 'row';
+          row.innerHTML = '<div class="info"><div class="title">Сохранённая машина ×' + count + '</div><div class="sub">ID ' + id + ' · запись сохранена, описание отсутствует в текущем каталоге</div></div>';
+          list.appendChild(row);
+          return;
+        }
         let incomeText = '';
         Object.keys(mach.income).forEach(res => {
           const names = { ore:'руды', coal:'угля', metal:'металла', crystal:'крист.', energy:'энерг.' };
