@@ -1857,6 +1857,27 @@ function renderCollection() {
     card.appendChild(st);
     grid.appendChild(card);
   });
+
+  // Keep archived/event pets visible even when their old catalog entry is gone.
+  const knownIds = new Set(ALL_MONSTERS.map(data => String(data.id)));
+  const archived = {};
+  state.monsters.forEach(monster => {
+    if (!knownIds.has(String(monster.dataId))) {
+      const key = String(monster.dataId);
+      archived[key] = (archived[key] || 0) + 1;
+    }
+  });
+  Object.entries(archived).forEach(([id, count]) => {
+    if (q && !'сохранённый обитатель'.includes(q)) return;
+    if (filt && filt !== 'relic') return;
+    const card = document.createElement('div');
+    card.className = 'm-card';
+    const nm = document.createElement('div');
+    nm.className = 'm-name'; nm.textContent = 'Сохранённый обитатель';
+    const st = document.createElement('div');
+    st.className = 'm-stats'; st.textContent = '×' + count + ' · ID ' + id;
+    card.appendChild(nm); card.appendChild(st); grid.appendChild(card);
+  });
 }
 
 function renderCollWeapons() {
