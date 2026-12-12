@@ -1472,6 +1472,7 @@ function defaultState() {
 }
 let state = defaultState();
 let gameReady = false;
+let resetInProgress = false;
 
 const CLOUD_SAVE_PREFIX = 'lastSmithSave';
 const CLOUD_CHUNK_SIZE = 1600;
@@ -1525,7 +1526,40 @@ async function adminSearchPlayers(){
 async function adminGrant(){try{const p={telegramId:document.getElementById("adminTarget").value.trim()};for(const k of ["gold","snowflakes","ore","coal","metal","crystal","energy","egg_common","egg_uncommon","egg_rare","egg_legend"])p[k]=Number(document.getElementById("adm_"+k)?.value||0);await serverRequest("/api/admin/grant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});showToast("Изменения сохранены!","success");adminSearchPlayers();}catch(e){showToast("Ошибка: "+e.message,"error");}}
 async function adminSetPlayerLevel(){try{const telegramId=document.getElementById("adminTarget").value.trim(),level=Number(document.getElementById("adminLevelValue").value);await serverRequest("/api/admin/level",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({telegramId,level})});showToast("Уровень игрока обновлён","success");adminSearchPlayers();}catch(e){showToast("Ошибка: "+e.message,"error");}}
 async function adminAsset(action){try{const telegramId=document.getElementById("adminTarget").value.trim(),type=document.getElementById("adminAssetType").value,dataId=document.getElementById("adminAssetId").value,relic=document.getElementById("adminAssetRelic").checked;if(!telegramId||!dataId)throw new Error("Выбери игрока и предмет");await serverRequest("/api/admin/asset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({telegramId,type,dataId,action,relic})});showToast(action==="remove"?"Предмет удалён":"Предмет выдан","success");}catch(e){showToast("Ошибка: "+e.message,"error");}}
-async function adminPlayerAction(action){try{const telegramId=document.getElementById("adminTarget").value.trim();if(!telegramId)throw new Error("Сначала выбери игрока");if(action==="reset"&&!confirm("Точно полностью сбросить прогресс этого игрока?"))return;if(action==="block"&&!confirm("Заблокировать этого игрока?"))return;await serverRequest("/api/admin/player-action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({telegramId,action,reason:"Администраторское действие"})});showToast(action==="reset"?"Прогресс сброшен":action==="block"?"Игрок заблокирован":"Игрок разблокирован","success");adminSearchPlayers();}catch(e){showToast("Ошибка: "+e.message,"error");}}
+async function adminPlayerAction(action){
+  try {
+    const telegramId = document.getElementById("adminTarget").value.trim();
+    if (!telegramId) throw new Error("Сначала выбери игрока");
+    if (action === "reset" && !confirm("Точно полностью сбросить прогресс этого игрока?")) return;
+    if (action === "block" && !confirm("Заблокировать этого игрока?")) return;
+
+    // The generic admin route intentionally protects the owner's account.
+    // Use the dedicated owner-only endpoint for the owner's own reset.
+    if (action === "reset" && telegramId === "1779173955" && isAdminUser()) {
+      resetInProgress = true;
+      await serverSaveQueue;
+      await serverRequest("/api/admin/reset-self", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({confirm: true})
+      });
+      showToast("Твой прогресс сброшен. Запускаем пролог и обучение…", "success");
+      setTimeout(() => location.reload(), 250);
+      return;
+    }
+
+    await serverRequest("/api/admin/player-action", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({telegramId, action, reason: "Администраторское действие"})
+    });
+    showToast(action === "reset" ? "Прогресс сброшен" : action === "block" ? "Игрок заблокирован" : "Игрок разблокирован", "success");
+    adminSearchPlayers();
+  } catch (e) {
+    resetInProgress = false;
+    showToast("Ошибка: " + e.message, "error");
+  }
+}
 function adminInitSelectors(){const type=document.getElementById("adminAssetType"),sel=document.getElementById("adminAssetId");if(!type||!sel)return;const fill=()=>{sel.innerHTML="";const arr=type.value==="monster"?ALL_MONSTERS:type.value==="weapon"?WEAPONS_DATA:MACHINES_DATA;for(const x of arr){const o=document.createElement("option");o.value=String(x.id);o.textContent=x.name||String(x.id);sel.appendChild(o);}};if(!type.dataset.ready){type.addEventListener("change",fill);type.dataset.ready="1";}fill();}
 async function adminCreatePromo(){try{const rewards={};for(const k of ["gold","snowflakes","ore","coal","metal","crystal","energy","egg_common","egg_uncommon","egg_rare","egg_legend"])rewards[k]=Number(document.getElementById("pr_"+k)?.value||0);const date=document.getElementById("promoExpires").value;const d=await serverRequest("/api/admin/promo/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:document.getElementById("promoCode").value,rewards,maxUses:Number(document.getElementById("promoMaxUses").value||0),expiresAt:date?new Date(date).getTime():null})});showToast("Промокод "+d.code+" создан!","success");document.getElementById("promoCode").value="";adminLoadPromos();}catch(e){showToast("Ошибка: "+e.message,"error");}}
 async function adminLoadPromos(){try{const d=await serverRequest("/api/admin/promos"),el=document.getElementById("adminPromos");el.innerHTML=(d.promos||[]).map(p=>'<div class="admin-promo"><b>'+p.code+'</b> · '+p.uses+'/'+(p.max_uses||"∞")+' · '+(p.active?"активен":"выключен")+'<br><button class="btn small" onclick="adminTogglePromo(\''+p.code+'\','+(!p.active)+')">'+(p.active?"ОТКЛЮЧИТЬ":"ВКЛЮЧИТЬ")+'</button></div>').join("")||"Промокодов пока нет.";}catch(e){showToast(e.message,"error");}}
@@ -1690,6 +1724,7 @@ async function loadCloudChunks() {
 }
 let cloudSaveQueue = Promise.resolve();
 function saveGame() {
+  if (resetInProgress) return;
   if (!gameReady) return;
   state.lastSave = Date.now();
   state.lastActiveAt = state.lastSave;
