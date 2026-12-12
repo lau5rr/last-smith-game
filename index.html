@@ -891,9 +891,51 @@ function tgUserId() {
 }
 if (tg) { try { tg.ready(); tg.expand(); } catch(e) {} }
 
-/* ===== КОНФИГ (замени на свои) ===== */
+/* ===== КОНФИГ ===== */
+const LASTSMITH_API = 'https://lastsmith.diniabariev.workers.dev';
 const SUBSCRIBE_CONFIG = { channel: 'https://t.me/lastblacksmith', rewardEgg: 'legend' };
 const REF_CONFIG = { baseUrl: 'https://t.me/lastblacksmith_bot?start=ref_' };
+
+function apiReady() {
+  return !!(tg && tg.initData && LASTSMITH_API.startsWith('https://'));
+}
+async function apiRequest(path, options={}) {
+  if (!apiReady()) throw new Error('Открой игру через Telegram-бота');
+  const response = await fetch(LASTSMITH_API + path, {
+    ...options,
+    headers: {
+      'Content-Type':'application/json',
+      'Authorization':'tma ' + tg.initData,
+      ...(options.headers || {})
+    }
+  });
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+  return data;
+}
+async function serverLoadSave() {
+  try {
+    const result = await apiRequest('/api/save');
+    return result && result.save && typeof result.save === 'object' ? result.save : null;
+  } catch (error) {
+    console.warn('Загрузка облачного сохранения:', error);
+    return null;
+  }
+}
+let serverSaveQueue = Promise.resolve();
+function serverQueueSave(saveString) {
+  if (!apiReady()) return;
+  serverSaveQueue = serverSaveQueue.catch(()=>{}).then(async()=>{
+    try {
+      await apiRequest('/api/save', {
+        method:'POST',
+        body:JSON.stringify({save:JSON.parse(saveString)})
+      });
+    } catch(error) {
+      console.warn('Сохранение на сервер:', error);
+    }
+  });
+}
 
 /* ===== ПРОЛОГ ===== */
 const PROLOG_SCENES = [
@@ -1404,13 +1446,15 @@ function saveGame() {
   const saveString = JSON.stringify(state);
   try { localStorage.setItem('lastSmithSave', saveString); } catch(e) {}
   if (tg?.CloudStorage) cloudSaveQueue = cloudSaveQueue.then(() => saveCloudChunks(saveString));
+  serverQueueSave(saveString);
 }
 function loadGameAsync() {
   return new Promise((resolve) => {
     const processSave = (s) => {
-      if (!s) return resolve(false);
+      if (!s) return false;
       try {
-        const parsed = JSON.parse(s);
+        const parsed = typeof s === 'string' ? JSON.parse(s) : s;
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
         const def = defaultState();
         state = Object.assign(def, parsed);
         state.resources = Object.assign({}, def.resources, parsed.resources || {});
@@ -1422,74 +1466,48 @@ function loadGameAsync() {
         state.machines = Array.isArray(parsed.machines) ? parsed.machines : [];
         state.weaponCollection = parsed.weaponCollection || {};
         if (typeof state.uidCounter !== 'number' || !isFinite(state.uidCounter) || state.uidCounter < 1) {
-          const maxUid = Math.max(0,...state.monsters.map(m=>m.uid||0),...state.weapons.map(w=>w.uid||0),...state.machines.map(m=>m.uid||0));
+          const maxUid = Math.max(0,...state.monsters.map(m=>m.uid||0),...state.weapons.map(m=>m.uid||0),...state.machines.map(m=>m.uid||0));
           state.uidCounter = maxUid + 1;
         }
-        resolve(true);
-      } catch(e) { resolve(false); }
+        return true;
+      } catch(e) { return false; }
     };
-    if (tg?.CloudStorage) {
+
+    const localSave = (() => { try { return localStorage.getItem('lastSmithSave'); } catch(e) { return null; } })();
+    const loadLegacy = () => {
+      if (!tg?.CloudStorage) {
+        const loaded = processSave(localSave);
+        if (loaded && apiReady()) serverQueueSave(JSON.stringify(state));
+        resolve(loaded);
+        return;
+      }
       loadCloudChunks().then(value => {
-        if (value) processSave(value);
-        else processSave(localStorage.getItem('lastSmithSave'));
+        const selected = value || localSave;
+        const loaded = processSave(selected);
+        if (loaded) {
+          try { localStorage.setItem('lastSmithSave', typeof selected === 'string' ? selected : JSON.stringify(state)); } catch(e) {}
+          if (!value && apiReady()) serverQueueSave(JSON.stringify(state));
+        }
+        resolve(loaded);
+      }).catch(() => {
+        const loaded = processSave(localSave);
+        if (loaded && apiReady()) serverQueueSave(JSON.stringify(state));
+        resolve(loaded);
       });
-    } else processSave(localStorage.getItem('lastSmithSave'));
+    };
+
+    if (!apiReady()) { loadLegacy(); return; }
+    serverLoadSave().then(serverSave => {
+      if (serverSave && processSave(serverSave)) {
+        const serialized = JSON.stringify(state);
+        try { localStorage.setItem('lastSmithSave', serialized); } catch(e) {}
+        resolve(true);
+      } else {
+        // Переносим старое сохранение с устройства/Telegram Cloud, если серверная запись ещё не создана.
+        loadLegacy();
+      }
+    }).catch(loadLegacy);
   });
-}
-
-/* ===== СПРАЙТЫ ===== */
-function drawSprite(canvas, spriteKey, palKey, scale = 1) {
-  const pixels = SPRITES[spriteKey];
-  const palette = PALETTES[palKey];
-  if (!pixels || !palette) return;
-  const size = pixels.length;
-  canvas.width = size * scale; canvas.height = size * scale;
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const ch = pixels[y][x];
-      if (ch === '.' || ch === ' ') continue;
-      const col = palette[ch];
-      if (!col) continue;
-      ctx.fillStyle = col;
-      ctx.fillRect(x * scale, y * scale, scale, scale);
-    }
-  }
-}
-
-function drawMonsterSprite(canvas, data, relic, scale) {
-  drawSprite(canvas, data.sprite, relic ? 'RELIC_OVERRIDE' : data.sprite, scale);
-}
-
-function drawWeaponSprite(canvas, data, scale) {
-  canvas.width = 16 * scale; canvas.height = 16 * scale;
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  const col = ELEMENT_COLORS[data.element] || '#8a7a5a';
-  const dark = '#3a2a1a';
-  if (data.type === 'меч' || data.type === 'копьё') {
-    for (let y = 2; y < 13; y++) { ctx.fillStyle = col; ctx.fillRect(7*scale, y*scale, 2*scale, scale); }
-    ctx.fillStyle = dark; ctx.fillRect(5*scale, 13*scale, 6*scale, scale); ctx.fillRect(6*scale, 12*scale, 4*scale, scale);
-  } else if (data.type === 'топор' || data.type === 'молот' || data.type === 'дубина') {
-    ctx.fillStyle = dark; ctx.fillRect(7*scale, 4*scale, 2*scale, 10*scale);
-    ctx.fillStyle = col; ctx.fillRect(4*scale, 3*scale, 8*scale, 4*scale);
-    ctx.fillStyle = dark; ctx.fillRect(4*scale, 3*scale, 8*scale, scale);
-  } else if (data.type === 'лук') {
-    ctx.save();
-    ctx.strokeStyle = col; ctx.lineWidth = scale * 1.5;
-    ctx.beginPath(); ctx.arc(8*scale, 8*scale, 5*scale, -Math.PI/2, Math.PI/2); ctx.stroke();
-    ctx.strokeStyle = '#d8c9a8'; ctx.lineWidth = scale;
-    ctx.beginPath(); ctx.moveTo(8*scale, 3*scale); ctx.lineTo(8*scale, 13*scale); ctx.stroke();
-    ctx.restore();
-  } else if (data.type === 'огнестрел') {
-    ctx.fillStyle = dark; ctx.fillRect(4*scale, 7*scale, 10*scale, 3*scale); ctx.fillRect(11*scale, 9*scale, 2*scale, 4*scale);
-    ctx.fillStyle = col; ctx.fillRect(4*scale, 7*scale, 3*scale, 3*scale);
-  } else if (data.type === 'когти') {
-    ctx.fillStyle = col; for (let i = 0; i < 3; i++) ctx.fillRect((5 + i*2) * scale, 4 * scale, scale, 8 * scale);
-  } else {
-    ctx.fillStyle = col; ctx.fillRect(4*scale, 4*scale, 8*scale, 8*scale);
-  }
 }
 
 /* ===== СТАРТ ===== */
@@ -2645,14 +2663,45 @@ function calcOfflineIncome() {
 }
 
 /* ===== ЛИДЕРБОРД ===== */
-function getLeaderboard() {
-  // Общий рейтинг требует серверного хранилища; локальный localStorage виден только этому устройству.
-  return [];
+async function getLeaderboard() {
+  const result = await apiRequest('/api/leaderboard');
+  return Array.isArray(result.players) ? result.players : [];
 }
-function renderLeaderboard() {
+async function renderLeaderboard() {
   const box = document.getElementById('leaderboardBox');
   if (!box) return;
-  box.innerHTML = '<div class="block-empty-msg">Глобальный рейтинг подключается через сервер игры. Локальные записи других игроков здесь не отображаются.</div>';
+  box.textContent = 'Загружаем общий рейтинг...';
+  try {
+    const players = await getLeaderboard();
+    box.innerHTML = '';
+    if (!players.length) {
+      box.textContent = 'Пока нет игроков в рейтинге. Сыграй немного — и появишься здесь!';
+      return;
+    }
+    players.forEach((player, index) => {
+      const row = document.createElement('div');
+      row.className = 'leader-row' + (player.isYou ? ' me' : '');
+      const place = document.createElement('span');
+      place.className = 'lr-place';
+      place.textContent = '#' + (player.rank || index + 1);
+      const name = document.createElement('span');
+      name.className = 'lr-name';
+      name.textContent = (player.name || 'Кузнец') + (player.isYou ? ' (ты)' : '');
+      const level = document.createElement('span');
+      level.className = 'lr-level';
+      level.textContent = 'УР. ' + (Number(player.level) || 1);
+      const score = document.createElement('span');
+      score.className = 'lr-score';
+      score.textContent = (Number(player.score) || 0).toLocaleString('ru-RU');
+      row.append(place, name, level, score);
+      box.appendChild(row);
+    });
+  } catch(error) {
+    console.warn('Загрузка рейтинга:', error);
+    box.textContent = apiReady()
+      ? 'Не удалось загрузить рейтинг. Попробуй открыть профиль ещё раз.'
+      : 'Рейтинг доступен при запуске игры через Telegram-бота.';
+  }
 }
 
 /* ===== РЕФЕРАЛКА ===== */
