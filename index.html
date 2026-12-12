@@ -478,6 +478,26 @@
     .arena-wave .title { font-size:15px; }
     .arena-wave .sub, .arena-wave .reward { font-size:12px; }
   }
+
+/* ===== FIRST-RUN GUIDE ===== */
+.first-run-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:22px 16px calc(22px + env(safe-area-inset-bottom));background:rgba(7,5,3,.84);backdrop-filter:blur(9px)}
+.first-run-overlay.hidden{display:none}
+.first-run-card{position:relative;width:min(100%,440px);padding:26px 22px 20px;border:1px solid rgba(201,164,74,.48);border-radius:18px;background:linear-gradient(155deg,#302315 0%,#1b140d 72%);box-shadow:0 24px 80px rgba(0,0,0,.58),inset 0 1px rgba(255,226,158,.08);overflow:hidden}
+.first-run-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--gold),#f5d98d,var(--gold),transparent)}
+.first-run-emblem{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 15px;border:1px solid rgba(201,164,74,.5);border-radius:16px;background:radial-gradient(circle,rgba(201,164,74,.2),rgba(201,164,74,.03));font-size:30px;box-shadow:0 0 30px rgba(201,164,74,.12)}
+.first-run-kicker{text-align:center;color:var(--gold);font-family:'VT323',monospace;font-size:18px;letter-spacing:2px}
+.first-run-title{text-align:center;color:#f0dfb9;font-family:'VT323',monospace;font-size:32px;line-height:1.05;margin:8px 0 12px}
+.first-run-copy{text-align:center;color:var(--text);font-size:15px;line-height:1.6;min-height:88px}
+.first-run-tip{margin:16px 0 18px;padding:12px 13px;border:1px solid rgba(201,164,74,.2);border-radius:10px;background:rgba(0,0,0,.18);color:#d8c49a;font-size:13px;line-height:1.5}
+.first-run-progress{display:flex;gap:6px;justify-content:center;margin:0 0 18px}
+.first-run-progress span{height:4px;flex:1;max-width:48px;border-radius:99px;background:rgba(255,255,255,.12)}
+.first-run-progress span.active{background:var(--gold);box-shadow:0 0 12px rgba(201,164,74,.35)}
+.first-run-actions{display:flex;gap:10px}
+.first-run-actions button{min-height:46px;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+.first-run-skip{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--text-dim)}
+.first-run-next{flex:1;border:1px solid #d3ad5b;background:linear-gradient(180deg,#d5b45f,#9b7430);color:#21170b;letter-spacing:.5px}
+@media(max-width:380px){.first-run-card{padding:22px 17px 17px}.first-run-title{font-size:28px}.first-run-copy{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -856,7 +876,7 @@
     </div>
     <div style="color:var(--text);font-size:17px;margin-bottom:12px">Пока тебя не было, твои добытчики не отдыхали:</div>
     <div id="offlineRewardText" style="color:var(--gold);line-height:1.7;margin-bottom:16px"></div>
-    <button class="btn" id="offlineOpenBtn" style="width:100%;padding:14px" onclick="claimOfflineChest()">ЗАБРАТЬ РЕСУРСЫ</button>
+    <button class="btn" id="offlineOpenBtn" style="width:100%;padding:14px" onclick="closeModal('offlineRewardModal')">ПРОДОЛЖИТЬ</button>
   </div>
 </div>
 <div class="modal hidden" id="subscribeModal">
@@ -903,6 +923,22 @@
     <div class="battle-log" id="battleLog"></div>
     <div class="battle-actions" id="battleActions"></div>
     <button class="btn" id="battleCloseBtn" style="display:none;width:100%;padding:14px" onclick="closeBattleScreen()">ЗАКРЫТЬ</button>
+  </div>
+</div>
+
+
+<div class="first-run-overlay hidden" id="firstRunGuide" role="dialog" aria-modal="true" aria-labelledby="firstRunTitle">
+  <div class="first-run-card">
+    <div class="first-run-emblem" aria-hidden="true">⚒️</div>
+    <div class="first-run-kicker" id="firstRunKicker">ТВОЯ ИСТОРИЯ НАЧИНАЕТСЯ</div>
+    <h2 class="first-run-title" id="firstRunTitle">Добро пожаловать, кузнец!</h2>
+    <div class="first-run-copy" id="firstRunCopy"></div>
+    <div class="first-run-tip" id="firstRunTip"></div>
+    <div class="first-run-progress" id="firstRunProgress" aria-hidden="true"></div>
+    <div class="first-run-actions">
+      <button type="button" class="first-run-skip" onclick="skipFirstRunGuide()">Пропустить</button>
+      <button type="button" class="first-run-next" id="firstRunNext" onclick="nextFirstRunGuide()">ДАЛЬШЕ →</button>
+    </div>
   </div>
 </div>
 
@@ -1428,7 +1464,9 @@ function defaultState() {
     lastActiveAt: 0,
     lastOfflineCalc: 0,
     pendingOfflineReward: null,
-    uidCounter: 1
+    uidCounter: 1,
+    tutorialVersion: 0,
+    tutorialCompleted: false
   };
 }
 let state = defaultState();
@@ -1508,7 +1546,9 @@ function queueServerSave(saveString) {
   serverSaveError = "";
   if (!telegramAuthHeaders()) { serverSaveError = "Telegram не передал данные авторизации"; return; }
   serverSaveQueue = serverSaveQueue.then(async () => {
-    const result = await serverRequest("/api/save", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({save:JSON.parse(saveString)}) });
+    const queuedSave = JSON.parse(saveString);
+    queuedSave._serverRevision = Math.max(Number(queuedSave._serverRevision)||0, Number(state._serverRevision)||0);
+    const result = await serverRequest("/api/save", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({save:queuedSave}) });
     if (result && result.ok) {
       if(Number.isFinite(Number(result.serverRevision))) state._serverRevision=Number(result.serverRevision);
       const earned=Math.max(0,Number(result.referralRewardsApplied)||0);
@@ -1788,13 +1828,63 @@ function startGame() {
     state.resources.ore = 50;
     state.resources.coal = 20;
     state.eggs.common = 1;
+    state.tutorialVersion = 1;
+    state.tutorialCompleted = false;
     showToast('Найдено: обычное яйцо, 50 руды, 20 угля');
     saveGame();
   }
   updateUI();
+  if (!state.tutorialCompleted) showFirstRunGuide();
   checkRef();
+  if (state.tutorialCompleted) maybeShowSubscribe();
+}
+
+
+/* ===== FIRST-RUN GUIDE ===== */
+const FIRST_RUN_STEPS = [
+  {kicker:'01 · ОСНОВА',title:'Твоя кузня оживает',copy:'Вверху всегда под рукой руда, уголь, металл, кристаллы и энергия. Золото и уровень показывают твой общий прогресс.',tip:'Начальный запас уже ждёт тебя: 50 руды, 20 угля и первое яйцо.',view:'monsters'},
+  {kicker:'02 · ОБИТАТЕЛИ',title:'Разбуди первого обитателя',copy:'Яйца дают питомцев. Выбери яйцо в инвентаре и помести его в инкубатор. Когда таймер закончится — забери нового обитателя.',tip:'У каждого питомца свои характеристики и редкость. Собирай команду и усиливай её.',view:'monsters'},
+  {kicker:'03 · ДОБЫЧА',title:'Пусть питомцы добывают ресурсы',copy:'В разделе «Копать» назначай свободных питомцев на добычу. Они будут приносить ресурсы, пока ты играешь и когда возвращаешься позже.',tip:'Выбирай ресурс с умом: руда и уголь нужны для первых рецептов кузни.',view:'dig'},
+  {kicker:'04 · КУЗНЯ',title:'Создавай своё снаряжение',copy:'В кузне трать добытые ресурсы на яйца и предметы. Оружие и улучшения помогут подготовиться к более сложным противникам.',tip:'Перед крафтом проверяй стоимость — не трать весь запас одного ресурса без необходимости.',view:'forge'},
+  {kicker:'05 · ПЕРВЫЕ ЦЕЛИ',title:'Проверь силу своей команды',copy:'Когда питомцы подрастут, отправляйся на арену. Заглядывай в задания за дополнительными наградами и возвращайся к сезонным событиям.',tip:'Не обязательно торопиться. Развивай кузню в своём темпе — прогресс сохраняется в Telegram-аккаунте.',view:'arena'}
+];
+let firstRunIndex = 0;
+function renderFirstRunGuide() {
+  const step = FIRST_RUN_STEPS[firstRunIndex];
+  if (!step) return;
+  const put = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+  put('firstRunKicker',step.kicker);
+  put('firstRunTitle',step.title);
+  put('firstRunCopy',step.copy);
+  put('firstRunTip',step.tip);
+  const progress=document.getElementById('firstRunProgress');
+  if(progress) progress.innerHTML=FIRST_RUN_STEPS.map((_,i)=>'<span class="'+(i<=firstRunIndex?'active':'')+'"></span>').join('');
+  const next=document.getElementById('firstRunNext');
+  if(next) next.textContent=firstRunIndex===FIRST_RUN_STEPS.length-1?'НАЧАТЬ ИГРУ ⚒':'ДАЛЬШЕ →';
+  if(step.view) switchView(step.view);
+}
+function showFirstRunGuide() {
+  const overlay=document.getElementById('firstRunGuide');
+  if(!overlay || !state.started || state.tutorialCompleted) return;
+  firstRunIndex=0;
+  renderFirstRunGuide();
+  overlay.classList.remove('hidden');
+}
+function finishFirstRunGuide() {
+  const overlay=document.getElementById('firstRunGuide');
+  if(overlay) overlay.classList.add('hidden');
+  state.tutorialVersion=1;
+  state.tutorialCompleted=true;
+  saveGame();
+  updateUI();
   maybeShowSubscribe();
 }
+function nextFirstRunGuide() {
+  if(firstRunIndex>=FIRST_RUN_STEPS.length-1) { finishFirstRunGuide(); return; }
+  firstRunIndex++;
+  renderFirstRunGuide();
+}
+function skipFirstRunGuide() { finishFirstRunGuide(); }
 
 /* ===== РЕНДЕР ОБИТАТЕЛЕЙ ===== */
 function renderMonsters() {
@@ -3163,32 +3253,58 @@ async function claimOfflineChest() {
 }
 
 async function calcOfflineIncome() {
-  let p = state.pendingOfflineReward;
-  if (!p || !p.data) {
-    p = getPendingOffline();
-    if (p.seconds >= 300 && p.data) {
-      const previousPending = state.pendingOfflineReward;
-      const previousLastSave = state.lastSave;
-      const previousLastActiveAt = state.lastActiveAt;
-      state.pendingOfflineReward = p;
-      const saved = await saveGameConfirmed();
-      if (!saved) {
-        state.pendingOfflineReward = previousPending || null;
-        state.lastSave = previousLastSave;
-        state.lastActiveAt = previousLastActiveAt;
-        console.warn('Offline reward pending state could not be saved:', serverSaveError);
-        return;
-      }
-    }
+  let reward = state.pendingOfflineReward;
+  if (!reward || !reward.data) reward = getPendingOffline();
+  if (!reward || reward.seconds < 300 || !reward.data) return;
+
+  const data = reward.data;
+  const hasReward = ['ore','coal','metal','crystal','energy','gold'].some(key => Number(data[key]) > 0);
+  if (!hasReward) return;
+
+  const before = {
+    resources: { ...(state.resources || {}) },
+    gold: Number(state.gold) || 0,
+    pendingOfflineReward: state.pendingOfflineReward,
+    lastOfflineCalc: state.lastOfflineCalc,
+    lastSave: state.lastSave,
+    lastActiveAt: state.lastActiveAt
+  };
+
+  if (!state.resources || typeof state.resources !== 'object') state.resources = {};
+  for (const key of ['ore','coal','metal','crystal','energy']) {
+    state.resources[key] = (Number(state.resources[key]) || 0) + Math.max(0, Number(data[key]) || 0);
   }
-  if (!p || p.seconds < 300 || !p.data) return;
-  const hours = p.seconds >= 3600 ? (p.seconds / 3600).toFixed(1) + ' ч' : Math.floor(p.seconds / 60) + ' мин';
+  state.gold = (Number(state.gold) || 0) + Math.max(0, Math.floor(Number(data.gold) || 0));
+  state.pendingOfflineReward = null;
+  state.lastOfflineCalc = Date.now();
+
+  const saved = await saveGameConfirmed();
+  if (!saved) {
+    state.resources = before.resources;
+    state.gold = before.gold;
+    state.pendingOfflineReward = before.pendingOfflineReward;
+    state.lastOfflineCalc = before.lastOfflineCalc;
+    state.lastSave = before.lastSave;
+    state.lastActiveAt = before.lastActiveAt;
+    console.warn('Automatic return reward could not be saved:', serverSaveError);
+    return;
+  }
+
+  updateUI();
+  const hours = reward.seconds >= 3600
+    ? (reward.seconds / 3600).toFixed(1) + ' ч'
+    : Math.floor(reward.seconds / 60) + ' мин';
   const text = document.getElementById('offlineRewardText');
-  if (text) text.innerHTML = p.preview + '<div style="font-size:13px;color:var(--text-dim);margin-top:6px">Отсутствие: ' + hours + '</div>';
+  if (text) text.textContent = reward.preview + ' · отсутствие: ' + hours;
   const modal = document.getElementById('offlineRewardModal');
   if (modal) modal.classList.remove('hidden');
   const chest = document.getElementById('offlineChestAnimation');
-  if (chest && chest.animate) chest.animate([{transform:'scale(.72) translateY(8px)'},{transform:'scale(1.12) translateY(-5px)'},{transform:'scale(1) translateY(0)'}],{duration:850,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if (chest && chest.animate) {
+    chest.animate(
+      [{transform:'scale(.72) translateY(8px)',opacity:.4},{transform:'scale(1.12) translateY(-5px)',opacity:1},{transform:'scale(1) translateY(0)',opacity:1}],
+      {duration:950,easing:'cubic-bezier(.2,.8,.2,1)'}
+    );
+  }
 }
 
 /* ===== ЛИДЕРБОРД ===== */
@@ -4016,6 +4132,11 @@ async function init() {
   const loaded = await loadGameAsync();
   gameReady = true;
   if (loaded && state.started) {
+    // Existing players are not forced through a tutorial added after their first launch.
+    if ((Number(state.tutorialVersion)||0) < 1) {
+      state.tutorialVersion = 1;
+      state.tutorialCompleted = true;
+    }
     document.getElementById('prologScreen').classList.add('hidden');
     if (!state.xp) state.xp = 0;
     if (!state.digging) state.digging = [];
@@ -4040,6 +4161,7 @@ async function init() {
     await calcOfflineIncome();
     updateUI();
     renderProfile();
+    if (!state.tutorialCompleted) showFirstRunGuide();
   } else {
     document.getElementById("prologScreen").classList.remove("hidden");
     initProlog();
@@ -4049,7 +4171,7 @@ async function init() {
   }
   // Re-sync an already loaded Telegram account snapshot to the server on every launch.
   // This seeds the global leaderboard and makes subscription rewards available on a fresh device.
-  if (loaded) { saveGame(); checkRef(); maybeShowSubscribe(); }
+  if (loaded) { saveGame(); checkRef(); if (state.tutorialCompleted) maybeShowSubscribe(); }
   setInterval(() => {
     if (!dailyTasksDate || dailyTasksDate !== todayStr()) {
       loadTasks();
