@@ -1407,36 +1407,53 @@ function saveGame() {
   try { localStorage.setItem('lastSmithSave', saveString); } catch(e) {}
   if (tg?.CloudStorage) cloudSaveQueue = cloudSaveQueue.then(() => saveCloudChunks(saveString));
 }
-function loadGameAsync() {
-  return new Promise((resolve) => {
-    const processSave = (s) => {
-      if (!s) return resolve(false);
-      try {
-        const parsed = JSON.parse(s);
-        const def = defaultState();
-        state = Object.assign(def, parsed);
-        state.resources = Object.assign({}, def.resources, parsed.resources || {});
-        state.eggs = parsed.eggs || {};
-        state.monsters = Array.isArray(parsed.monsters) ? parsed.monsters : [];
-        state.weapons = Array.isArray(parsed.weapons) ? parsed.weapons : [];
-        state.incubator = Array.isArray(parsed.incubator) ? parsed.incubator : [];
-        state.digging = Array.isArray(parsed.digging) ? parsed.digging : [];
-        state.machines = Array.isArray(parsed.machines) ? parsed.machines : [];
-        state.weaponCollection = parsed.weaponCollection || {};
-        if (typeof state.uidCounter !== 'number' || !isFinite(state.uidCounter) || state.uidCounter < 1) {
-          const maxUid = Math.max(0,...state.monsters.map(m=>m.uid||0),...state.weapons.map(m=>m.uid||0),...state.machines.map(m=>m.uid||0));
-          state.uidCounter = maxUid + 1;
-        }
-        resolve(true);
-      } catch(e) { resolve(false); }
-    };
-    if (tg?.CloudStorage) {
-      loadCloudChunks().then(value => {
-        if (value) processSave(value);
-        else processSave(localStorage.getItem('lastSmithSave'));
-      }).catch(() => processSave(localStorage.getItem('lastSmithSave')));
-    } else processSave(localStorage.getItem('lastSmithSave'));
-  });
+async function loadGameAsync() {
+  const candidates = [];
+  try { candidates.push(localStorage.getItem('lastSmithSave')); } catch(e) {}
+  try { candidates.push(localStorage.getItem('lastSmithSaveBackup')); } catch(e) {}
+  if (tg?.CloudStorage) {
+    try {
+      const cloudSave = await loadCloudChunks();
+      if (cloudSave) candidates.push(cloudSave);
+    } catch(e) {}
+  }
+  const parseCandidate = (raw) => {
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      const def = defaultState();
+      const value = Object.assign(def, parsed);
+      value.resources = Object.assign({}, def.resources, parsed.resources || {});
+      value.eggs = parsed.eggs && typeof parsed.eggs === 'object' ? parsed.eggs : {};
+      value.monsters = Array.isArray(parsed.monsters) ? parsed.monsters : [];
+      value.weapons = Array.isArray(parsed.weapons) ? parsed.weapons : [];
+      value.incubator = Array.isArray(parsed.incubator) ? parsed.incubator : [];
+      value.digging = Array.isArray(parsed.digging) ? parsed.digging : [];
+      value.machines = Array.isArray(parsed.machines) ? parsed.machines : [];
+      value.weaponCollection = parsed.weaponCollection || {};
+      if (typeof value.uidCounter !== 'number' || !isFinite(value.uidCounter) || value.uidCounter < 1) {
+        const maxUid = Math.max(0,...value.monsters.map(m=>m.uid||0),...value.weapons.map(m=>m.uid||0),...value.machines.map(m=>m.uid||0));
+        value.uidCounter = maxUid + 1;
+      }
+      return value;
+    } catch(e) { return null; }
+  };
+  const score = (v) => {
+    if (!v) return -1;
+    const eggCount = Object.values(v.eggs || {}).reduce((a,b)=>a+(Number(b)||0),0);
+    return (v.started ? 1000 : 0) + v.monsters.length*100 + v.incubator.length*80 +
+      v.weapons.length*30 + eggCount*20 + Math.max(0,Number(v.level)||1)*2 +
+      Math.max(0,Number(v.lastSave)||0)/1e13;
+  };
+  let best = null;
+  for (const raw of candidates) {
+    const candidate = parseCandidate(raw);
+    if (candidate && score(candidate) > score(best)) best = candidate;
+  }
+  if (!best) return false;
+  state = best;
+  return true;
 }
 
 /* ===== СТАРТ ===== */
