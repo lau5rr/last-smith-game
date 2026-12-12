@@ -23,12 +23,21 @@
       radial-gradient(circle at 80% 70%, rgba(168,80,58,0.03) 0%, transparent 30%); }
   body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:998;
     background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%); }
-  /* Зимняя атмосфера ивента */
-  body.winter-event #app { border-color:#75603a; box-shadow:0 0 22px rgba(116,83,43,.13); }
-  body.winter-event #titleBar { background:linear-gradient(100deg,#211b12,#30251a 55%,#211b12); border-color:#9a7840; }
-  body.winter-event #main { background-image:radial-gradient(circle at 12% 8%,rgba(220,198,150,.13) 0 1px,transparent 2px),radial-gradient(circle at 78% 22%,rgba(190,205,170,.10) 0 1px,transparent 2px),linear-gradient(180deg,rgba(48,58,35,.16),transparent 58%); background-size:83px 91px,127px 119px,100% 100%; }
-  body.winter-event .section::before { color:#b18a4a; }
-  body.winter-event .block { border-color:#685333; box-shadow:inset 0 0 0 1px #21180f, 2px 2px 0 rgba(0,0,0,.18); }
+  /* Зимняя атмосфера ивента: холодный лёд, снег и праздничные акценты */
+  body.winter-event #app { border-color:#426b86; box-shadow:0 0 26px rgba(94,177,220,.18); }
+  body.winter-event #titleBar { background:linear-gradient(100deg,#102638,#1d4964 52%,#102638); border-color:#79b9dc; }
+  body.winter-event #main {
+    background-image:
+      radial-gradient(circle at 12% 8%,rgba(231,248,255,.55) 0 1px,transparent 2px),
+      radial-gradient(circle at 78% 22%,rgba(190,231,250,.42) 0 1px,transparent 2px),
+      radial-gradient(circle at 42% 65%,rgba(255,255,255,.22) 0 1px,transparent 2px),
+      linear-gradient(180deg,rgba(37,103,140,.20),transparent 58%);
+    background-size:83px 91px,127px 119px,151px 137px,100% 100%;
+  }
+  body.winter-event .section::before { color:#9bdcff; text-shadow:0 0 8px rgba(128,207,247,.35); }
+  body.winter-event .block { border-color:#426d89; box-shadow:inset 0 0 0 1px #102536, 0 0 12px rgba(77,160,207,.08), 2px 2px 0 rgba(0,0,0,.18); }
+  body.winter-event #viewEvent .block-header { text-shadow:0 0 10px rgba(120,204,245,.18); }
+  body.winter-event #viewEvent .event-currency { box-shadow:inset 0 0 18px rgba(125,205,245,.12),0 0 14px rgba(100,185,230,.12); }
   #app { width:100%; height:100%; height:100dvh; max-width:860px; margin:0 auto; padding-top:env(safe-area-inset-top, 0px);
     display:flex; flex-direction:column; border-left:2px solid var(--line);
     border-right:2px solid var(--line); position:relative; z-index:1; }
@@ -80,6 +89,7 @@
     color:var(--text); font-family:'VT323',monospace; font-size:17px;
     padding:10px 14px; outline:none; border-radius:2px; }
   .search-bar input:focus { border-color:var(--gold-dim); }
+  .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-grid label{font-size:13px;color:var(--text-dim)}.admin-grid input,.admin-input{display:block;background:var(--bg2);border:2px solid var(--line);color:var(--text);font-family:VT323,monospace;font-size:17px;padding:9px;min-width:0;width:100%;margin-top:4px}.admin-player,.admin-promo{padding:10px;border:1px solid var(--line);margin:6px 0;background:var(--bg2);font-size:14px}.admin-player{cursor:pointer}
   .search-bar select { background:var(--bg2); border:2px solid var(--line);
     color:var(--text); font-family:'VT323',monospace; font-size:15px;
     padding:10px; outline:none; cursor:pointer; border-radius:2px; }
@@ -154,8 +164,22 @@
   .tab-label { font-size:inherit; }
   .tab-hint { font-size:11px; color:var(--text-dim); }
   .tab.active .tab-hint { color:var(--gold-dim); }
-  .pixel-chest-wrap { display:flex; justify-content:center; align-items:center; margin:14px 0 20px; min-height:112px; }
-.pixel-chest-wrap canvas { width:112px; height:112px; image-rendering:pixelated; filter:drop-shadow(0 5px 5px rgba(0,0,0,.45)); }
+  .return-animation { position:relative; display:flex; justify-content:center; align-items:center; margin:14px auto 20px; width:116px; height:116px; border-radius:50%; background:radial-gradient(circle,rgba(114,203,246,.22),rgba(25,77,111,.08) 58%,transparent 72%); }
+  .return-animation .return-glow { display:flex; align-items:center; justify-content:center; width:76px; height:76px; border:2px solid #8bd8ff; border-radius:50%; color:#e4f8ff; font-size:42px; text-shadow:0 0 14px #78d5ff; box-shadow:0 0 22px rgba(108,202,247,.45),inset 0 0 18px rgba(108,202,247,.18); animation:returnPulse 2.2s ease-in-out infinite; }
+  .return-animation .return-spark { position:absolute; color:#dff7ff; text-shadow:0 0 9px #79d4ff; animation:returnFloat 2.8s ease-in-out infinite; }
+  .return-animation .spark-a { top:7px; left:18px; font-size:18px; }
+  .return-animation .spark-b { right:12px; bottom:12px; font-size:22px; animation-delay:.8s; }
+  .return-animation .spark-c { right:8px; top:24px; font-size:13px; animation-delay:1.4s; }
+  @keyframes returnPulse { 0%,100% { transform:scale(.94); opacity:.82; } 50% { transform:scale(1.07); opacity:1; } }
+  @keyframes returnFloat { 0%,100% { transform:translateY(4px) rotate(0deg); opacity:.55; } 50% { transform:translateY(-8px) rotate(24deg); opacity:1; } }
+  .return-animation { background:radial-gradient(circle,rgba(201,164,74,.22),rgba(122,100,48,.08) 58%,transparent 72%); }
+  .return-animation .return-spark { color:#f0d58b; text-shadow:0 0 9px #c9a44a; }
+  .return-chest { position:relative; width:78px; height:66px; display:flex; align-items:center; justify-content:center; z-index:2; filter:drop-shadow(0 6px 5px rgba(0,0,0,.5)); animation:chestFloat 2.2s ease-in-out infinite; }
+  .return-chest::before { content:""; position:absolute; left:3px; right:3px; bottom:2px; height:42px; border:3px solid #75451f; border-radius:4px; background:repeating-linear-gradient(90deg,#9b5b28 0 13px,#b77736 13px 23px); box-shadow:inset 0 0 0 2px #d5a24e; }
+  .return-chest::after { content:""; position:absolute; left:3px; right:3px; top:2px; height:25px; border:3px solid #75451f; border-radius:10px 10px 3px 3px; background:linear-gradient(180deg,#d49a49,#a6642c); box-shadow:inset 0 0 0 2px #edc16e; }
+  .return-chest span { z-index:3; margin-top:17px; color:#ffe49a; font-size:24px; text-shadow:0 0 8px #fff0b0; }
+  .return-chest-lock { position:absolute; z-index:4; left:32px; top:28px; width:14px; height:19px; border:2px solid #70451f; border-radius:3px; background:linear-gradient(90deg,#f3d37d,#b98733); }
+  @keyframes chestFloat { 0%,100% { transform:translateY(2px); } 50% { transform:translateY(-5px); } }
 .modal { position:fixed; inset:0; background:rgba(10,7,4,0.9);
     display:flex; align-items:center; justify-content:center; z-index:1000; padding:16px; }
   .modal.hidden { display:none; }
@@ -227,17 +251,19 @@
     0%,100% { box-shadow: 0 0 0 rgba(201,164,74,0.5); }
     50% { box-shadow: 0 0 30px rgba(201,164,74,0.6); }
   }
-  .prolog-skip { position:absolute; top:20px; right:20px; z-index:3;
-    font-size:14px; color:var(--text-dim); cursor:pointer; letter-spacing:2px;
-    padding:10px 14px; border:1px solid var(--line); background:rgba(0,0,0,0.5); border-radius:2px; }
+  .prolog-skip { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 22px); right:20px; z-index:99999;
+    display:block; pointer-events:auto; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+    font:inherit; font-size:14px; color:var(--text-dim); cursor:pointer; letter-spacing:2px;
+    padding:14px 18px; min-height:52px; border:1px solid var(--line); background:rgba(0,0,0,0.85); border-radius:2px; }
   .prolog-skip:hover { color:var(--gold); border-color:var(--gold-dim); }
   #toasts { position:fixed; top:100px; left:50%; transform:translateX(-50%);
     z-index:2000; display:flex; flex-direction:column; gap:8px; align-items:center;
-    pointer-events:none; max-width:90vw; }
+    pointer-events:none; width:94vw; max-width:94vw; }
   .toast { background:var(--panel); border:2px solid var(--gold-dim); color:var(--gold);
-    padding:10px 22px; font-size:17px; letter-spacing:1px; animation:toastIn 0.3s ease-out;
-    box-shadow:0 0 20px rgba(0,0,0,0.7); white-space:nowrap; max-width:90vw;
-    overflow:hidden; text-overflow:ellipsis; }
+    padding:10px 16px; font-size:17px; letter-spacing:1px; line-height:1.25;
+    text-align:center; animation:toastIn 0.3s ease-out;
+    box-shadow:0 0 20px rgba(0,0,0,0.7); white-space:normal; width:max-content;
+    max-width:100%; overflow-wrap:anywhere; }
   .toast.relic { border-color:var(--relic); color:var(--relic);
     box-shadow:0 0 30px rgba(212,160,23,0.7); }
   .toast.ice { border-color:var(--ice); color:var(--ice); box-shadow:0 0 30px rgba(143,216,255,0.7); }
@@ -389,13 +415,21 @@
   .dig-choice .dc-rate { font-size:14px; color:var(--gold); }
   .hidden { display:none !important; }
   /* streak / leaderboard / goal / ref */
-  .streak-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px; }
-  .streak-day { background:var(--bg2); border:2px solid var(--line); border-radius:2px;
-    padding:8px 4px; text-align:center; font-size:13px; }
+  .streak-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:76px; gap:8px; margin-top:8px; width:100%; max-width:100%; }
+  .streak-day { min-width:0; height:76px; box-sizing:border-box; overflow:hidden; background:var(--bg2); border:2px solid var(--line); border-radius:3px;
+    padding:6px 3px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; font-size:12px; line-height:1.1; }
+  .streak-day > div:first-child { width:100%; min-width:0; font-size:clamp(10px,2.8vw,12px); line-height:1.1; overflow-wrap:anywhere; }
   .streak-day.claimed { border-color:var(--green); color:var(--green); }
   .streak-day.today { border-color:var(--gold); color:var(--gold); box-shadow:0 0 10px rgba(201,164,74,0.4); }
-  .streak-day .sd-num { font-size:11px; color:var(--text-dim); }
+  .streak-day .sd-num { font-size:11px; color:var(--text-dim); white-space:nowrap; }
   .streak-day.claimed .sd-num, .streak-day.today .sd-num { color:inherit; }
+  .task-item { width:100%; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; }
+  .task-item .info { min-width:0; width:100%; overflow-wrap:anywhere; }
+  .task-item .btn { min-width:0; max-width:100%; padding:8px 10px; white-space:nowrap; }
+  @media (max-width:360px) {
+    .task-item { grid-template-columns:minmax(0,1fr); }
+    .task-item .btn { width:100%; }
+  }
   .leader-row { display:flex; align-items:center; gap:10px; padding:10px 14px;
     background:var(--bg2); border-left:3px solid var(--line-bright);
     margin-bottom:6px; border-radius:2px; font-size:16px; }
@@ -407,6 +441,12 @@
     padding:14px; border-radius:2px; margin-bottom:10px; }
   .goal-box .goal-title { color:var(--ice); font-size:16px; margin-bottom:4px; }
   .goal-box .goal-desc { color:var(--text-dim); font-size:14px; }
+  .ref-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .ref-actions .btn { width:100%; padding:11px 8px; }
+  .ref-invite-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; margin-bottom:7px; background:var(--bg2); border:1px solid var(--line); border-left:3px solid var(--green); }
+  .ref-invite-name { min-width:0; overflow-wrap:anywhere; color:var(--text); }
+  .ref-invite-meta { flex-shrink:0; text-align:right; color:var(--text-dim); font-size:13px; }
+  @media (max-width:360px) { .ref-actions { grid-template-columns:1fr; } .ref-invite-row { align-items:flex-start; flex-direction:column; } .ref-invite-meta { text-align:left; } }
   .ref-box { background:var(--bg2); border:1px solid var(--line-bright);
     padding:12px; border-radius:2px; margin-top:10px; }
   .ref-link { background:var(--bg); border:1px dashed var(--line-bright);
@@ -438,13 +478,33 @@
     .arena-wave .title { font-size:15px; }
     .arena-wave .sub, .arena-wave .reward { font-size:12px; }
   }
+
+/* ===== FIRST-RUN GUIDE ===== */
+.first-run-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:22px 16px calc(22px + env(safe-area-inset-bottom));background:rgba(7,5,3,.84);backdrop-filter:blur(9px)}
+.first-run-overlay.hidden{display:none}
+.first-run-card{position:relative;width:min(100%,440px);padding:26px 22px 20px;border:1px solid rgba(201,164,74,.48);border-radius:18px;background:linear-gradient(155deg,#302315 0%,#1b140d 72%);box-shadow:0 24px 80px rgba(0,0,0,.58),inset 0 1px rgba(255,226,158,.08);overflow:hidden}
+.first-run-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--gold),#f5d98d,var(--gold),transparent)}
+.first-run-emblem{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 15px;border:1px solid rgba(201,164,74,.5);border-radius:16px;background:radial-gradient(circle,rgba(201,164,74,.2),rgba(201,164,74,.03));font-size:30px;box-shadow:0 0 30px rgba(201,164,74,.12)}
+.first-run-kicker{text-align:center;color:var(--gold);font-family:'VT323',monospace;font-size:18px;letter-spacing:2px}
+.first-run-title{text-align:center;color:#f0dfb9;font-family:'VT323',monospace;font-size:32px;line-height:1.05;margin:8px 0 12px}
+.first-run-copy{text-align:center;color:var(--text);font-size:15px;line-height:1.6;min-height:88px}
+.first-run-tip{margin:16px 0 18px;padding:12px 13px;border:1px solid rgba(201,164,74,.2);border-radius:10px;background:rgba(0,0,0,.18);color:#d8c49a;font-size:13px;line-height:1.5}
+.first-run-progress{display:flex;gap:6px;justify-content:center;margin:0 0 18px}
+.first-run-progress span{height:4px;flex:1;max-width:48px;border-radius:99px;background:rgba(255,255,255,.12)}
+.first-run-progress span.active{background:var(--gold);box-shadow:0 0 12px rgba(201,164,74,.35)}
+.first-run-actions{display:flex;gap:10px}
+.first-run-actions button{min-height:46px;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+.first-run-skip{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--text-dim)}
+.first-run-next{flex:1;border:1px solid #d3ad5b;background:linear-gradient(180deg,#d5b45f,#9b7430);color:#21170b;letter-spacing:.5px}
+@media(max-width:380px){.first-run-card{padding:22px 17px 17px}.first-run-title{font-size:28px}.first-run-copy{font-size:14px}}
+
 </style>
 </head>
 <body>
 
-<div id="prologScreen">
+<div id="prologScreen" class="hidden">
   <canvas id="prologCanvas"></canvas>
-  <div class="prolog-skip" onclick="skipProlog()">ПРОПУСТИТЬ →</div>
+  <button type="button" class="prolog-skip" id="prologSkip" onclick="finishProlog()">ПРОПУСТИТЬ →</button>
   <div class="prolog-content">
     <div class="prolog-chapter" id="prologChapter">ГЛАВА I</div>
     <div class="prolog-text" id="prologText"></div>
@@ -462,7 +522,7 @@
     <div class="res"><div class="res-label">Крист.</div><div class="res-val" id="resCrystal">0</div></div>
     <div class="res"><div class="res-label">Энерг.</div><div class="res-val" id="resEnergy">0</div></div>
   </div>
-  <div id="titleBar" onclick="titleTap()">
+  <div id="titleBar">
     <div class="title-text" id="titleText">ОБИТАТЕЛИ / ЯЙЦА</div>
 <div class="hud">УР. <b id="hudLevel">1</b> <span id="hudXp" style="font-size:12px;color:var(--text-dim)"></span> · ЗОЛОТО: <b id="hudGold">0</b></div>
   </div>
@@ -641,9 +701,9 @@
       <div class="block">
         <div class="block-header"><span class="bh-icon green"></span>Пригласи друга</div>
         <div class="ref-box">
-          <div style="color:var(--text-dim);font-size:14px">Приведи друга — вы оба получите награду. Отправь ему ссылку:</div>
+          <div style="color:var(--text-dim);font-size:14px">Приведи друга — вы оба получите +200 золота и редкое яйцо. Отправь ему ссылку:</div>
           <div class="ref-link" id="refLink">—</div>
-          <button class="btn" style="width:100%;padding:12px" onclick="shareRef()">Поделиться</button>
+          <div class="ref-actions"><button class="btn" onclick="shareRef()">Поделиться</button><button class="btn" onclick="openInvitedList()">Пригласил</button></div>
         </div>
       </div>
       <div class="block">
@@ -657,6 +717,59 @@
         <div id="tasksList"></div>
       </div>
     </div>
+    <div id="viewAdmin" class="hidden">
+      <div class="block">
+        <div class="block-header"><span class="bh-icon gold"></span>АДМИН-ПАНЕЛЬ</div>
+        <div class="block" style="border:1px solid var(--ice);margin-top:10px"><div class="block-header"><span class="bh-icon ice"></span>ВИДИМОСТЬ МОЕГО АККАУНТА</div><div id="adminVisibilityStatus" style="font-size:14px;color:var(--text-dim);margin:8px 0">Проверяем настройки…</div><button id="adminVisibilityBtn" class="btn big ice" style="width:100%" onclick="adminToggleVisibility()">ЗАГРУЗКА…</button><div style="font-size:12px;color:var(--text-dim);margin-top:8px">Скрывает твой аккаунт из общего топа игроков. Админ-панель и сохранение останутся доступны.</div></div>
+        <div style="font-size:14px;color:var(--text-dim);margin-bottom:12px">Управление игроками. Все операции проверяются сервером.</div>
+        <div class="search-bar"><input id="adminSearch" placeholder="Telegram ID или ник"><button class="btn small" onclick="adminSearchPlayers()">НАЙТИ</button></div>
+        <div id="adminPlayers" class="block-empty-msg">Загрузка списка игроков…</div>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon green"></span>ВЫДАТЬ / СПИСАТЬ РЕСУРСЫ</div>
+        <input id="adminTarget" class="admin-input" placeholder="Telegram ID игрока" style="width:100%;margin-bottom:8px">
+        <div class="admin-grid">
+          <label>Золото<input id="adm_gold" type="number" value="0"></label><label>Снежинки<input id="adm_snowflakes" type="number" value="0"></label>
+          <label>Руда<input id="adm_ore" type="number" value="0"></label><label>Уголь<input id="adm_coal" type="number" value="0"></label>
+          <label>Металл<input id="adm_metal" type="number" value="0"></label><label>Кристалл<input id="adm_crystal" type="number" value="0"></label>
+          <label>Энергия<input id="adm_energy" type="number" value="0"></label><label>Обычные яйца<input id="adm_egg_common" type="number" value="0"></label>
+          <label>Необычные яйца<input id="adm_egg_uncommon" type="number" value="0"></label><label>Редкие яйца<input id="adm_egg_rare" type="number" value="0"></label>
+          <label>Легендарные яйца<input id="adm_egg_legend" type="number" value="0"></label>
+        </div>
+        <button class="btn big" style="width:100%;margin-top:12px" onclick="adminGrant()">ПРИМЕНИТЬ</button>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon gold"></span>УРОВЕНЬ И ПРЕДМЕТЫ ИГРОКА</div>
+        <label>Установить уровень<input id="adminLevelValue" type="number" min="1" max="100000" value="1" class="admin-input" style="width:100%"></label>
+        <button class="btn small" style="width:100%;margin-top:8px" onclick="adminSetPlayerLevel()">ИЗМЕНИТЬ УРОВЕНЬ</button>
+        <label style="display:block;margin-top:12px">Тип предмета<select id="adminAssetType" class="admin-input" style="width:100%"><option value="monster">Питомец</option><option value="weapon">Оружие</option><option value="machine">Машина</option></select></label>
+        <label style="display:block;margin-top:8px">Предмет<select id="adminAssetId" class="admin-input" style="width:100%"></select></label>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="adminAssetRelic" type="checkbox" style="width:auto"> Реликтовый питомец</label>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" style="flex:1" onclick="adminAsset('grant')">ВЫДАТЬ</button><button class="btn small" style="flex:1" onclick="adminAsset('remove')">УДАЛИТЬ</button></div>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon red"></span>УПРАВЛЕНИЕ ИГРОКОМ</div>
+        <button class="btn small" style="width:100%;margin-bottom:8px" onclick="adminPlayerAction('reset')">СБРОСИТЬ ПРОГРЕСС ИГРОКА</button>
+        <button class="btn small" style="width:100%;margin-bottom:8px" onclick="adminPlayerAction('block')">ЗАБЛОКИРОВАТЬ ИГРОКА</button>
+        <button class="btn small" style="width:100%" onclick="adminPlayerAction('unblock')">СНЯТЬ БЛОКИРОВКУ</button>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon ice"></span>ПРОМОКОДЫ</div>
+        <input id="promoCode" class="admin-input" placeholder="Например WINTER2026" maxlength="40" style="width:100%;margin-bottom:8px">
+        <div class="admin-grid">
+          <label>Золото<input id="pr_gold" type="number" value="0"></label><label>Снежинки<input id="pr_snowflakes" type="number" value="0"></label>
+          <label>Руда<input id="pr_ore" type="number" value="0"></label><label>Уголь<input id="pr_coal" type="number" value="0"></label>
+          <label>Металл<input id="pr_metal" type="number" value="0"></label><label>Кристалл<input id="pr_crystal" type="number" value="0"></label>
+          <label>Энергия<input id="pr_energy" type="number" value="0"></label><label>Обычные яйца<input id="pr_egg_common" type="number" value="0"></label><label>Необычные яйца<input id="pr_egg_uncommon" type="number" value="0"></label><label>Редкие яйца<input id="pr_egg_rare" type="number" value="0"></label>
+          <label>Легендарные яйца<input id="pr_egg_legend" type="number" value="0"></label>
+        </div>
+        <label style="display:block;margin-top:8px">Лимит активаций (0 — без лимита)<input id="promoMaxUses" type="number" min="0" value="0" class="admin-input" style="width:100%"></label>
+        <label style="display:block;margin-top:8px">Дата окончания (необязательно)<input id="promoExpires" type="datetime-local" class="admin-input" style="width:100%"></label>
+        <button class="btn big ice" style="width:100%;margin-top:12px" onclick="adminCreatePromo()">СОЗДАТЬ ПРОМОКОД</button>
+        <div id="adminPromos" style="margin-top:12px"></div>
+      </div>
+      <div class="block"><button class="btn small" onclick="switchView('profile')">← В ПРОФИЛЬ</button></div>
+    </div>
   </div>
   <div id="tabs">
     <div class="tab-row main">
@@ -667,11 +780,13 @@
       <div class="tab" data-view="forge" onclick="switchView('forge')"><div class="tab-label">КУЗНЯ</div><div class="tab-hint">крафт</div></div>
     </div>
     <div class="tab-row sub">
-      <div class="tab" data-view="weapons" onclick="switchView('weapons')"><div class="tab-label">ОРУЖИЕ</div></div>
+      <div class="tab" data-view="admin" id="adminTab" style="display:none" onclick="switchView('admin')"><div class="tab-label">АДМИН</div></div>
+<div class="tab" data-view="weapons" onclick="switchView('weapons')"><div class="tab-label">ОРУЖИЕ</div></div>
       <div class="tab" data-view="machines" onclick="switchView('machines')"><div class="tab-label">МАШИНЫ</div></div>
       <div class="tab" data-view="collection" onclick="switchView('collection')"><div class="tab-label">КОЛЛЕКЦИЯ</div></div>
+<div class="tab" data-view="tasks" onclick="switchView('tasks')"><div class="tab-label">ЗАДАНИЯ</div></div>
 <div class="tab" data-view="profile" onclick="switchView('profile')"><div class="tab-label">ПРОФИЛЬ</div></div>
-    </div>
+          </div>
   </div>
 </div>
 
@@ -751,96 +866,41 @@
 </div>
 
 <div class="modal hidden" id="offlineRewardModal">
-  <div class="modal-content" style="text-align:center;border-color:var(--gold-dim);background:linear-gradient(160deg,#342719,#21180f)">
+  <div class="modal-content" style="text-align:center">
     <h2>С ВОЗВРАЩЕНИЕМ, КУЗНЕЦ!</h2>
-    <div id="offlineChestAnimation" class="pixel-chest-wrap"><canvas id="offlineChestCanvas" width="32" height="32" aria-label="Пиксельный сундук"></canvas></div>
-    <div style="color:var(--text);font-size:17px;margin-bottom:12px">Пока тебя не было, добытчики собрали:</div>
+    <div id="offlineChestAnimation" class="return-animation" aria-label="Анимация возвращения">
+      <div class="return-chest"><div class="return-chest-lock"></div><span>✦</span></div>
+      <span class="return-spark spark-a">✧</span>
+      <span class="return-spark spark-b">✧</span>
+      <span class="return-spark spark-c">✦</span>
+    </div>
+    <div style="color:var(--text);font-size:17px;margin-bottom:12px">Пока тебя не было, твои добытчики не отдыхали:</div>
     <div id="offlineRewardText" style="color:var(--gold);line-height:1.7;margin-bottom:16px"></div>
-    <button class="btn" id="offlineOpenBtn" style="width:100%;padding:14px" onclick="claimOfflineChest()">ОТКРЫТЬ СУНДУК</button>
+    <button class="btn" id="offlineOpenBtn" style="width:100%;padding:14px" onclick="closeModal('offlineRewardModal')">ПРОДОЛЖИТЬ</button>
   </div>
 </div>
 <div class="modal hidden" id="subscribeModal">
-  <div class="modal-content ice">
+  <div class="modal-content">
     <button class="close-btn" onclick="closeModal('subscribeModal')">×</button>
-    <h2 style="color:var(--ice)">ЗИМА Зимний подарок</h2>
+    <h2>Подарок за подписку</h2>
     <div style="text-align:center;font-size:16px;line-height:1.5;margin-bottom:16px">
       Подпишись на канал игры и получи <b style="color:var(--gold)">легендарное яйцо</b> в подарок!<br>
       <span style="color:var(--text-dim);font-size:14px">(награда выдаётся один раз)</span>
     </div>
-    <button class="btn ice" style="width:100%;padding:14px;margin-bottom:8px" onclick="openSubscribeLink()">Подписаться на канал</button>
+    <button class="btn" style="width:100%;padding:14px;margin-bottom:8px" onclick="openSubscribeLink()">Подписаться на канал</button>
     <button class="btn" style="width:100%;padding:14px" onclick="claimSubscribeReward()">Я подписался — забрать яйцо</button>
   </div>
 </div>
 
-<div id="adminPanel" class="hidden">
-  <div class="admin-content">
-    <h2> АДМИН-ПАНЕЛЬ</h2>
-    <div class="admin-section">
-      <div class="admin-label">Ресурсы</div>
-      <div class="admin-grid">
-        <input type="number" id="admOre" placeholder="Руда" value="1000">
-        <input type="number" id="admCoal" placeholder="Уголь" value="500">
-        <input type="number" id="admMetal" placeholder="Металл" value="100">
-        <input type="number" id="admCrystal" placeholder="Кристалл" value="50">
-        <input type="number" id="admEnergy" placeholder="Энергия" value="100">
-        <input type="number" id="admGold" placeholder="Золото" value="1000">
-        <input type="number" id="admSnow" placeholder="Снежинки" value="100">
-      </div>
-      <button class="admin-btn" onclick="adminGiveAll()">+ Выдать все ресурсы</button>
-      <button class="admin-btn" onclick="adminFillAll()">Заполнить всё по 9999</button>
-    </div>
-    <div class="admin-section">
-      <div class="admin-label">Уровень</div>
-      <div class="admin-grid">
-        <input type="number" id="admLevel" placeholder="Уровень" value="10">
-      </div>
-      <button class="admin-btn" onclick="adminSetLevel()">Установить уровень</button>
-    </div>
-    <div class="admin-section">
-      <div class="admin-label">Яйца (обычные)</div>
-      <select id="adminEggType">
-        <option value="common">Обычное яйцо</option>
-        <option value="uncommon">Необычное яйцо</option>
-        <option value="rare">Редкое яйцо</option>
-        <option value="legend">Легендарное яйцо</option>
-        <option value="relic">Реликтовое яйцо</option>
-      </select>
-      <input type="number" id="admEggCount" placeholder="Количество" value="1" style="margin-bottom:8px">
-      <button class="admin-btn" onclick="adminGiveEgg()">Дать выбранное яйцо</button>
-    </div>
-    <div class="admin-section">
-      <div class="admin-label">Яйца (ивент)</div>
-      <select id="adminEventEggType">
-        <option value="snow">Снежное яйцо</option>
-        <option value="frost">Морозное яйцо</option>
-      </select>
-      <input type="number" id="admEventEggCount" placeholder="Количество" value="1" style="margin-bottom:8px">
-      <button class="admin-btn" onclick="adminGiveEventEgg()">Дать выбранное ивент-яйцо</button>
-    </div>
-    <div class="admin-section">
-      <div class="admin-label">Обитатель</div>
-      <select id="adminMonsterId"></select>
-      <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px;color:var(--text)">
-        <input type="checkbox" id="admMonsterRelic" style="width:auto"> Реликт
-      </label>
-      <button class="admin-btn" onclick="adminSpawnMonster()">Дать выбранного обитателя</button>
-    </div>
-    <div class="admin-section">
-      <div class="admin-label">Оружие</div>
-      <select id="adminWeaponId"></select>
-      <button class="admin-btn" onclick="adminGiveWeapon()">Дать выбранное оружие</button>
-    </div>
-    <div class="admin-section">
-      <div class="admin-label">Машина</div>
-      <select id="adminMachineId"></select>
-      <button class="admin-btn" onclick="adminGiveMachine()">Дать выбранную машину</button>
-    </div>
-    <div class="admin-section">
-      <button class="admin-btn" onclick="adminReset()" style="border-color:var(--rust);color:var(--rust)">СБРОСИТЬ ПРОГРЕСС</button>
-      <button class="admin-btn" onclick="closeAdmin()">Закрыть</button>
-    </div>
+<div class="modal hidden" id="referralsModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal(&quot;referralsModal&quot;)">×</button>
+    <h2>Приглашённые игроки</h2>
+    <div id="referralsSummary" style="text-align:center;color:var(--text-dim);margin-bottom:12px">Загрузка…</div>
+    <div id="referralsList"><div class="block-empty-msg">Загружаем список…</div></div>
   </div>
 </div>
+
 
 <div id="battleScreen" class="hidden">
   <div class="battle-wrap">
@@ -863,6 +923,22 @@
     <div class="battle-log" id="battleLog"></div>
     <div class="battle-actions" id="battleActions"></div>
     <button class="btn" id="battleCloseBtn" style="display:none;width:100%;padding:14px" onclick="closeBattleScreen()">ЗАКРЫТЬ</button>
+  </div>
+</div>
+
+
+<div class="first-run-overlay hidden" id="firstRunGuide" role="dialog" aria-modal="true" aria-labelledby="firstRunTitle">
+  <div class="first-run-card">
+    <div class="first-run-emblem" aria-hidden="true">⚒️</div>
+    <div class="first-run-kicker" id="firstRunKicker">ТВОЯ ИСТОРИЯ НАЧИНАЕТСЯ</div>
+    <h2 class="first-run-title" id="firstRunTitle">Добро пожаловать, кузнец!</h2>
+    <div class="first-run-copy" id="firstRunCopy"></div>
+    <div class="first-run-tip" id="firstRunTip"></div>
+    <div class="first-run-progress" id="firstRunProgress" aria-hidden="true"></div>
+    <div class="first-run-actions">
+      <button type="button" class="first-run-skip" onclick="skipFirstRunGuide()">Пропустить</button>
+      <button type="button" class="first-run-next" id="firstRunNext" onclick="nextFirstRunGuide()">ДАЛЬШЕ →</button>
+    </div>
   </div>
 </div>
 
@@ -893,7 +969,7 @@ if (tg) { try { tg.ready(); tg.expand(); } catch(e) {} }
 
 /* ===== КОНФИГ ===== */
 const SUBSCRIBE_CONFIG = { channel: 'https://t.me/lastblacksmith', rewardEgg: 'legend' };
-const REF_CONFIG = { baseUrl: 'https://t.me/lastblacksmith_bot?start=ref_' };
+const REF_CONFIG = { baseUrl: 'https://t.me/lastblacksmith_bot?startapp=ref_' };
 
 /* ===== ПРОЛОГ ===== */
 const PROLOG_SCENES = [
@@ -1019,12 +1095,15 @@ function nextProlog() {
   if (prologIndex < PROLOG_SCENES.length) showPrologScene();
 }
 
+let prologSkipRequested = false;
 function skipProlog() { finishProlog(); }
 function finishProlog() {
+  if (!prologActive && prologSkipRequested) return;
   prologActive = false;
+  prologSkipRequested = true;
   if (prologCanvasAnim) cancelAnimationFrame(prologCanvasAnim);
   document.getElementById('prologScreen').classList.add('hidden');
-  startGame();
+  if (gameReady) startGame();
 }
 
 /* ===== ДАННЫЕ: 40 ОБИТАТЕЛЕЙ ===== */
@@ -1190,6 +1269,38 @@ const PALETTES = {
   SANTA: { '1':'#8a1a1a', '2':'#e8f4ff', 'a':'#c8a890', 'b':'#1a1a2a' }
 };
 
+/* ===== PIXEL SPRITE RENDERERS ===== */
+function drawSprite(canvas, spriteName, paletteName, scale = 4) {
+  if (!canvas) return;
+  const pixels = SPRITES && SPRITES[spriteName];
+  if (!pixels || !pixels.length) { canvas.width = canvas.height = 1; return; }
+  const palette = (PALETTES && (PALETTES[paletteName] || PALETTES[spriteName])) || {};
+  const safeScale = Math.max(1, Math.floor(Number(scale) || 4));
+  const width = Math.max(...pixels.map(row => row.length));
+  canvas.width = width * safeScale;
+  canvas.height = pixels.length * safeScale;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = false;
+  for (let y = 0; y < pixels.length; y++) {
+    const row = pixels[y];
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch === '.') continue;
+      const color = palette[ch];
+      if (!color) continue;
+      ctx.fillStyle = color;
+      ctx.fillRect(x * safeScale, y * safeScale, safeScale, safeScale);
+    }
+  }
+}
+
+function drawMonsterSprite(canvas, monster, relic = false, scale = 4) {
+  if (!monster) return;
+  drawSprite(canvas, monster.sprite, relic ? 'RELIC_OVERRIDE' : monster.sprite, scale);
+}
+
 const EGGS = {
   common: { name:'Обычное яйцо', rarity:'common', time:30, pal:'EGG_COMMON' },
   uncommon: { name:'Необычное яйцо', rarity:'uncommon', time:60, pal:'EGG_UNCOMMON' },
@@ -1299,10 +1410,10 @@ const EVENT_CONFIG = {
   }
 };
 const EVENT_BOSSES = [
-  { id:'e1', name:'Снеговик-палач', enemy:{ name:'Снеговик-палач', sprite:'SNOWBALL', pal:'SNOWBALL', atk:90, hp:1400, event:true }, reward:{ snowflakes:45 }, reqLevel:4 },
-  { id:'e2', name:'Древний ледяной голем', enemy:{ name:'Древний ледяной голем', sprite:'ICE_GOLEM', pal:'ICE_GOLEM', atk:145, hp:2500, event:true }, reward:{ snowflakes:90 }, reqLevel:7 },
-  { id:'e3', name:'Владыка метели', enemy:{ name:'Владыка метели', sprite:'BLIZZARD', pal:'BLIZZARD', atk:215, hp:3900, event:true }, reward:{ snowflakes:170 }, reqLevel:10 },
-  { id:'e4', name:'Дед Мороз — Ледяной тиран', enemy:{ name:'Ледяной тиран', sprite:'SANTA', pal:'SANTA', atk:290, hp:5600, event:true }, reward:{ snowflakes:350 }, reqLevel:14 }
+  { id:'e1', name:'Снеговик-палач', enemy:{ name:'Снеговик-палач', sprite:'SNOWBALL', pal:'SNOWBALL', atk:125, hp:2100, event:true }, reward:{ snowflakes:45 }, reqLevel:6 },
+  { id:'e2', name:'Древний ледяной голем', enemy:{ name:'Древний ледяной голем', sprite:'ICE_GOLEM', pal:'ICE_GOLEM', atk:190, hp:3600, event:true }, reward:{ snowflakes:90 }, reqLevel:10 },
+  { id:'e3', name:'Владыка метели', enemy:{ name:'Владыка метели', sprite:'BLIZZARD', pal:'BLIZZARD', atk:280, hp:5600, event:true }, reward:{ snowflakes:170 }, reqLevel:14 },
+  { id:'e4', name:'Дед Мороз — Ледяной тиран', enemy:{ name:'Ледяной тиран', sprite:'SANTA', pal:'SANTA', atk:390, hp:8500, event:true }, reward:{ snowflakes:350 }, reqLevel:18 }
 ];
 
 /* ===== ОПЫТ И УРОВНИ ===== */
@@ -1321,7 +1432,7 @@ function getXpForLevel(lvl) {
   return Math.floor(120 * Math.pow(1.6, lvl - 2));
 }
 
-function addXp(amount) {
+function addXp(amount, persist = true) {
   state.xp = (state.xp || 0) + amount;
   let leveledUp = false;
   while (state.xp >= getXpForLevel(state.level + 1)) {
@@ -1329,8 +1440,8 @@ function addXp(amount) {
     leveledUp = true;
   }
   if (leveledUp) showToast(' НОВЫЙ УРОВЕНЬ: ' + state.level, 'relic');
-  saveGame();
-  updateUI();
+  if (persist) saveGame();
+  try { updateUI(); } catch (e) { console.error("XP UI refresh failed", e); }
 }
 
 /* ===== STATE ===== */
@@ -1353,7 +1464,9 @@ function defaultState() {
     lastActiveAt: 0,
     lastOfflineCalc: 0,
     pendingOfflineReward: null,
-    uidCounter: 1
+    uidCounter: 1,
+    tutorialVersion: 0,
+    tutorialCompleted: false
   };
 }
 let state = defaultState();
@@ -1361,98 +1474,350 @@ let gameReady = false;
 
 const CLOUD_SAVE_PREFIX = 'lastSmithSave';
 const CLOUD_CHUNK_SIZE = 1600;
+
+/* ===== REMOTE ACCOUNT SAVE API ===== */
+const SERVER_API_URL = 'https://lastsmith.diniabariev.workers.dev';
+let serverSaveQueue = Promise.resolve();
+let serverSaveError = '';
+function isAdminUser(){return String(tg?.initDataUnsafe?.user?.id||"")==="1779173955";}
+async function adminLoadVisibility(){try{const d=await serverRequest("/api/admin/visibility");const status=document.getElementById("adminVisibilityStatus"),btn=document.getElementById("adminVisibilityBtn");if(status)status.textContent=d.hidden?"Твой аккаунт скрыт из общего топа.":"Твой аккаунт сейчас виден в общем топе.";if(btn)btn.textContent=d.hidden?"ПОКАЗАТЬ МЕНЯ В ТОПЕ":"СКРЫТЬ МЕНЯ ИЗ ТОПА";if(btn)btn.dataset.hidden=d.hidden?"1":"0";}catch(e){const status=document.getElementById("adminVisibilityStatus");if(status)status.textContent="Не удалось загрузить настройку: "+e.message;}}
+async function adminToggleVisibility(){try{const btn=document.getElementById("adminVisibilityBtn"),hidden=btn?.dataset.hidden!=="1";await serverRequest("/api/admin/visibility",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hidden})});await adminLoadVisibility();showToast(hidden?"Ты скрыт из общего топа":"Ты снова виден в общем топе","success");if(document.getElementById("viewProfile")&&!document.getElementById("viewProfile").classList.contains("hidden"))renderLeaderboard();}catch(e){showToast("Ошибка: "+e.message,"error");}}
+async function adminSearchPlayers(){
+  try {
+    const search=document.getElementById("adminSearch");
+    const q=search?search.value.trim():"";
+    const data=await serverRequest("/api/admin/players?q="+encodeURIComponent(q));
+    const list=document.getElementById("adminPlayers");
+    if(!list)return;
+    list.replaceChildren();
+    const players=Array.isArray(data.players)?data.players:[];
+    if(!players.length){list.textContent="Игроки не найдены.";return;}
+    for(const player of players){
+      const card=document.createElement("div");
+      card.className="admin-player";
+      card.textContent=String(player.player_name||"Игрок")+" · ID: "+String(player.telegram_id)+" · Ур. "+String(player.level)+" · Очки "+String(player.score);
+      card.style.cursor="pointer";
+      card.addEventListener("click",()=>{
+        const target=document.getElementById("adminTarget");
+        if(target)target.value=String(player.telegram_id||"").replace(/[^0-9]/g,"");
+      });
+      list.appendChild(card);
+    }
+  }catch(error){showToast("Ошибка: "+String(error?.message||error),"error");}
+}
+
+async function adminGrant(){try{const p={telegramId:document.getElementById("adminTarget").value.trim()};for(const k of ["gold","snowflakes","ore","coal","metal","crystal","energy","egg_common","egg_uncommon","egg_rare","egg_legend"])p[k]=Number(document.getElementById("adm_"+k)?.value||0);await serverRequest("/api/admin/grant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});showToast("Изменения сохранены!","success");adminSearchPlayers();}catch(e){showToast("Ошибка: "+e.message,"error");}}
+async function adminSetPlayerLevel(){try{const telegramId=document.getElementById("adminTarget").value.trim(),level=Number(document.getElementById("adminLevelValue").value);await serverRequest("/api/admin/level",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({telegramId,level})});showToast("Уровень игрока обновлён","success");adminSearchPlayers();}catch(e){showToast("Ошибка: "+e.message,"error");}}
+async function adminAsset(action){try{const telegramId=document.getElementById("adminTarget").value.trim(),type=document.getElementById("adminAssetType").value,dataId=document.getElementById("adminAssetId").value,relic=document.getElementById("adminAssetRelic").checked;if(!telegramId||!dataId)throw new Error("Выбери игрока и предмет");await serverRequest("/api/admin/asset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({telegramId,type,dataId,action,relic})});showToast(action==="remove"?"Предмет удалён":"Предмет выдан","success");}catch(e){showToast("Ошибка: "+e.message,"error");}}
+async function adminPlayerAction(action){try{const telegramId=document.getElementById("adminTarget").value.trim();if(!telegramId)throw new Error("Сначала выбери игрока");if(action==="reset"&&!confirm("Точно полностью сбросить прогресс этого игрока?"))return;if(action==="block"&&!confirm("Заблокировать этого игрока?"))return;await serverRequest("/api/admin/player-action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({telegramId,action,reason:"Администраторское действие"})});showToast(action==="reset"?"Прогресс сброшен":action==="block"?"Игрок заблокирован":"Игрок разблокирован","success");adminSearchPlayers();}catch(e){showToast("Ошибка: "+e.message,"error");}}
+function adminInitSelectors(){const type=document.getElementById("adminAssetType"),sel=document.getElementById("adminAssetId");if(!type||!sel)return;const fill=()=>{sel.innerHTML="";const arr=type.value==="monster"?ALL_MONSTERS:type.value==="weapon"?WEAPONS_DATA:MACHINES_DATA;for(const x of arr){const o=document.createElement("option");o.value=String(x.id);o.textContent=x.name||String(x.id);sel.appendChild(o);}};if(!type.dataset.ready){type.addEventListener("change",fill);type.dataset.ready="1";}fill();}
+async function adminCreatePromo(){try{const rewards={};for(const k of ["gold","snowflakes","ore","coal","metal","crystal","energy","egg_common","egg_uncommon","egg_rare","egg_legend"])rewards[k]=Number(document.getElementById("pr_"+k)?.value||0);const date=document.getElementById("promoExpires").value;const d=await serverRequest("/api/admin/promo/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:document.getElementById("promoCode").value,rewards,maxUses:Number(document.getElementById("promoMaxUses").value||0),expiresAt:date?new Date(date).getTime():null})});showToast("Промокод "+d.code+" создан!","success");document.getElementById("promoCode").value="";adminLoadPromos();}catch(e){showToast("Ошибка: "+e.message,"error");}}
+async function adminLoadPromos(){try{const d=await serverRequest("/api/admin/promos"),el=document.getElementById("adminPromos");el.innerHTML=(d.promos||[]).map(p=>'<div class="admin-promo"><b>'+p.code+'</b> · '+p.uses+'/'+(p.max_uses||"∞")+' · '+(p.active?"активен":"выключен")+'<br><button class="btn small" onclick="adminTogglePromo(\''+p.code+'\','+(!p.active)+')">'+(p.active?"ОТКЛЮЧИТЬ":"ВКЛЮЧИТЬ")+'</button></div>').join("")||"Промокодов пока нет.";}catch(e){showToast(e.message,"error");}}
+async function adminTogglePromo(code,active){try{await serverRequest("/api/admin/promo/toggle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,active})});adminLoadPromos();}catch(e){showToast(e.message,"error");}}
+function telegramAuthHeaders() {
+  const initData = tg && typeof tg.initData === 'string' ? tg.initData : '';
+  return initData ? { 'Authorization': 'tma ' + initData } : null;
+}
+let loadDiagnostic = "";
+async function serverRequest(path, options={}) {
+  const auth = telegramAuthHeaders();
+  if (!auth) { loadDiagnostic = "Telegram не передал данные авторизации (initData)."; throw new Error(loadDiagnostic); }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(SERVER_API_URL + path, {
+      ...options,
+      headers: { ...auth, ...(options.headers || {}) },
+      signal: controller.signal,
+      cache: 'no-store'
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = data.error || ('HTTP ' + response.status);
+      const detail = typeof data.detail === 'string' ? data.detail.trim() : '';
+      throw new Error(detail ? message + ': ' + detail : message);
+    }
+    return data;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+function queueServerSave(saveString) {
+  serverSaveError = "";
+  if (!telegramAuthHeaders()) { serverSaveError = "Telegram не передал данные авторизации"; return; }
+  serverSaveQueue = serverSaveQueue.then(async () => {
+    const queuedSave = JSON.parse(saveString);
+    queuedSave._serverRevision = Math.max(Number(queuedSave._serverRevision)||0, Number(state._serverRevision)||0);
+    const result = await serverRequest("/api/save", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({save:queuedSave}) });
+    if (result && result.ok) {
+      if(Number.isFinite(Number(result.serverRevision))) state._serverRevision=Number(result.serverRevision);
+      const earned=Math.max(0,Number(result.referralRewardsApplied)||0);
+      if (earned>0) {
+        state.gold=(Number(state.gold)||0)+earned*200;
+        if (!state.eggs || typeof state.eggs!=="object") state.eggs={};
+        state.eggs.rare=(Number(state.eggs.rare)||0)+earned;
+        try { updateUI(); renderEggs(); renderForgeEggs(); showToast("Реферальные награды: +"+(earned*200)+" золота и "+earned+" редк. яиц!", "relic"); } catch(e) {}
+      }
+      return true;
+    }
+    serverSaveError = "Сервер вернул ответ без подтверждения"; return false;
+  }).catch(error => { serverSaveError=String(error?.message||error||"Неизвестная ошибка").slice(0,180); console.error("Server save failed:",error); if(String(error?.message||"").includes("Сохранение устарело")){try{showToast("Получена серверная награда. Обновляем сохранение…","success");}catch(e){} setTimeout(()=>location.reload(),1200);} return false; });
+}
+
 function cloudCall(method, ...args) {
   return new Promise(resolve => {
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    // A missing/delayed Telegram callback must never freeze the whole game at startup.
+    const timeout = setTimeout(() => finish(null), 3000);
     try {
       const cloud = tg?.CloudStorage;
-      if (!cloud || typeof cloud[method] !== 'function') return resolve(null);
-      cloud[method](...args, (err, value) => resolve(err ? null : (method === 'setItem' ? true : value)));
-    } catch(e) { resolve(null); }
+      if (!cloud || typeof cloud[method] !== 'function') {
+        clearTimeout(timeout);
+        return finish(null);
+      }
+      cloud[method](...args, (err, value) => {
+        clearTimeout(timeout);
+        finish(err ? null : (method === 'setItem' ? true : value));
+      });
+    } catch(e) {
+      clearTimeout(timeout);
+      finish(null);
+    }
   });
 }
 async function saveCloudChunks(saveString) {
   const cloud = tg?.CloudStorage;
   if (!cloud) return false;
   const count = Math.ceil(saveString.length / CLOUD_CHUNK_SIZE);
+  if (!count || count > 100) return false;
+  const oldMetaRaw = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
+  // Write a fresh generation first; the active pointer changes only after every chunk is stored.
+  const generation = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8);
   for (let i=0; i<count; i++) {
-    const ok = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_' + i, saveString.slice(i*CLOUD_CHUNK_SIZE,(i+1)*CLOUD_CHUNK_SIZE));
-    if (ok === null || ok === false) return false;
+    const ok = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_' + generation + '_' + i,
+      saveString.slice(i*CLOUD_CHUNK_SIZE,(i+1)*CLOUD_CHUNK_SIZE));
+    if (ok !== true) return false;
   }
-  const metaOk = await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_meta', String(count));
-  return metaOk === true;
+  const meta = JSON.stringify({ version: 2, generation, count });
+  const activated = (await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_meta', meta)) === true;
+  if (!activated) return false;
+
+  // Remove the previous generation only after the new one is active.
+  try {
+    let oldGeneration = null, oldCount = 0;
+    const oldMeta = JSON.parse(oldMetaRaw || 'null');
+    if (oldMeta && oldMeta.version === 2 && typeof oldMeta.generation === 'string' &&
+        Number.isInteger(oldMeta.count) && oldMeta.count > 0 && oldMeta.count <= 100) {
+      oldGeneration = oldMeta.generation;
+      oldCount = oldMeta.count;
+    } else {
+      const legacyCount = parseInt(oldMetaRaw || '0', 10);
+      if (Number.isInteger(legacyCount) && legacyCount > 0 && legacyCount <= 100) oldCount = legacyCount;
+    }
+    for (let i=0; i<oldCount; i++) {
+      const key = oldGeneration
+        ? CLOUD_SAVE_PREFIX + '_' + oldGeneration + '_' + i
+        : CLOUD_SAVE_PREFIX + '_' + i;
+      await cloudCall('removeItem', key);
+    }
+  } catch(e) {}
+  return true;
 }
 async function loadCloudChunks() {
   const cloud = tg?.CloudStorage;
   if (!cloud) return null;
-  const countRaw = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
-  const count = parseInt(countRaw || '0',10);
-  if (!count || count > 100) {
+  const metaRaw = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
+  if (typeof metaRaw !== 'string' || !metaRaw) {
     const legacy = await cloudCall('getItem', CLOUD_SAVE_PREFIX);
-    return legacy || null;
+    return typeof legacy === 'string' && legacy ? legacy : null;
+  }
+
+  // Version 2 uses immutable chunk generations, so an interrupted upload cannot
+  // overwrite the last complete save referenced by metadata.
+  try {
+    const meta = JSON.parse(metaRaw);
+    if (meta && meta.version === 2 && typeof meta.generation === 'string' &&
+        /^\d+_[a-z0-9]+$/i.test(meta.generation) &&
+        Number.isInteger(meta.count) && meta.count > 0 && meta.count <= 100) {
+      let result = '';
+      for (let i=0; i<meta.count; i++) {
+        const chunk = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_' + meta.generation + '_' + i);
+        if (typeof chunk !== 'string') return null;
+        result += chunk;
+      }
+      return result || null;
+    }
+  } catch(e) {}
+
+  // Backward compatibility with the previous numeric chunk-count metadata.
+  const legacyCount = parseInt(metaRaw, 10);
+  if (!Number.isInteger(legacyCount) || legacyCount <= 0 || legacyCount > 100) {
+    const legacy = await cloudCall('getItem', CLOUD_SAVE_PREFIX);
+    return typeof legacy === 'string' && legacy ? legacy : null;
   }
   let result = '';
-  for (let i=0; i<count; i++) {
+  for (let i=0; i<legacyCount; i++) {
     const chunk = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_' + i);
     if (typeof chunk !== 'string') return null;
     result += chunk;
   }
-  return result;
+  return result || null;
 }
 let cloudSaveQueue = Promise.resolve();
 function saveGame() {
   if (!gameReady) return;
   state.lastSave = Date.now();
   state.lastActiveAt = state.lastSave;
+  // Telegram player progress is stored remotely per verified Telegram user.
+  // Never write a shared WebView localStorage snapshot for Telegram accounts.
+  state._telegramUserId = tgUserId();
   const saveString = JSON.stringify(state);
-  try { localStorage.setItem('lastSmithSave', saveString); } catch(e) {}
-  if (tg?.CloudStorage) cloudSaveQueue = cloudSaveQueue.then(() => saveCloudChunks(saveString));
+  let localSaved = false;
+  if (!tg) {
+    try {
+      localStorage.setItem('lastSmithSave', saveString);
+      localSaved = localStorage.getItem('lastSmithSave') === saveString;
+    } catch(e) {}
+  }
+  if (tg?.CloudStorage) {
+    cloudSaveQueue = cloudSaveQueue
+      .then(() => saveCloudChunks(saveString))
+      .catch(error => {
+        console.error('Telegram CloudStorage save failed:', error);
+        return false;
+      });
+  }
+  queueServerSave(saveString);
+  // Do not report success merely because a cloud write was queued.
+  return localSaved;
+}
+
+async function saveGameConfirmed() {
+  // saveGame queues one server write and a background Telegram CloudStorage write.
+  // Avoid a duplicate POST and do not block gameplay on both remote stores.
+  const localSaved = saveGame() === true;
+  if (telegramAuthHeaders()) {
+    try { return (await serverSaveQueue) === true; }
+    catch (error) { console.error('Confirmed server save failed:', error); return false; }
+  }
+  if (tg?.CloudStorage) {
+    try { return (await cloudSaveQueue) === true; }
+    catch (error) { console.error('Telegram CloudStorage save failed:', error); return false; }
+  }
+  return localSaved;
 }
 async function loadGameAsync() {
+  // Telegram CloudStorage is account-scoped; browser localStorage is not.
+  const currentUserId = tgUserId();
   const candidates = [];
-  try { candidates.push(localStorage.getItem('lastSmithSave')); } catch(e) {}
-  try { candidates.push(localStorage.getItem('lastSmithSaveBackup')); } catch(e) {}
+  try {
+    const remote = await serverRequest('/api/save');
+    if (remote && remote.save) candidates.push({ raw: JSON.stringify(remote.save), source: 'server' });
+  } catch(error) {
+    loadDiagnostic = String(error?.message || error || 'Ошибка запроса сохранения').slice(0,180);
+    console.warn('Server save unavailable; using local/Telegram saves:', error);
+  }
+  // Browser localStorage is shared between Telegram accounts on the same device.
+  // It is only a fallback for ordinary browser preview, never for Telegram users.
+  if (!tg) {
+    try {
+      const local = localStorage.getItem('lastSmithSave');
+      if (local) candidates.push({ raw: local, source: 'local' });
+    } catch(e) {}
+    try {
+      const backup = localStorage.getItem('lastSmithSaveBackup');
+      if (backup) candidates.push({ raw: backup, source: 'backup' });
+    } catch(e) {}
+  }
   if (tg?.CloudStorage) {
     try {
       const cloudSave = await loadCloudChunks();
-      if (cloudSave) candidates.push(cloudSave);
+      if (cloudSave) candidates.push({ raw: cloudSave, source: 'cloud' });
     } catch(e) {}
   }
+
   const parseCandidate = (raw) => {
     if (!raw) return null;
     try {
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
       const def = defaultState();
-      const value = Object.assign(def, parsed);
+      const value = Object.assign({}, def, parsed);
       value.resources = Object.assign({}, def.resources, parsed.resources || {});
-      value.eggs = parsed.eggs && typeof parsed.eggs === 'object' ? parsed.eggs : {};
-      value.monsters = Array.isArray(parsed.monsters) ? parsed.monsters : [];
-      value.weapons = Array.isArray(parsed.weapons) ? parsed.weapons : [];
-      value.incubator = Array.isArray(parsed.incubator) ? parsed.incubator : [];
+      value.eggs = parsed.eggs && typeof parsed.eggs === 'object' && !Array.isArray(parsed.eggs) ? parsed.eggs : {};
+      value.monsters = Array.isArray(parsed.monsters) ? parsed.monsters
+        .filter(item => item && typeof item === 'object')
+        .map(item => {
+          const numericId = Number(item.dataId);
+          return { ...item, dataId: Number.isFinite(numericId) ? numericId : item.dataId, uid: Number(item.uid) || 0 };
+        }) : [];
+      value.weapons = Array.isArray(parsed.weapons) ? parsed.weapons
+        .filter(item => item && typeof item === 'object')
+        .map(item => ({ ...item, dataId: String(item.dataId), uid: Number(item.uid) || 0 })) : [];
+      value.incubator = Array.isArray(parsed.incubator) ? parsed.incubator
+        .filter(item => item && typeof item === 'object')
+        .map(item => ({ ...item, uid: Number(item.uid) || 0, eggType: String(item.eggType || '') })) : [];
       value.digging = Array.isArray(parsed.digging) ? parsed.digging : [];
-      value.machines = Array.isArray(parsed.machines) ? parsed.machines : [];
-      value.weaponCollection = parsed.weaponCollection || {};
-      if (typeof value.uidCounter !== 'number' || !isFinite(value.uidCounter) || value.uidCounter < 1) {
-        const maxUid = Math.max(0,...value.monsters.map(m=>m.uid||0),...value.weapons.map(m=>m.uid||0),...value.machines.map(m=>m.uid||0));
-        value.uidCounter = maxUid + 1;
+      value.machines = Array.isArray(parsed.machines) ? parsed.machines
+        .filter(item => item && typeof item === 'object')
+        .map(item => ({ ...item, dataId: String(item.dataId), uid: Number(item.uid) || 0 })) : [];
+      value.weaponCollection = parsed.weaponCollection && typeof parsed.weaponCollection === 'object' && !Array.isArray(parsed.weaponCollection) ? parsed.weaponCollection : {};
+      for (const [id, count] of Object.entries(value.eggs)) {
+        value.eggs[id] = Math.max(0, Math.floor(Number(count) || 0));
+        if (value.eggs[id] === 0) delete value.eggs[id];
       }
+      const maxUid = Math.max(0,
+        ...value.monsters.map(item => Number(item?.uid) || 0),
+        ...value.weapons.map(item => Number(item?.uid) || 0),
+        ...value.machines.map(item => Number(item?.uid) || 0)),
+        savedUidCounter = Number(parsed.uidCounter);
+      value.uidCounter = Math.max(1, Number.isFinite(savedUidCounter) ? savedUidCounter : 1, maxUid + 1);
       return value;
     } catch(e) { return null; }
   };
-  const score = (v) => {
-    if (!v) return -1;
-    const eggCount = Object.values(v.eggs || {}).reduce((a,b)=>a+(Number(b)||0),0);
-    return (v.started ? 1000 : 0) + v.monsters.length*100 + v.incubator.length*80 +
-      v.weapons.length*30 + eggCount*20 + Math.max(0,Number(v.level)||1)*2 +
-      Math.max(0,Number(v.lastSave)||0)/1e13;
-  };
-  let best = null;
-  for (const raw of candidates) {
-    const candidate = parseCandidate(raw);
-    if (candidate && score(candidate) > score(best)) best = candidate;
+
+  let parsedCandidates = candidates
+    .map(candidate => ({ source: candidate.source, value: parseCandidate(candidate.raw) }))
+    .filter(candidate => candidate.value);
+
+  // Never load a snapshot explicitly owned by another Telegram account.
+  parsedCandidates = parsedCandidates.filter(candidate => {
+    const owner = candidate.value._telegramUserId;
+    return !owner || String(owner) === currentUserId;
+  });
+
+  if (tg && currentUserId !== 'local') {
+    const cloudExists = parsedCandidates.some(candidate => candidate.source === 'cloud');
+    if (cloudExists) {
+      // An unowned local snapshot is ambiguous; use it only when no cloud save exists.
+      parsedCandidates = parsedCandidates.filter(candidate =>
+        candidate.source === 'cloud' || candidate.source === 'server' ||
+        ((candidate.source === 'local' || candidate.source === 'backup') &&
+          candidate.value._telegramUserId === currentUserId)
+      );
+    }
   }
-  if (!best) return false;
-  state = best;
+
+  if (!parsedCandidates.length) { loadDiagnostic = loadDiagnostic || "Сервер не вернул сохранение для этого Telegram-аккаунта."; return false; }
+
+  // Newest snapshot wins for the same account. On a timestamp tie, prefer cloud.
+  const priority = candidate => candidate.source === 'server' ? 3 : candidate.source === 'cloud' ? 2 : candidate.source === 'local' ? 1 : 0;
+  parsedCandidates.sort((a, b) => {
+    const at = Math.max(0, Number(a.value.lastSave) || 0);
+    const bt = Math.max(0, Number(b.value.lastSave) || 0);
+    const ar=Math.max(0,Number(a.value._serverRevision)||0),br=Math.max(0,Number(b.value._serverRevision)||0);
+    return br-ar || bt-at || priority(b)-priority(a);
+  });
+
+  const best = parsedCandidates[0];
+  state = best.value;
+  state._telegramUserId = currentUserId;
+  console.info('Save loaded from:', best.source, 'for account:', currentUserId);
   return true;
 }
 
@@ -1463,12 +1828,63 @@ function startGame() {
     state.resources.ore = 50;
     state.resources.coal = 20;
     state.eggs.common = 1;
+    state.tutorialVersion = 1;
+    state.tutorialCompleted = false;
     showToast('Найдено: обычное яйцо, 50 руды, 20 угля');
     saveGame();
   }
   updateUI();
+  if (!state.tutorialCompleted) showFirstRunGuide();
+  checkRef();
+  if (state.tutorialCompleted) maybeShowSubscribe();
+}
+
+
+/* ===== FIRST-RUN GUIDE ===== */
+const FIRST_RUN_STEPS = [
+  {kicker:'01 · ОСНОВА',title:'Твоя кузня оживает',copy:'Вверху всегда под рукой руда, уголь, металл, кристаллы и энергия. Золото и уровень показывают твой общий прогресс.',tip:'Начальный запас уже ждёт тебя: 50 руды, 20 угля и первое яйцо.',view:'monsters'},
+  {kicker:'02 · ОБИТАТЕЛИ',title:'Разбуди первого обитателя',copy:'Яйца дают питомцев. Выбери яйцо в инвентаре и помести его в инкубатор. Когда таймер закончится — забери нового обитателя.',tip:'У каждого питомца свои характеристики и редкость. Собирай команду и усиливай её.',view:'monsters'},
+  {kicker:'03 · ДОБЫЧА',title:'Пусть питомцы добывают ресурсы',copy:'В разделе «Копать» назначай свободных питомцев на добычу. Они будут приносить ресурсы, пока ты играешь и когда возвращаешься позже.',tip:'Выбирай ресурс с умом: руда и уголь нужны для первых рецептов кузни.',view:'dig'},
+  {kicker:'04 · КУЗНЯ',title:'Создавай своё снаряжение',copy:'В кузне трать добытые ресурсы на яйца и предметы. Оружие и улучшения помогут подготовиться к более сложным противникам.',tip:'Перед крафтом проверяй стоимость — не трать весь запас одного ресурса без необходимости.',view:'forge'},
+  {kicker:'05 · ПЕРВЫЕ ЦЕЛИ',title:'Проверь силу своей команды',copy:'Когда питомцы подрастут, отправляйся на арену. Заглядывай в задания за дополнительными наградами и возвращайся к сезонным событиям.',tip:'Не обязательно торопиться. Развивай кузню в своём темпе — прогресс сохраняется в Telegram-аккаунте.',view:'arena'}
+];
+let firstRunIndex = 0;
+function renderFirstRunGuide() {
+  const step = FIRST_RUN_STEPS[firstRunIndex];
+  if (!step) return;
+  const put = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+  put('firstRunKicker',step.kicker);
+  put('firstRunTitle',step.title);
+  put('firstRunCopy',step.copy);
+  put('firstRunTip',step.tip);
+  const progress=document.getElementById('firstRunProgress');
+  if(progress) progress.innerHTML=FIRST_RUN_STEPS.map((_,i)=>'<span class="'+(i<=firstRunIndex?'active':'')+'"></span>').join('');
+  const next=document.getElementById('firstRunNext');
+  if(next) next.textContent=firstRunIndex===FIRST_RUN_STEPS.length-1?'НАЧАТЬ ИГРУ ⚒':'ДАЛЬШЕ →';
+  if(step.view) switchView(step.view);
+}
+function showFirstRunGuide() {
+  const overlay=document.getElementById('firstRunGuide');
+  if(!overlay || !state.started || state.tutorialCompleted) return;
+  firstRunIndex=0;
+  renderFirstRunGuide();
+  overlay.classList.remove('hidden');
+}
+function finishFirstRunGuide() {
+  const overlay=document.getElementById('firstRunGuide');
+  if(overlay) overlay.classList.add('hidden');
+  state.tutorialVersion=1;
+  state.tutorialCompleted=true;
+  saveGame();
+  updateUI();
   maybeShowSubscribe();
 }
+function nextFirstRunGuide() {
+  if(firstRunIndex>=FIRST_RUN_STEPS.length-1) { finishFirstRunGuide(); return; }
+  firstRunIndex++;
+  renderFirstRunGuide();
+}
+function skipFirstRunGuide() { finishFirstRunGuide(); }
 
 /* ===== РЕНДЕР ОБИТАТЕЛЕЙ ===== */
 function renderMonsters() {
@@ -1487,8 +1903,21 @@ function renderMonsters() {
   block.classList.remove('empty');
   let shown = 0;
   state.monsters.forEach(m => {
-    const data = ALL_MONSTERS.find(d => d.id === m.dataId);
-    if (!data) return;
+    const data = ALL_MONSTERS.find(d => String(d.id) === String(m.dataId));
+    if (!data) {
+      const archivedName = 'Сохранённый обитатель';
+      if (q && !archivedName.toLowerCase().includes(q)) return;
+      if (filt && filt !== 'event') return;
+      shown++;
+      const card = document.createElement('div');
+      card.className = 'm-card';
+      const nm = document.createElement('div');
+      nm.className = 'm-name'; nm.textContent = archivedName;
+      const st = document.createElement('div');
+      st.className = 'm-stats'; st.textContent = 'ID ' + String(m.dataId) + ' · запись сохранена';
+      card.appendChild(nm); card.appendChild(st); grid.appendChild(card);
+      return;
+    }
     if (q && !data.name.toLowerCase().includes(q)) return;
     const rar = data.rarity;
     if (filt === 'relic' && !m.relic) return;
@@ -1561,7 +1990,18 @@ function renderEggs() {
   block.classList.remove('empty');
   keys.forEach(k => {
     const egg = EGGS[k];
-    if (!egg) return;
+    if (!egg) {
+      const card = document.createElement('div');
+      card.className = 'egg-card';
+      const nm = document.createElement('div');
+      nm.className = 'egg-name'; nm.textContent = 'Сохранённое яйцо';
+      const cnt = document.createElement('div');
+      cnt.className = 'egg-count'; cnt.textContent = '×' + state.eggs[k];
+      const note = document.createElement('div');
+      note.className = 'm-stats'; note.textContent = 'Тип: ' + k + ' · сохранено, но отсутствует в каталоге';
+      card.appendChild(nm); card.appendChild(cnt); card.appendChild(note); grid.appendChild(card);
+      return;
+    }
     const card = document.createElement('div');
     card.className = 'egg-card ' + egg.rarity + (k === 'relic' ? ' relic-egg' : '') + (egg.rarity === 'event' ? ' event-egg' : '');
     card.onclick = () => openEggModal(k);
@@ -1615,35 +2055,80 @@ function confirmEggIncubate() {
   }
 }
 
-function putEggInIncubator(type) {
+let incubatorActionInProgress = false;
+async function putEggInIncubator(type) {
+  if (incubatorActionInProgress) return;
   if (state.incubator.length >= 3) { showToast('Инкубатор заполнен (макс. 3)'); return; }
   if (!state.eggs[type] || state.eggs[type] <= 0) return;
+  const egg = EGGS[type];
+  if (!egg) { showToast('Неизвестный тип яйца нельзя поместить в инкубатор'); return; }
+  incubatorActionInProgress = true;
+  const previousCount = state.eggs[type];
+  const previousUid = state.uidCounter;
+  const previousLength = state.incubator.length;
   state.eggs[type]--;
   if (state.eggs[type] <= 0) delete state.eggs[type];
-  const egg = EGGS[type];
-  state.incubator.push({ uid: state.uidCounter++, eggType: type, startTime: Date.now(), endTime: Date.now() + egg.time * 1000 });
-  saveGame();
-  renderEggs();
-  renderIncubator();
-  showToast(egg.name + ' в инкубаторе (' + egg.time + ' сек)');
+  const now = Date.now();
+  state.incubator.push({ uid: state.uidCounter++, eggType: type, startTime: now, endTime: now + egg.time * 1000 });
+  try {
+    const saved = await saveGameConfirmed();
+    if (!saved) {
+      state.incubator.length = previousLength;
+      state.uidCounter = previousUid;
+      state.eggs[type] = previousCount;
+      updateUI();
+      renderEggs();
+      renderIncubator();
+      showToast(serverSaveError ? 'Не удалось сохранить: ' + serverSaveError : 'Не удалось сохранить инкубацию. Яйцо возвращено');
+      return;
+    }
+    renderEggs();
+    renderIncubator();
+    showToast(egg.name + ' в инкубаторе (' + egg.time + ' сек)');
+  } finally {
+    incubatorActionInProgress = false;
+  }
 }
 
-function hatchEgg(incUid) {
+async function hatchEgg(incUid) {
+  if (incubatorActionInProgress) return;
   const idx = state.incubator.findIndex(i => i.uid === incUid);
   if (idx < 0) return;
   const inc = state.incubator[idx];
   if (Date.now() < inc.endTime) return;
-  state.incubator.splice(idx, 1);
   const result = rollMonsterFromEgg(inc.eggType);
   if (!result) { showToast('Ошибка выпадения'); return; }
+  const data = ALL_MONSTERS.find(d => String(d.id) === String(result.dataId));
+  if (!data) { showToast('Ошибка: обитатель отсутствует в каталоге'); return; }
+  incubatorActionInProgress = true;
+  const previousIncubator = state.incubator[idx];
+  const previousUid = state.uidCounter;
+  const previousMonsterLength = state.monsters.length;
+  const previousXp = state.xp || 0;
+  const previousLevel = state.level || 1;
+  state.incubator.splice(idx, 1);
   state.monsters.push({ uid: state.uidCounter++, dataId: result.dataId, relic: result.relic, weaponUid: null });
-  const data = ALL_MONSTERS.find(d => d.id === result.dataId);
-  showToast(`Вылупился: ${data.name}${result.relic ? ' ✦ РЕЛИКТ' : ''}`, result.relic ? 'relic' : (data.rarity === 'event' ? 'ice' : ''));
-  addXp(XP_REWARDS.hatch);
-  saveGame();
-  renderMonsters();
-  renderIncubator();
-  updateUI();
+  addXp(XP_REWARDS.hatch, false);
+  try {
+    const saved = await saveGameConfirmed();
+    if (!saved) {
+      state.incubator.splice(idx, 0, previousIncubator);
+      state.monsters.length = previousMonsterLength;
+      state.uidCounter = previousUid;
+      state.xp = previousXp;
+      state.level = previousLevel;
+      updateUI();
+      renderIncubator();
+      showToast(serverSaveError ? 'Не удалось сохранить: ' + serverSaveError : 'Не удалось сохранить вылупление. Яйцо осталось в инкубаторе');
+      return;
+    }
+    showToast('Вылупился: ' + data.name + (result.relic ? ' ✦ РЕЛИКТ' : ''), result.relic ? 'relic' : (data.rarity === 'event' ? 'ice' : ''));
+    renderMonsters();
+    renderIncubator();
+    updateUI();
+  } finally {
+    incubatorActionInProgress = false;
+  }
 }
 
 function rollMonsterFromEgg(eggType) {
@@ -1679,12 +2164,12 @@ function rollMonsterFromEgg(eggType) {
 
 /* ===== МОДАЛКА ПЕТА ===== */
 function getMonsterAtkTotal(m) {
-  const data = ALL_MONSTERS.find(d => d.id === m.dataId);
+  const data = ALL_MONSTERS.find(d => String(d.id) === String(m.dataId));
   if (!data) return 0;
   let atk = data.atk + (m.relic ? Math.floor(data.atk * 0.5) : 0);
   if (m.weaponUid) {
     const w = (state.weapons || []).find(x => x.uid === m.weaponUid);
-    if (w) { const wd = WEAPONS_DATA.find(x => x.id === w.dataId); if (wd) atk += wd.atk; }
+    if (w) { const wd = WEAPONS_DATA.find(x => String(x.id) === String(w.dataId)); if (wd) atk += wd.atk; }
   }
   return atk;
 }
@@ -1692,7 +2177,7 @@ function getMonsterAtkTotal(m) {
 function openDetail(uid) {
   const m = state.monsters.find(x => x.uid === uid);
   if (!m) return;
-  const data = ALL_MONSTERS.find(d => d.id === m.dataId);
+  const data = ALL_MONSTERS.find(d => String(d.id) === String(m.dataId));
   if (!data) return;
   document.getElementById('detailName').textContent = data.name + (m.relic ? ' ✦ РЕЛИКТ' : '');
   const c = document.getElementById('detailCanvas');
@@ -1704,7 +2189,7 @@ function openDetail(uid) {
   let weaponName = 'Нет';
   if (m.weaponUid) {
     const w = (state.weapons || []).find(x => x.uid === m.weaponUid);
-    if (w) { const wd = WEAPONS_DATA.find(x => x.id === w.dataId); if (wd) weaponName = wd.name; }
+    if (w) { const wd = WEAPONS_DATA.find(x => String(x.id) === String(w.dataId)); if (wd) weaponName = wd.name; }
   }
   document.getElementById('detailWeapon').textContent = weaponName;
   document.getElementById('detailAtkTotal').textContent = getMonsterAtkTotal(m);
@@ -1744,7 +2229,7 @@ function renderCollection() {
     if (q && !data.name.toLowerCase().includes(q)) return;
     if (filt === 'relic' && !(relicSeen[data.id] > 0)) return;
     if (filt && filt !== 'relic' && data.rarity !== filt) return;
-    const count = seen[data.id] || 0;
+    const count = Number(seen[String(data.id)]) || 0;
     const card = document.createElement('div');
     card.className = 'm-card ' + data.rarity;
     if (count === 0) card.style.opacity = '0.4';
@@ -1760,6 +2245,27 @@ function renderCollection() {
     card.appendChild(st);
     grid.appendChild(card);
   });
+
+  // Keep archived/event pets visible even when their old catalog entry is gone.
+  const knownIds = new Set(ALL_MONSTERS.map(data => String(data.id)));
+  const archived = {};
+  state.monsters.forEach(monster => {
+    if (!knownIds.has(String(monster.dataId))) {
+      const key = String(monster.dataId);
+      archived[key] = (archived[key] || 0) + 1;
+    }
+  });
+  Object.entries(archived).forEach(([id, count]) => {
+    if (q && !'сохранённый обитатель'.includes(q)) return;
+    if (filt && filt !== 'relic') return;
+    const card = document.createElement('div');
+    card.className = 'm-card';
+    const nm = document.createElement('div');
+    nm.className = 'm-name'; nm.textContent = 'Сохранённый обитатель';
+    const st = document.createElement('div');
+    st.className = 'm-stats'; st.textContent = '×' + count + ' · ID ' + id;
+    card.appendChild(nm); card.appendChild(st); grid.appendChild(card);
+  });
 }
 
 function renderCollWeapons() {
@@ -1768,11 +2274,13 @@ function renderCollWeapons() {
   const q = (document.getElementById('searchCollWpn').value || '').toLowerCase();
   const filt = document.getElementById('filterCollWpn').value;
   grid.innerHTML = '';
-  const seen = state.weaponCollection || {};
+  const seen = { ...(state.weaponCollection || {}) };
+  const ownedCounts = {};
+  (state.weapons || []).forEach(weapon => { const id = String(weapon.dataId); ownedCounts[id] = (ownedCounts[id] || 0) + 1; });
   WEAPONS_DATA.forEach(data => {
     if (q && !data.name.toLowerCase().includes(q)) return;
     if (filt && data.rarity !== filt) return;
-    const count = seen[data.id] || 0;
+    const count = Math.max(Number(seen[String(data.id)]) || 0, ownedCounts[String(data.id)] || 0);
     const card = document.createElement('div');
     card.className = 'm-card ' + data.rarity;
     if (count === 0) card.style.opacity = '0.4';
@@ -1789,6 +2297,56 @@ function renderCollWeapons() {
 }
 
 /* ===== ОРУЖИЕ ===== */
+/* ===== WEAPON PIXEL RENDERER ===== */
+function drawWeaponSprite(canvas, weapon, scale = 4) {
+  if (!canvas) return;
+  const size = 16;
+  const s = Math.max(1, Math.floor(Number(scale) || 4));
+  canvas.width = size * s;
+  canvas.height = size * s;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = false;
+  const rarityColors = {
+    common: ['#6b6254','#c5b99d','#3a3025'],
+    uncommon: ['#477b42','#a6d68a','#1d3d25'],
+    rare: ['#347e9a','#9be8f5','#173b59'],
+    legend: ['#b87922','#ffe08a','#62340e'],
+    relic: ['#b18a28','#fff0a0','#684313']
+  };
+  const elementColors = {
+    fire:['#d84b24','#ffb04a'], ice:['#4b9fc8','#c7f2ff'],
+    lightning:['#8b73d6','#f0dcff'], poison:['#57913c','#c7ef70'],
+    dark:['#59466f','#c4a4e8'], light:['#d0a83b','#fff1ad']
+  };
+  const colors = rarityColors[weapon?.rarity] || rarityColors.common;
+  const accent = elementColors[weapon?.element] || [colors[0], colors[1]];
+  const patterns = {
+    'меч': ['..............22','.............221','............221.','...........221..','..........221...','.........221....','........221.....','.......221......','......221.......','.....221........','....221.........','...221..........','..221...........','.221............','..11............','.11.............'],
+    'топор': ['......222.......','.....22222......','....2222222.....','...222222222....','...222222222....','....2222222.....','.....22222......','......222.......','.......1........','.......1........','.......1........','.......1........','.......1........','......111.......','.....11.........','................'],
+    'молот': ['.....22222......','.....21112......','.....21112......','.....22222......','........1.......','........1.......','........1.......','........1.......','........1.......','........1.......','........1.......','........1.......','........1.......','.......111......','......11........','................'],
+    'копьё': ['..............22','.............221','............221.','...........221..','..........221...','.........221....','........221.....','.......221......','......221.......','.....221........','....221.........','...221..........','..221...........','.221............','..11............','.11.............'],
+    'лук': ['....22..........','...2..2.........','..2....2........','.2......2.......','2........2......','2.........2.....','2.........2.....','2.........2.....','2.........2.....','2.........2.....','2........2......','.2......2.......','..2....2........','...2..2.........','....22..........','................'],
+    'огнестрел': ['................','................','....222222......','....211112......','....222222......','........11......','........11......','........11......','........11......','........11......','........11......','........11......','.......111......','......11........','................','................'],
+    'когти': ['................','..22....22......','.2112..2112.....','..211..211......','...21..21.......','....1..1........','...21..21.......','..211..211......','.2112..2112.....','..22....22......','................','................','................','................','................','................'],
+    'дубина': ['................','......222.......','.....21112......','.....21112......','......222.......','.......1........','.......1........','.......1........','.......1........','.......1........','.......1........','.......1........','......111.......','.....11..........','................','................']
+  };
+  const rows = patterns[weapon?.type] || patterns['меч'];
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const ch = rows[y][x];
+      if (ch === '.') continue;
+      ctx.fillStyle = ch === '1' ? colors[2] : ch === '2' ? colors[0] : accent[1];
+      ctx.fillRect(x * s, y * s, s, s);
+    }
+  }
+  // Bright edge highlight keeps each weapon readable on dark inventory cards.
+  ctx.fillStyle = accent[1];
+  if (weapon?.type === 'меч' || weapon?.type === 'копьё') {
+    for (let n = 0; n < 8; n++) ctx.fillRect((13-n) * s, (1+n) * s, s, s);
+  }
+}
 function renderWeapons() {
   const grid = document.getElementById('weaponsGrid');
   if (!grid) return;
@@ -1803,8 +2361,20 @@ function renderWeapons() {
   }
   let shown = 0;
   weapons.forEach(w => {
-    const data = WEAPONS_DATA.find(x => x.id === w.dataId);
-    if (!data) return;
+    const data = WEAPONS_DATA.find(x => String(x.id) === String(w.dataId));
+    if (!data) {
+      const archivedName = 'Сохранённое оружие';
+      if (q && !archivedName.toLowerCase().includes(q)) return;
+      shown++;
+      const card = document.createElement('div');
+      card.className = 'm-card';
+      const nm = document.createElement('div');
+      nm.className = 'm-name'; nm.textContent = archivedName;
+      const st = document.createElement('div');
+      st.className = 'm-stats'; st.textContent = 'ID ' + String(w.dataId) + ' · запись сохранена';
+      card.appendChild(nm); card.appendChild(st); grid.appendChild(card);
+      return;
+    }
     if (q && !data.name.toLowerCase().includes(q)) return;
     if (filt && data.rarity !== filt) return;
     shown++;
@@ -1834,7 +2404,7 @@ function weaponSellPrice(data) {
 function openWeaponModal(uid) {
   const w = (state.weapons || []).find(x => x.uid === uid);
   if (!w) return;
-  const data = WEAPONS_DATA.find(x => x.id === w.dataId);
+  const data = WEAPONS_DATA.find(x => String(x.id) === String(w.dataId));
   if (!data) return;
   document.getElementById('weaponModalName').textContent = data.name;
   const c = document.getElementById('weaponModalCanvas');
@@ -1848,7 +2418,7 @@ function openWeaponModal(uid) {
   const equippedBy = (state.monsters || []).find(m => m.weaponUid === w.uid);
   actions.innerHTML = '';
   if (equippedBy) {
-    const mon = ALL_MONSTERS.find(d => d.id === equippedBy.dataId);
+    const mon = ALL_MONSTERS.find(d => String(d.id) === String(equippedBy.dataId));
     actions.innerHTML += `<div style="text-align:center;color:var(--gold);font-size:15px;margin-bottom:8px">Экипировано на: ${mon ? mon.name : '?'}</div>`;
     actions.innerHTML += `<button class="btn" style="width:100%;padding:10px;margin-bottom:8px" onclick="unequipWeapon(${w.uid})">Снять с пета</button>`;
   }
@@ -1860,7 +2430,7 @@ function sellWeapon(uid) {
   if (!state.weapons) return;
   const idx = state.weapons.findIndex(x => x.uid === uid);
   if (idx < 0) return;
-  const data = WEAPONS_DATA.find(x => x.id === state.weapons[idx].dataId);
+  const data = WEAPONS_DATA.find(x => String(x.id) === String(state.weapons[idx].dataId));
   if (!data) return;
   const mon = (state.monsters || []).find(m => m.weaponUid === uid);
   if (mon) mon.weaponUid = null;
@@ -1887,7 +2457,7 @@ function openEquipModal(monsterUid) {
     list.innerHTML = '<div class="block-empty-msg">Нет свободного оружия. Скуй в кузне.</div>';
   } else {
     available.forEach(w => {
-      const data = WEAPONS_DATA.find(x => x.id === w.dataId);
+      const data = WEAPONS_DATA.find(x => String(x.id) === String(w.dataId));
       if (!data) return;
       const row = document.createElement('div');
       row.className = 'row';
@@ -1928,7 +2498,7 @@ const RELEASE_GOLD = { common: 2, uncommon: 5, rare: 20, legend: 100, event: 15 
 function releaseMonster(uid) {
   const mon = state.monsters.find(m => m.uid === uid);
   if (!mon) return;
-  const data = ALL_MONSTERS.find(d => d.id === mon.dataId);
+  const data = ALL_MONSTERS.find(d => String(d.id) === String(mon.dataId));
   if (!data) return;
   let gold = RELEASE_GOLD[data.rarity] || 10;
   if (mon.relic) gold *= 2;
@@ -1997,7 +2567,7 @@ function renderDig() {
     return;
   }
   state.monsters.forEach(m => {
-    const data = ALL_MONSTERS.find(d => d.id === m.dataId);
+    const data = ALL_MONSTERS.find(d => String(d.id) === String(m.dataId));
     if (!data) return;
     const digEntry = (state.digging || []).find(d => d.uid === m.uid);
     const isDigging = !!digEntry;
@@ -2044,7 +2614,7 @@ function openDigChoice(uid) {
   pendingDigUid = uid;
   const m = state.monsters.find(x => x.uid === uid);
   if (!m) return;
-  const data = ALL_MONSTERS.find(d => d.id === m.dataId);
+  const data = ALL_MONSTERS.find(d => String(d.id) === String(m.dataId));
   if (!data) return;
   document.getElementById('equipModalTitle').textContent = 'Что копать?';
   const list = document.getElementById('equipList');
@@ -2122,8 +2692,24 @@ function renderMachines() {
       machines.forEach(m => { grouped[m.dataId] = (grouped[m.dataId] || 0) + 1; });
       Object.keys(grouped).forEach(id => {
         const mach = MACHINES_DATA.find(x => x.id === id);
-        if (!mach) return;
         const count = grouped[id];
+        if (!mach) {
+          const row = document.createElement('div');
+          row.className = 'row';
+          const info = document.createElement('div');
+          info.className = 'info';
+          const title = document.createElement('div');
+          title.className = 'title';
+          title.textContent = 'Сохранённая машина ×' + count;
+          const sub = document.createElement('div');
+          sub.className = 'sub';
+          sub.textContent = 'ID ' + id + ' · запись сохранена, описание отсутствует в текущем каталоге';
+          info.appendChild(title);
+          info.appendChild(sub);
+          row.appendChild(info);
+          list.appendChild(row);
+          return;
+        }
         let incomeText = '';
         Object.keys(mach.income).forEach(res => {
           const names = { ore:'руды', coal:'угля', metal:'металла', crystal:'крист.', energy:'энерг.' };
@@ -2141,16 +2727,35 @@ function renderMachines() {
 
 function craftMachine(id) {
   const mach = MACHINES_DATA.find(m => m.id === id);
-  if (!mach) return;
+  if (!mach) { showToast('Ошибка: машина не найдена'); return; }
   if (!canAfford(mach.cost)) { showToast('Недостаточно ресурсов'); return; }
+  if (!Array.isArray(state.machines)) state.machines = [];
+  const previousUid = state.uidCounter;
+  const previousLength = state.machines.length;
+  const previousXp = Number(state.xp) || 0;
+  const previousLevel = Number(state.level) || 1;
   payCost(mach.cost);
-  if (!state.machines) state.machines = [];
-  state.machines.push({ uid: state.uidCounter++, dataId: id });
+  state.machines.push({ uid: state.uidCounter++, dataId: String(id) });
+  try {
+    addXp(XP_REWARDS.craftMachine, false);
+    if (!saveGame()) throw new Error('Local save failed');
+  } catch (error) {
+    state.machines.length = previousLength;
+    state.uidCounter = previousUid;
+    state.xp = previousXp;
+    state.level = previousLevel;
+    state.resources.ore += mach.cost.ore || 0;
+    state.resources.coal += mach.cost.coal || 0;
+    state.resources.metal += mach.cost.metal || 0;
+    state.resources.crystal += mach.cost.crystal || 0;
+    state.resources.energy += mach.cost.energy || 0;
+    state.gold += mach.cost.gold || 0;
+    try { updateUI(); } catch(e) {}
+    showToast('Не удалось сохранить покупку. Ресурсы возвращены');
+    return;
+  }
+  try { updateUI(); renderMachines(); } catch(e) { console.error('Machine UI refresh failed:', e); }
   showToast('Собрано: ' + mach.name);
-  addXp(XP_REWARDS.craftMachine);
-  saveGame();
-  updateUI();
-  renderMachines();
 }
 
 function tickMachines() {
@@ -2284,12 +2889,17 @@ function grantEggToInventory(type) {
   if (!state.eggs || typeof state.eggs !== 'object' || Array.isArray(state.eggs)) state.eggs = {};
   const currentCount = Math.max(0, Math.floor(Number(state.eggs[type]) || 0));
   state.eggs[type] = currentCount + 1;
-  saveGame();
+  if (!saveGame()) {
+    state.eggs[type] = currentCount;
+    if (state.eggs[type] <= 0) delete state.eggs[type];
+    showToast('Не удалось сохранить яйцо. Награда пока не выдана');
+    return false;
+  }
   try { renderEggs(); } catch (e) { console.error('Egg inventory render failed:', e); }
   return true;
 }
 
-function craftEgg(type) {
+async function craftEgg(type) {
   const cost = EGG_CRAFT_COSTS[type];
   if (!cost || !EGGS[type]) {
     showToast('Ошибка: рецепт яйца не найден');
@@ -2303,16 +2913,28 @@ function craftEgg(type) {
   // Сначала проверяем рецепт и инвентарь, затем списываем цену.
   if (!state.eggs || typeof state.eggs !== 'object' || Array.isArray(state.eggs)) state.eggs = {};
   const previousCount = Math.max(0, Math.floor(Number(state.eggs[type]) || 0));
+  const previousXp = Number(state.xp) || 0;
+  const previousLevel = Number(state.level) || 1;
   payCost(cost);
   state.eggs[type] = previousCount + 1;
 
   try {
-    addXp(XP_REWARDS.craftEgg);
-    saveGame();
+    // XP is part of the same transaction as the egg: persist only once.
+    addXp(XP_REWARDS.craftEgg, false);
+    const saveTask = saveGameConfirmed();
+    // Update the inventory immediately; network confirmation continues in the background.
     try { updateUI(); } catch (e) { console.error('UI refresh after egg craft failed:', e); }
     try { renderEggs(); } catch (e) { console.error('Egg inventory render failed:', e); }
     try { renderForgeEggs(); } catch (e) { console.error('Forge refresh failed:', e); }
-    showToast('Сковано: ' + EGGS[type].name + ' — добавлено в инвентарь ×' + state.eggs[type], 'relic');
+    showToast('Сковано: ' + EGGS[type].name + ' — добавлено в инвентарь');
+    saveTask.then(saveConfirmed => {
+      if (!saveConfirmed) showToast('Сохранение не подтверждено: ' + (serverSaveError || 'проверь подключение к Telegram'));
+    }).catch(error => console.error('Background egg save failed:', error));
+    return;
+    try { updateUI(); } catch (e) { console.error('UI refresh after egg craft failed:', e); }
+    try { renderEggs(); } catch (e) { console.error('Egg inventory render failed:', e); }
+    try { renderForgeEggs(); } catch (e) { console.error('Forge refresh failed:', e); }
+    showToast(saveConfirmed ? ('Сковано: ' + EGGS[type].name + ' — добавлено в инвентарь ×' + state.eggs[type]) : ('Яйцо создано, но сервер не подтвердил сохранение. Не закрывай игру и проверь подключение.'), saveConfirmed ? 'relic' : '');
   } catch (error) {
     // Не оставляем оплату без предмета даже при неожиданной ошибке.
     state.resources.ore += cost.ore || 0;
@@ -2323,6 +2945,8 @@ function craftEgg(type) {
     state.gold += cost.gold || 0;
     state.eggs[type] = previousCount;
     if (state.eggs[type] <= 0) delete state.eggs[type];
+    state.xp = previousXp;
+    state.level = previousLevel;
     saveGame();
     try { updateUI(); } catch (e) {}
     showToast('Не удалось создать яйцо. Ресурсы возвращены');
@@ -2330,13 +2954,14 @@ function craftEgg(type) {
   }
 }
 
-function craftWeapon(tier) {
+async function craftWeapon(tier) {
   const cost = WEAPON_CRAFT_COSTS[tier];
-  if (!cost) return;
+  if (!cost) { showToast('Ошибка: рецепт оружия не найден'); return; }
   if (!canAfford(cost)) { showToast('Недостаточно ресурсов'); return; }
-  payCost(cost);
   const table = WEAPON_TABLES[tier];
+  if (!table) { showToast('Ошибка: таблица оружия не найдена'); return; }
   const total = Object.values(table).reduce((a,b)=>a+b,0);
+  if (!(total > 0)) { showToast('Ошибка: пустая таблица оружия'); return; }
   let r = Math.random() * total;
   let chosenRarity = 'common';
   for (const [rar, w] of Object.entries(table)) {
@@ -2346,16 +2971,39 @@ function craftWeapon(tier) {
   const pool = WEAPONS_DATA.filter(w => w.rarity === chosenRarity);
   if (pool.length === 0) { showToast('Ошибка: нет оружия этой редкости'); return; }
   const picked = pool[Math.floor(Math.random() * pool.length)];
-  if (!state.weapons) state.weapons = [];
-  state.weapons.push({ uid: state.uidCounter++, dataId: picked.id });
-  if (!state.weaponCollection) state.weaponCollection = {};
-  state.weaponCollection[picked.id] = (state.weaponCollection[picked.id] || 0) + 1;
-  showToast('Сковано: ' + picked.name + ' (' + RARITY_NAMES[picked.rarity] + ')',
-    picked.rarity === 'legend' ? 'relic' : '');
-  addXp(XP_REWARDS.craftWeapon);
-  saveGame();
-  updateUI();
-  renderForgeWeapons();
+  if (!Array.isArray(state.weapons)) state.weapons = [];
+  if (!state.weaponCollection || typeof state.weaponCollection !== 'object') state.weaponCollection = {};
+  const previousUid = state.uidCounter;
+  const previousLength = state.weapons.length;
+  const previousCollection = Number(state.weaponCollection[picked.id]) || 0;
+  const previousXp = Number(state.xp) || 0;
+  const previousLevel = Number(state.level) || 1;
+  payCost(cost);
+  state.weapons.push({ uid: state.uidCounter++, dataId: String(picked.id) });
+  state.weaponCollection[picked.id] = previousCollection + 1;
+  let saveConfirmed = false;
+  try {
+    addXp(XP_REWARDS.craftWeapon, false);
+    saveConfirmed = await saveGameConfirmed();
+  } catch (error) {
+    state.weapons.length = previousLength;
+    state.uidCounter = previousUid;
+    state.weaponCollection[picked.id] = previousCollection;
+    state.xp = previousXp;
+    state.level = previousLevel;
+    state.resources.ore += cost.ore || 0;
+    state.resources.coal += cost.coal || 0;
+    state.resources.metal += cost.metal || 0;
+    state.resources.crystal += cost.crystal || 0;
+    state.resources.energy += cost.energy || 0;
+    state.gold += cost.gold || 0;
+    try { updateUI(); } catch(e) {}
+    showToast('Не удалось сохранить оружие. Ресурсы возвращены');
+    return;
+  }
+  try { updateUI(); renderForgeWeapons(); renderWeapons(); renderCollWeapons(); } catch(e) { console.error('Weapon UI refresh failed:', e); }
+  showToast(saveConfirmed ? ('Сковано: ' + picked.name + ' (' + RARITY_NAMES[picked.rarity] + ')') : ('Сохранение не подтверждено: ' + (serverSaveError || 'проверь подключение к Telegram')),
+    saveConfirmed && picked.rarity === 'legend' ? 'relic' : '');
 }
 
 /* ===== ЗАДАНИЯ ===== */
@@ -2552,7 +3200,7 @@ function getPendingOffline() {
     if (res === 'crystal') crystal += amt;
     if (res === 'energy') energy += amt;
   });
-  const goldBonus = Math.floor(seconds / 3600) * 5; // максимум 20 золота за 4 часа
+  const goldBonus = Math.floor((seconds / 3600) * 5); // 5 золота в час, постепенно, максимум 20 за 4 часа
   const parts = [];
   if (ore >= 1) parts.push('+' + Math.floor(ore) + ' руды');
   if (coal >= 1) parts.push('+' + Math.floor(coal) + ' угля');
@@ -2566,120 +3214,143 @@ function getPendingOffline() {
   return { seconds, preview, data: { ore, coal, metal, crystal, energy, gold: goldBonus } };
 }
 
-function drawOfflineChestSprite() {
-  const canvas = document.getElementById('offlineChestCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, 32, 32);
-  // Аккуратный симметричный сундук: тёплое дерево, тёмные железные полосы.
-  const px = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
-  // Тень
-  px(4, 26, 24, 3, '#120d08');
-  // Крышка и корпус
-  px(5, 7, 22, 3, '#3b2414');
-  px(3, 10, 26, 7, '#8a542b');
-  px(5, 11, 22, 5, '#b8793e');
-  px(7, 12, 18, 3, '#d39a55');
-  px(3, 16, 26, 9, '#70401f');
-  px(5, 17, 22, 7, '#a96732');
-  px(7, 18, 18, 5, '#c38343');
-  // Контур железа
-  px(3, 10, 2, 15, '#34251a'); px(27, 10, 2, 15, '#34251a');
-  px(5, 8, 22, 2, '#34251a'); px(5, 24, 22, 2, '#34251a');
-  // Полосы и крепления
-  px(8, 10, 2, 15, '#4b4030'); px(22, 10, 2, 15, '#4b4030');
-  px(8, 11, 1, 12, '#b5a17a'); px(23, 11, 1, 12, '#b5a17a');
-  // Замок
-  px(14, 15, 4, 7, '#4b3520');
-  px(14, 15, 4, 2, '#d4b36e');
-  px(15, 17, 2, 4, '#e1c47d');
-  px(15, 18, 1, 2, '#49331d');
-  // Световые грани
-  px(6, 12, 1, 3, '#e0aa67'); px(25, 12, 1, 3, '#5b351d');
-  px(6, 20, 1, 2, '#d59a55'); px(25, 20, 1, 2, '#5b351d');
-}
-
-function claimOfflineChest() {
+async function claimOfflineChest() {
   const p = state.pendingOfflineReward;
   if (!p || !p.data || p.seconds < 300) {
     const modal = document.getElementById('offlineRewardModal');
     if (modal) modal.classList.add('hidden');
-    const invalidBtn = document.getElementById('offlineOpenBtn');
-    if (invalidBtn) invalidBtn.disabled = false;
     showToast('Награда за отсутствие уже получена или ещё не накоплена');
     return;
   }
-
-  // Не даём повторно применить одну и ту же награду.
   if (state.offlineClaimInProgress) return;
   state.offlineClaimInProgress = true;
   const btn = document.getElementById('offlineOpenBtn');
   if (btn) btn.disabled = true;
-
+  const before = { resources:{...(state.resources||{})}, gold:state.gold, pendingOfflineReward:state.pendingOfflineReward, lastOfflineCalc:state.lastOfflineCalc, lastSave:state.lastSave, lastActiveAt:state.lastActiveAt };
   try {
     if (!state.resources || typeof state.resources !== 'object') state.resources = {};
-    state.resources.ore = (Number(state.resources.ore) || 0) + Math.floor(Number(p.data.ore) || 0);
-    state.resources.coal = (Number(state.resources.coal) || 0) + Math.floor(Number(p.data.coal) || 0);
-    state.resources.metal = (Number(state.resources.metal) || 0) + Math.floor(Number(p.data.metal) || 0);
-    state.resources.crystal = (Number(state.resources.crystal) || 0) + Math.floor(Number(p.data.crystal) || 0);
-    state.resources.energy = (Number(state.resources.energy) || 0) + Math.floor(Number(p.data.energy) || 0);
-    state.gold = (Number(state.gold) || 0) + Math.floor(Number(p.data.gold) || 0);
-
+    for (const key of ['ore','coal','metal','crystal','energy']) state.resources[key] = (Number(state.resources[key])||0) + Math.max(0, Number(p.data[key])||0);
+    state.gold = (Number(state.gold)||0) + Math.floor(Number(p.data.gold)||0);
     state.pendingOfflineReward = null;
     state.lastOfflineCalc = Date.now();
-    state.lastSave = Date.now();
-
-    // Сначала фиксируем получение и закрываем окно; ошибка перерисовки
-    // интерфейса больше не оставит кнопку серой с уже списанным сундуком.
-    saveGame();
+    const saved = await saveGameConfirmed();
+    if (!saved) throw new Error(serverSaveError || 'Сервер не подтвердил сохранение');
     const modal = document.getElementById('offlineRewardModal');
     if (modal) modal.classList.add('hidden');
-
-    try { updateUI(); } catch (uiError) { console.error('Offline chest UI refresh failed:', uiError); }
-    showToast('Сундук открыт. Награда добавлена!', 'relic');
+    updateUI();
+    showToast('Награда за возвращение получена!', 'relic');
   } catch (error) {
-    console.error('Offline chest claim failed:', error);
+    state.resources = before.resources;
+    state.gold = before.gold;
+    state.pendingOfflineReward = before.pendingOfflineReward;
+    state.lastOfflineCalc = before.lastOfflineCalc;
+    state.lastSave = before.lastSave;
+    state.lastActiveAt = before.lastActiveAt;
     if (btn) btn.disabled = false;
-    showToast('Не удалось открыть сундук. Награда сохранена для повторной попытки');
-  } finally {
-    state.offlineClaimInProgress = false;
-  }
+    console.error('Offline reward claim failed:', error);
+    showToast('Не удалось сохранить награду. Она осталась доступна — попробуй ещё раз.');
+  } finally { state.offlineClaimInProgress = false; }
 }
 
-function calcOfflineIncome() {
-  // Сначала восстанавливаем уже рассчитанную награду: таймер автосохранения
-  // не должен обнулять её, пока игрок читает окно или перезагружает игру.
-  let p = state.pendingOfflineReward;
-  if (!p || !p.data) {
-    p = getPendingOffline();
-    if (p.seconds >= 300 && p.data) {
-      state.pendingOfflineReward = p;
-      saveGame();
-    }
+async function calcOfflineIncome() {
+  let reward = state.pendingOfflineReward;
+  if (!reward || !reward.data) reward = getPendingOffline();
+  if (!reward || reward.seconds < 300 || !reward.data) return;
+
+  const data = reward.data;
+  const hasReward = ['ore','coal','metal','crystal','energy','gold'].some(key => Number(data[key]) > 0);
+  if (!hasReward) return;
+
+  const before = {
+    resources: { ...(state.resources || {}) },
+    gold: Number(state.gold) || 0,
+    pendingOfflineReward: state.pendingOfflineReward,
+    lastOfflineCalc: state.lastOfflineCalc,
+    lastSave: state.lastSave,
+    lastActiveAt: state.lastActiveAt
+  };
+
+  if (!state.resources || typeof state.resources !== 'object') state.resources = {};
+  for (const key of ['ore','coal','metal','crystal','energy']) {
+    state.resources[key] = (Number(state.resources[key]) || 0) + Math.max(0, Number(data[key]) || 0);
   }
-  if (!p || p.seconds < 300 || !p.data) return;
-  const hours = p.seconds >= 3600 ? (p.seconds / 3600).toFixed(1) + ' ч' : Math.floor(p.seconds / 60) + ' мин';
+  state.gold = (Number(state.gold) || 0) + Math.max(0, Math.floor(Number(data.gold) || 0));
+  state.pendingOfflineReward = null;
+  state.lastOfflineCalc = Date.now();
+
+  const saved = await saveGameConfirmed();
+  if (!saved) {
+    state.resources = before.resources;
+    state.gold = before.gold;
+    state.pendingOfflineReward = before.pendingOfflineReward;
+    state.lastOfflineCalc = before.lastOfflineCalc;
+    state.lastSave = before.lastSave;
+    state.lastActiveAt = before.lastActiveAt;
+    console.warn('Automatic return reward could not be saved:', serverSaveError);
+    return;
+  }
+
+  updateUI();
+  const hours = reward.seconds >= 3600
+    ? (reward.seconds / 3600).toFixed(1) + ' ч'
+    : Math.floor(reward.seconds / 60) + ' мин';
   const text = document.getElementById('offlineRewardText');
-  if (text) text.innerHTML = p.preview + '<div style="font-size:13px;color:#9dcbe5;margin-top:6px">Отсутствие: ' + hours + ' ч</div>';
+  if (text) text.textContent = reward.preview + ' · отсутствие: ' + hours;
   const modal = document.getElementById('offlineRewardModal');
   if (modal) modal.classList.remove('hidden');
-  drawOfflineChestSprite();
   const chest = document.getElementById('offlineChestAnimation');
-  if (chest && chest.animate) chest.animate(
-    [{transform:'scale(.72) translateY(8px)'},{transform:'scale(1.12) translateY(-5px)'},{transform:'scale(1) translateY(0)'}],
-    {duration:850,easing:'cubic-bezier(.2,.8,.2,1)'}
-  );
+  if (chest && chest.animate) {
+    chest.animate(
+      [{transform:'scale(.72) translateY(8px)',opacity:.4},{transform:'scale(1.12) translateY(-5px)',opacity:1},{transform:'scale(1) translateY(0)',opacity:1}],
+      {duration:950,easing:'cubic-bezier(.2,.8,.2,1)'}
+    );
+  }
 }
 
 /* ===== ЛИДЕРБОРД ===== */
-function getLeaderboard() {
-  return [];
+let leaderboardRequestId = 0;
+async function getLeaderboard() {
+  try {
+    const result = await serverRequest('/api/leaderboard');
+    return Array.isArray(result?.players) ? result.players : [];
+  } catch(error) {
+    console.warn('Leaderboard unavailable:', error);
+    return null;
+  }
 }
-function renderLeaderboard() {
+async function renderLeaderboard() {
   const box = document.getElementById('leaderboardBox');
   if (!box) return;
-  box.innerHTML = '<div class="block-empty-msg">Глобальный рейтинг временно отключён, пока настраивается сервер.</div>';
+  const requestId = ++leaderboardRequestId;
+  box.textContent = 'Загружаем рейтинг…';
+  const players = await getLeaderboard();
+  if (requestId !== leaderboardRequestId || !box.isConnected) return;
+  box.replaceChildren();
+  if (players === null) {
+    const msg = document.createElement('div');
+    msg.className = 'block-empty-msg';
+    msg.textContent = 'Рейтинг временно недоступен. Открой игру через Telegram и попробуй ещё раз.';
+    box.appendChild(msg);
+    return;
+  }
+  if (!players.length) {
+    const msg = document.createElement('div');
+    msg.className = 'block-empty-msg';
+    msg.textContent = 'Пока нет игроков в глобальном рейтинге. Стань первым!';
+    box.appendChild(msg);
+    return;
+  }
+  players.forEach(player => {
+    const row = document.createElement('div');
+    row.className = 'leaderboard-row';
+    row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--border,rgba(255,255,255,.08))';
+    const name = document.createElement('span');
+    name.textContent = (player.rank || '') + '. ' + (player.name || 'Кузнец') + (player.isYou ? ' (ты)' : '');
+    const stats = document.createElement('span');
+    stats.textContent = 'УР. ' + (Number(player.level) || 1) + ' · ' + (Number(player.score) || 0);
+    row.append(name, stats);
+    box.appendChild(row);
+  });
 }
 
 /* ===== РЕФЕРАЛКА ===== */
@@ -2702,31 +3373,79 @@ function shareRef() {
     try { navigator.clipboard.writeText(url); showToast('Ссылка скопирована'); } catch(e) { showToast(url); }
   }
 }
-function checkRef() {
+let referralClaimInProgress = false;
+async function checkRef() {
   const url = new URL(window.location.href);
-  const startParam = tg?.initDataUnsafe?.start_param || url.searchParams.get('startapp') || url.searchParams.get('start') || '';
-  const ref = url.searchParams.get('ref') || (startParam.startsWith('ref_') ? startParam.slice(4) : null);
-  if (!ref || ref === tgUserId()) return;
-  const claimant = tgUserId();
-  const key = 'smithRefClaimed_' + claimant;
-  if (localStorage.getItem(key)) return;
+  const startParam = tg?.initDataUnsafe?.start_param || url.searchParams.get('tgWebAppStartParam') || url.searchParams.get('startapp') || '';
+  const referrerId = startParam.startsWith('ref_') ? startParam.slice(4) : '';
+  if (!referrerId || referrerId.length > 20 || [...referrerId].some(ch => ch < '0' || ch > '9')) return;
+  if (referrerId === tgUserId() || !telegramAuthHeaders() || referralClaimInProgress) return;
+  referralClaimInProgress = true;
   try {
-    state.gold += 200;
-    state.eggs.rare = (state.eggs.rare || 0) + 1;
-    localStorage.setItem(key, '1');
-    showToast(' Реферальный бонус: +200 золота, редкое яйцо', 'relic');
-    saveGame();
-    updateUI();
-  } catch(e) {}
+    await serverSaveQueue;
+    const result = await serverRequest('/api/referral/claim', { method: 'POST' });
+    if (!result || !result.save) throw new Error('Сервер не подтвердил реферальную награду.');
+    state.gold = Math.max(0, Number(result.save.gold) || 0);
+    state.eggs = result.save.eggs && typeof result.save.eggs === 'object' ? result.save.eggs : state.eggs;
+    state.lastSave = Number(result.save.lastSave) || Date.now();
+    saveGame(); updateUI(); renderEggs(); renderForgeEggs();
+    if (!result.alreadyClaimed) showToast('Реферальная награда: +200 золота и редкое яйцо!', 'relic');
+  } catch(error) { showToast(error.message || 'Не удалось получить реферальную награду.'); }
+  finally { referralClaimInProgress = false; }
+}
+
+async function openInvitedList() {
+  const modal=document.getElementById("referralsModal");
+  const summary=document.getElementById("referralsSummary");
+  const list=document.getElementById("referralsList");
+  if (modal) modal.classList.remove("hidden");
+  if (summary) summary.textContent="Загружаем список приглашённых…";
+  if (list) list.innerHTML='<div class="block-empty-msg">Загрузка…</div>';
+  try {
+    await serverSaveQueue;
+    const result=await serverRequest("/api/referral/list");
+    if (!result) throw new Error("Не удалось загрузить список. Открой игру через Telegram.");
+    const rewards=Math.max(0,Number(result.rewardsApplied)||0);
+    if (rewards>0) {
+      state.gold=(Number(state.gold)||0)+rewards*200;
+      if (!state.eggs || typeof state.eggs!=="object") state.eggs={};
+      state.eggs.rare=(Number(state.eggs.rare)||0)+rewards;
+      updateUI(); renderEggs(); renderForgeEggs(); saveGame();
+      showToast("За приглашённых начислено: +"+(rewards*200)+" золота и "+rewards+" редк. яиц!", "relic");
+    }
+    const invites=Array.isArray(result.invites)?result.invites:[];
+    if (summary) summary.textContent="Приглашено: "+invites.length+" · за каждого: +200 золота и редкое яйцо";
+    if (!list) return;
+    list.replaceChildren();
+    if (!invites.length) { const empty=document.createElement("div"); empty.className="block-empty-msg"; empty.textContent="Пока никого не пригласил. Поделись ссылкой — награда придёт, когда друг запустит игру."; list.appendChild(empty); return; }
+    invites.forEach((invite,index)=>{
+      const row=document.createElement("div"); row.className="ref-invite-row";
+      const name=document.createElement("div"); name.className="ref-invite-name"; name.textContent=(index+1)+". "+(invite.name||"Кузнец")+" · ур. "+(Number(invite.level)||1);
+      const meta=document.createElement("div"); meta.className="ref-invite-meta";
+      const date=Number(invite.claimedAt)?new Date(Number(invite.claimedAt)).toLocaleDateString("ru-RU"):"";
+      meta.textContent=(date?date+" · ":"")+"Награда начислена";
+      row.append(name,meta); list.appendChild(row);
+    });
+  } catch(error) {
+    if (summary) summary.textContent="Не удалось загрузить приглашённых";
+    if (list) { list.replaceChildren(); const msg=document.createElement("div"); msg.className="block-empty-msg"; msg.textContent=error.message||"Ошибка загрузки"; list.appendChild(msg); }
+  }
 }
 
 /* ===== ПОДПИСКА ===== */
+let subscribeModalTimer = null;
 function maybeShowSubscribe() {
-  if (localStorage.getItem('smithSubClaimed')) return;
-  setTimeout(() => {
-    if (!localStorage.getItem('smithSubShown')) {
-      localStorage.setItem('smithSubShown', '1');
-      document.getElementById('subscribeModal').classList.remove('hidden');
+  // Read the permanent claim flag from D1 so the prompt stays dismissed across devices.
+  if (subscribeModalTimer || !telegramAuthHeaders()) return;
+  subscribeModalTimer = setTimeout(async () => {
+    subscribeModalTimer = null;
+    try {
+      const status = await serverRequest('/api/subscribe/status', { method: 'GET' });
+      if (status && status.claimed) return;
+      const modal = document.getElementById('subscribeModal');
+      if (modal) modal.classList.remove('hidden');
+    } catch (error) {
+      // Retry on the next launch if the status endpoint is temporarily unavailable.
     }
   }, 1500);
 }
@@ -2734,8 +3453,32 @@ function openSubscribeLink() {
   if (tg && tg.openTelegramLink) tg.openTelegramLink(SUBSCRIBE_CONFIG.channel);
   else window.open(SUBSCRIBE_CONFIG.channel, '_blank');
 }
-function claimSubscribeReward() {
-  showToast('Проверка подписки пока не подключена к серверу бота. Награда не выдана.');
+let subscribeClaimInProgress = false;
+async function claimSubscribeReward() {
+  if (subscribeClaimInProgress) return;
+  if (!telegramAuthHeaders()) {
+    showToast('Открой игру через Telegram, чтобы проверить подписку.');
+    return;
+  }
+  subscribeClaimInProgress = true;
+  try {
+    await serverSaveQueue;
+    const result = await serverRequest('/api/subscribe/claim', { method: 'POST' });
+    if (!result || !result.save) throw new Error('Сервер не вернул сохранение. Попробуй ещё раз.');
+    state.eggs = result.save.eggs && typeof result.save.eggs === 'object' ? result.save.eggs : state.eggs;
+    state.lastSave = Number(result.save.lastSave) || Date.now();
+    saveGame();
+    updateUI();
+    renderEggs();
+    renderForgeEggs();
+    const modal = document.getElementById('subscribeModal');
+    if (modal) modal.classList.add('hidden');
+    showToast(result.alreadyClaimed ? 'Награда уже была получена — яйцо восстановлено из сохранения.' : 'Подписка подтверждена! Легендарное яйцо получено.', 'relic');
+  } catch(error) {
+    showToast(error.message || 'Не удалось проверить подписку. Попробуй позже.');
+  } finally {
+    subscribeClaimInProgress = false;
+  }
 }
 
 /* ===== ИВЕНТ ===== */
@@ -2790,7 +3533,7 @@ function renderEvent() {
       evGrid.innerHTML = '<div class="block-empty-msg" style="grid-column:1/-1">Пока нет снежных петов. Купи яйцо в лавке.</div>';
     } else {
       list.forEach(m => {
-        const data = ALL_MONSTERS.find(d => d.id === m.dataId);
+        const data = ALL_MONSTERS.find(d => String(d.id) === String(m.dataId));
         if (!data) return;
         const card = document.createElement('div');
         card.className = 'm-card event';
@@ -2816,9 +3559,16 @@ function buyEventEgg(eggType, cost) {
   if ((Number(state.snowflakes) || 0) < price) { showToast('Недостаточно снежинок'); return; }
   if (!state.eggs || typeof state.eggs !== 'object' || Array.isArray(state.eggs)) state.eggs = {};
   const previousCount = Math.max(0, Math.floor(Number(state.eggs[eggType]) || 0));
-  state.snowflakes = (Number(state.snowflakes) || 0) - price;
+  const previousSnowflakes = Number(state.snowflakes) || 0;
+  state.snowflakes = previousSnowflakes - price;
   state.eggs[eggType] = previousCount + 1;
-  saveGame();
+  if (!saveGame()) {
+    state.snowflakes = previousSnowflakes;
+    state.eggs[eggType] = previousCount;
+    if (state.eggs[eggType] <= 0) delete state.eggs[eggType];
+    showToast('Не удалось сохранить яйцо. Снежинки возвращены');
+    return;
+  }
   try { updateUI(); } catch (e) { console.error('UI refresh after event egg purchase failed:', e); }
   try { renderEggs(); } catch (e) { console.error('Event egg inventory render failed:', e); }
   try { renderEvent(); } catch (e) { console.error('Event shop refresh failed:', e); }
@@ -2842,7 +3592,7 @@ function openEventFighterSelect(boss) {
   list.innerHTML = '';
   document.getElementById('equipModalTitle').textContent = 'Бой с ' + boss.name + ' — выбери пета';
   state.monsters.forEach(m => {
-    const data = ALL_MONSTERS.find(d => d.id === m.dataId);
+    const data = ALL_MONSTERS.find(d => String(d.id) === String(m.dataId));
     if (!data) return;
     const row = document.createElement('div');
     row.className = 'row';
@@ -2859,7 +3609,7 @@ function startEventBattle(bossId, petUid) {
   const boss = EVENT_BOSSES.find(b => b.id === bossId);
   const mon = state.monsters.find(m => m.uid === petUid);
   if (!boss || !mon) return;
-  const data = ALL_MONSTERS.find(d => d.id === mon.dataId);
+  const data = ALL_MONSTERS.find(d => String(d.id) === String(mon.dataId));
   if (!data) return;
   const atkTotal = getMonsterAtkTotal(mon);
   const playerMaxHp = 100 + data.atk * 2 + Math.floor(data.wrk * 1.5);
@@ -2922,12 +3672,12 @@ function finishEventBattle(win) {
 
 /* ===== АРЕНА ===== */
 const ARENA_WAVES = [
-  { id:1, name:'Крысы',    enemy:{ name:'Крысиный король', sprite:'RAT',     pal:'RAT',     atk:35,  hp:300   }, reward:{ gold:25,  ore:60 },                  reqLevel:1 },
-  { id:2, name:'Скелеты',  enemy:{ name:'Скелет-воин',     sprite:'SKELETON',pal:'SKELETON',atk:65,  hp:650  }, reward:{ gold:50,  ore:120, coal:40 },         reqLevel:3 },
-  { id:3, name:'Демоны',   enemy:{ name:'Младший демон',   sprite:'DEMON',   pal:'DEMON',   atk:105, hp:1300  }, reward:{ gold:100, crystal:4 },                reqLevel:5 },
-  { id:4, name:'Големы',   enemy:{ name:'Стальной голем',  sprite:'GOLEM2',  pal:'GOLEM2',  atk:155, hp:2300  }, reward:{ gold:180, metal:30, crystal:10 },     reqLevel:7 },
-  { id:5, name:'Дракон',   enemy:{ name:'Пепельный дракон',sprite:'DRAGON',  pal:'DRAGON',  atk:220, hp:3700  }, reward:{ gold:350, crystal:25, energy:30 },    reqLevel:10 },
-  { id:6, name:'Хранитель',enemy:{ name:'Первый Хранитель',sprite:'GUARDIAN',pal:'GUARDIAN',atk:285, hp:5400 }, reward:{ gold:700, crystal:60, energy:80 },    reqLevel:14 }
+  { id:1, name:'Крысы',    enemy:{ name:'Крысиный король', sprite:'RAT',     pal:'RAT',     atk:40,  hp:380   }, reward:{ gold:25,  ore:60 },                  reqLevel:1 },
+  { id:2, name:'Скелеты',  enemy:{ name:'Скелет-воин',     sprite:'SKELETON',pal:'SKELETON',atk:75,  hp:800   }, reward:{ gold:50,  ore:120, coal:40 },         reqLevel:3 },
+  { id:3, name:'Демоны',   enemy:{ name:'Младший демон',   sprite:'DEMON',   pal:'DEMON',   atk:120, hp:1600  }, reward:{ gold:100, crystal:4 },                reqLevel:5 },
+  { id:4, name:'Големы',   enemy:{ name:'Стальной голем',  sprite:'GOLEM2',  pal:'GOLEM2',  atk:175, hp:2800  }, reward:{ gold:180, metal:30, crystal:10 },     reqLevel:7 },
+  { id:5, name:'Дракон',   enemy:{ name:'Пепельный дракон',sprite:'DRAGON',  pal:'DRAGON',  atk:250, hp:4500  }, reward:{ gold:350, crystal:25, energy:30 },    reqLevel:10 },
+  { id:6, name:'Хранитель',enemy:{ name:'Первый Хранитель',sprite:'GUARDIAN',pal:'GUARDIAN',atk:330, hp:6500 }, reward:{ gold:700, crystal:60, energy:80 },    reqLevel:14 }
 ];
 
 let selectedArenaPetUid = null;
@@ -2941,6 +3691,7 @@ function isWaveUnlocked(w) {
 }
 
 function renderArena() {
+  if (!Array.isArray(state.monsters)) state.monsters = [];
   const grid = document.getElementById('arenaGrid');
   if (grid) {
     grid.innerHTML = '';
@@ -2948,7 +3699,7 @@ function renderArena() {
       grid.innerHTML = '<div class="block-empty-msg" style="grid-column:1/-1">Нет петов. Вылупи из яйца.</div>';
     } else {
       state.monsters.forEach(m => {
-        const data = ALL_MONSTERS.find(d => d.id === m.dataId);
+        const data = ALL_MONSTERS.find(d => String(d.id) === String(m.dataId));
         if (!data) return;
         const isSelected = selectedArenaPetUid === m.uid;
         const card = document.createElement('div');
@@ -3009,7 +3760,7 @@ function startArenaBattle() {
   if (!wave) return;
   if ((state.level || 1) < wave.reqLevel) { showToast('Нужен ' + wave.reqLevel + ' уровень'); return; }
   if (!isWaveUnlocked(wave)) { showToast('Волна ещё закрыта'); return; }
-  const data = ALL_MONSTERS.find(d => d.id === mon.dataId);
+  const data = ALL_MONSTERS.find(d => String(d.id) === String(mon.dataId));
   if (!data) return;
   const atkTotal = getMonsterAtkTotal(mon);
   const playerMaxHp = 100 + data.atk * 2 + Math.floor(data.wrk * 1.5);
@@ -3180,7 +3931,7 @@ function finishBattle(win) {
   } else {
     b.log.push({ type:'result-lose', text:`ПОРАЖЕНИЕ. Волна ${b.waveId} не пройдена.` });
   }
-  addXp(XP_REWARDS.battleWin);
+  if (win) addXp(XP_REWARDS.battleWin);
   saveGame();
   updateUI();
   renderBattle();
@@ -3222,6 +3973,8 @@ function closeBattleScreen() {
 
 /* ===== ВКЛАДКИ ===== */
 function switchView(name) {
+  if(name==="admin"&&!isAdminUser()){showToast("Доступ запрещён","error");return;}
+  if(name==="admin"){adminInitSelectors();adminSearchPlayers();adminLoadPromos();adminLoadVisibility();}
   document.body.classList.toggle('winter-event', name === 'event');
   document.querySelectorAll('#main > div').forEach(v => v.classList.add('hidden'));
   const view = document.getElementById('view' + name.charAt(0).toUpperCase() + name.slice(1));
@@ -3232,9 +3985,10 @@ function switchView(name) {
   const titles = {
     monsters:'ОБИТАТЕЛИ / ЯЙЦА', dig:'КОПАТЬ', arena:'АРЕНА',
     event:'ЗИМА ЗИМНИЙ ИВЕНТ', forge:'КУЗНЯ', weapons:'ОРУЖИЕ', machines:'МАШИНЫ',
-    collection:'КОЛЛЕКЦИЯ', profile:'ПРОФИЛЬ', tasks:'ЗАДАНИЯ'
+    collection:'КОЛЛЕКЦИЯ', profile:'ПРОФИЛЬ', tasks:'ЗАДАНИЯ', admin:'АДМИН-ПАНЕЛЬ'
   };
   document.getElementById('titleText').textContent = titles[name] || '';
+  const at=document.getElementById("adminTab");if(at)at.style.display=isAdminUser()?"flex":"none";
   if (name === 'monsters') { renderMonsters(); renderIncubator(); renderEggs(); }
   if (name === 'collection') { renderCollection(); switchCollTab('monsters'); }
   if (name === 'weapons') renderWeapons();
@@ -3278,121 +4032,6 @@ function showToast(text, type = '') {
   el.textContent = text;
   document.getElementById('toasts').appendChild(el);
   setTimeout(() => el.remove(), 2800);
-}
-
-let titleTaps = 0, titleTimer = null;
-function titleTap() {
-  titleTaps++;
-  clearTimeout(titleTimer);
-  titleTimer = setTimeout(() => { titleTaps = 0; }, 2000);
-  if (titleTaps >= 5) { titleTaps = 0; openAdmin(); }
-}
-function openAdmin() {
-  const monsterSel = document.getElementById('adminMonsterId');
-  if (monsterSel.options.length === 0) {
-    ALL_MONSTERS.forEach(d => {
-      const opt = document.createElement('option');
-      opt.value = d.id;
-      opt.textContent = d.name + ' (' + RARITY_NAMES[d.rarity] + ')';
-      monsterSel.appendChild(opt);
-    });
-  }
-  const weaponSel = document.getElementById('adminWeaponId');
-  if (weaponSel.options.length === 0) {
-    WEAPONS_DATA.forEach(w => {
-      const opt = document.createElement('option');
-      opt.value = w.id;
-      opt.textContent = w.name + ' (' + RARITY_NAMES[w.rarity] + ')';
-      weaponSel.appendChild(opt);
-    });
-  }
-  const machineSel = document.getElementById('adminMachineId');
-  if (machineSel.options.length === 0) {
-    MACHINES_DATA.forEach(m => {
-      const opt = document.createElement('option');
-      opt.value = m.id;
-      opt.textContent = m.name;
-      machineSel.appendChild(opt);
-    });
-  }
-  document.getElementById('adminPanel').classList.remove('hidden');
-}
-function closeAdmin() { document.getElementById('adminPanel').classList.add('hidden'); }
-
-function adminGiveAll() {
-  ['ore','coal','metal','crystal','energy','gold'].forEach(res => {
-    const input = document.getElementById('adm' + res.charAt(0).toUpperCase() + res.slice(1));
-    const amt = parseInt(input.value) || 0;
-    if (res === 'gold') state.gold += amt;
-    else state.resources[res] = (state.resources[res] || 0) + amt;
-  });
-  const snowInp = document.getElementById('admSnow');
-  if (snowInp) state.snowflakes = (state.snowflakes || 0) + (parseInt(snowInp.value) || 0);
-  updateUI(); saveGame(); showToast('Ресурсы выданы');
-}
-function adminFillAll() {
-  ['ore','coal','metal','crystal','energy'].forEach(res => {
-    state.resources[res] = (state.resources[res] || 0) + 9999;
-  });
-  state.gold += 9999;
-  state.snowflakes = (state.snowflakes || 0) + 999;
-  updateUI(); saveGame(); showToast('+9999 всего');
-}
-function adminSetLevel() {
-  const lvl = parseInt(document.getElementById('admLevel').value) || 1;
-  state.level = Math.max(1, lvl);
-  updateUI(); saveGame(); showToast('Уровень: ' + state.level);
-}
-function adminGiveEgg() {
-  const t = document.getElementById('adminEggType').value;
-  const n = Math.max(1, parseInt(document.getElementById('admEggCount').value) || 1);
-  if (!state.eggs) state.eggs = {};
-  state.eggs[t] = (state.eggs[t] || 0) + n;
-  renderEggs(); saveGame(); showToast('+' + n + ' ' + EGGS[t].name);
-}
-function adminGiveEventEgg() {
-  const t = document.getElementById('adminEventEggType').value;
-  const n = Math.max(1, parseInt(document.getElementById('admEventEggCount').value) || 1);
-  if (!state.eggs) state.eggs = {};
-  state.eggs[t] = (state.eggs[t] || 0) + n;
-  renderEggs(); saveGame(); showToast('+' + n + ' ' + EGGS[t].name);
-}
-function adminSpawnMonster() {
-  const id = parseInt(document.getElementById('adminMonsterId').value);
-  const relic = document.getElementById('admMonsterRelic').checked;
-  const data = ALL_MONSTERS.find(d => d.id === id);
-  if (!data) return;
-  state.monsters.push({ uid: state.uidCounter++, dataId: data.id, relic: relic, weaponUid: null });
-  renderMonsters(); saveGame(); showToast('+' + data.name + (relic ? ' ✦' : ''));
-}
-function adminGiveWeapon() {
-  const id = document.getElementById('adminWeaponId').value;
-  const data = WEAPONS_DATA.find(w => w.id === id);
-  if (!data) return;
-  if (!state.weapons) state.weapons = [];
-  state.weapons.push({ uid: state.uidCounter++, dataId: data.id });
-  if (!state.weaponCollection) state.weaponCollection = {};
-  state.weaponCollection[data.id] = (state.weaponCollection[data.id] || 0) + 1;
-  renderWeapons(); saveGame(); showToast('+' + data.name);
-}
-function adminGiveMachine() {
-  const id = document.getElementById('adminMachineId').value;
-  const data = MACHINES_DATA.find(m => m.id === id);
-  if (!data) return;
-  if (!state.machines) state.machines = [];
-  state.machines.push({ uid: state.uidCounter++, dataId: data.id });
-  renderMachines(); saveGame(); showToast('+' + data.name);
-}
-function adminReset() {
-  if (!confirm('Сбросить всё?')) return;
-  localStorage.removeItem('lastSmithSave');
-  localStorage.removeItem('lastSmithSaveBackup');
-  localStorage.removeItem('lastSmithDailyTasks');
-  localStorage.removeItem('smithStreak');
-  localStorage.removeItem('smithLeaderboard');
-  localStorage.removeItem('smithSubClaimed');
-  localStorage.removeItem('smithSubShown');
-  location.reload();
 }
 
 /* ===== ПРОФИЛЬ ===== */
@@ -3488,9 +4127,16 @@ setInterval(() => { addSessionTime(1); }, 1000);
 
 /* ===== ИНИЦИАЛИЗАЦИЯ ===== */
 async function init() {
+  const adminTab=document.getElementById("adminTab"); if(adminTab) adminTab.style.display=isAdminUser()?"flex":"none";
+  // Keep the intro hidden until we know this Telegram account has no saved progress.
   const loaded = await loadGameAsync();
   gameReady = true;
   if (loaded && state.started) {
+    // Existing players are not forced through a tutorial added after their first launch.
+    if ((Number(state.tutorialVersion)||0) < 1) {
+      state.tutorialVersion = 1;
+      state.tutorialCompleted = true;
+    }
     document.getElementById('prologScreen').classList.add('hidden');
     if (!state.xp) state.xp = 0;
     if (!state.digging) state.digging = [];
@@ -3512,14 +4158,20 @@ async function init() {
     if (typeof state.snowflakes !== 'number') state.snowflakes = 0;
     if (!state.eventBossesCleared) state.eventBossesCleared = {};
     loadTasks();
-    calcOfflineIncome();
-    checkRef();
+    await calcOfflineIncome();
     updateUI();
     renderProfile();
+    if (!state.tutorialCompleted) showFirstRunGuide();
   } else {
+    document.getElementById("prologScreen").classList.remove("hidden");
     initProlog();
     showPrologScene();
+    if (prologSkipRequested) startGame();
+    if(loadDiagnostic){const diag=document.createElement("div");diag.textContent="Не удалось загрузить сохранение: " + loadDiagnostic;diag.style.cssText="display:block;color:#d9b36b;font-size:14px;padding:18px;max-width:90%;margin:16px auto;line-height:1.5;position:relative;z-index:5";document.querySelector(".prolog-content")?.appendChild(diag);}
   }
+  // Re-sync an already loaded Telegram account snapshot to the server on every launch.
+  // This seeds the global leaderboard and makes subscription rewards available on a fresh device.
+  if (loaded) { saveGame(); checkRef(); if (state.tutorialCompleted) maybeShowSubscribe(); }
   setInterval(() => {
     if (!dailyTasksDate || dailyTasksDate !== todayStr()) {
       loadTasks();
