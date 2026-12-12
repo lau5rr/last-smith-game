@@ -1459,27 +1459,28 @@ async function loadGameAsync() {
       value.eggs = parsed.eggs && typeof parsed.eggs === 'object' && !Array.isArray(parsed.eggs) ? parsed.eggs : {};
       // Normalize legacy IDs: older saves may contain numeric IDs as strings.
       // Rendering uses strict comparisons against the game's catalog IDs.
+      // Normalize known legacy IDs, but NEVER discard unknown inventory records.
+      // An item from an older/event catalog must remain in the save for recovery.
       value.monsters = Array.isArray(parsed.monsters) ? parsed.monsters
         .filter(item => item && typeof item === 'object')
-        .map(item => ({ ...item, dataId: Number(item.dataId), uid: Number(item.uid) || 0 }))
-        .filter(item => Number.isFinite(item.dataId) && ALL_MONSTERS.some(data => data.id === item.dataId)) : [];
+        .map(item => {
+          const numericId = Number(item.dataId);
+          return { ...item, dataId: Number.isFinite(numericId) ? numericId : item.dataId, uid: Number(item.uid) || 0 };
+        }) : [];
       value.weapons = Array.isArray(parsed.weapons) ? parsed.weapons
         .filter(item => item && typeof item === 'object')
-        .map(item => ({ ...item, dataId: String(item.dataId), uid: Number(item.uid) || 0 }))
-        .filter(item => WEAPONS_DATA.some(data => data.id === item.dataId)) : [];
+        .map(item => ({ ...item, dataId: String(item.dataId), uid: Number(item.uid) || 0 })) : [];
       value.incubator = Array.isArray(parsed.incubator) ? parsed.incubator
         .filter(item => item && typeof item === 'object')
-        .map(item => ({ ...item, uid: Number(item.uid) || 0, eggType: String(item.eggType || '') }))
-        .filter(item => !!EGGS[item.eggType]) : [];
+        .map(item => ({ ...item, uid: Number(item.uid) || 0, eggType: String(item.eggType || '') })) : [];
       value.digging = Array.isArray(parsed.digging) ? parsed.digging : [];
       value.machines = Array.isArray(parsed.machines) ? parsed.machines
         .filter(item => item && typeof item === 'object')
-        .map(item => ({ ...item, dataId: String(item.dataId), uid: Number(item.uid) || 0 }))
-        .filter(item => MACHINES_DATA.some(data => data.id === item.dataId)) : [];
+        .map(item => ({ ...item, dataId: String(item.dataId), uid: Number(item.uid) || 0 })) : [];
       value.weaponCollection = parsed.weaponCollection && typeof parsed.weaponCollection === 'object' && !Array.isArray(parsed.weaponCollection) ? parsed.weaponCollection : {};
       for (const [id, count] of Object.entries(value.eggs)) {
         value.eggs[id] = Math.max(0, Math.floor(Number(count) || 0));
-        if (!EGGS[id] || value.eggs[id] === 0) delete value.eggs[id];
+        if (value.eggs[id] === 0) delete value.eggs[id];
       }
       if (typeof value.uidCounter !== 'number' || !isFinite(value.uidCounter) || value.uidCounter < 1) {
         const maxUid = Math.max(0,
