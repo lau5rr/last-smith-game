@@ -1391,6 +1391,8 @@ async function saveCloudChunks(saveString) {
   const cloud = tg?.CloudStorage;
   if (!cloud) return false;
   const count = Math.ceil(saveString.length / CLOUD_CHUNK_SIZE);
+  if (!count || count > 100) return false;
+  const oldMetaRaw = await cloudCall('getItem', CLOUD_SAVE_PREFIX + '_meta');
   // Write a fresh generation first; the active pointer changes only after every chunk is stored.
   const generation = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8);
   for (let i=0; i<count; i++) {
@@ -1399,7 +1401,29 @@ async function saveCloudChunks(saveString) {
     if (ok !== true) return false;
   }
   const meta = JSON.stringify({ version: 2, generation, count });
-  return (await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_meta', meta)) === true;
+  const activated = (await cloudCall('setItem', CLOUD_SAVE_PREFIX + '_meta', meta)) === true;
+  if (!activated) return false;
+
+  // Remove the previous generation only after the new one is active.
+  try {
+    let oldGeneration = null, oldCount = 0;
+    const oldMeta = JSON.parse(oldMetaRaw || 'null');
+    if (oldMeta && oldMeta.version === 2 && typeof oldMeta.generation === 'string' &&
+        Number.isInteger(oldMeta.count) && oldMeta.count > 0 && oldMeta.count <= 100) {
+      oldGeneration = oldMeta.generation;
+      oldCount = oldMeta.count;
+    } else {
+      const legacyCount = parseInt(oldMetaRaw || '0', 10);
+      if (Number.isInteger(legacyCount) && legacyCount > 0 && legacyCount <= 100) oldCount = legacyCount;
+    }
+    for (let i=0; i<oldCount; i++) {
+      const key = oldGeneration
+        ? CLOUD_SAVE_PREFIX + '_' + oldGeneration + '_' + i
+        : CLOUD_SAVE_PREFIX + '_' + i;
+      await cloudCall('removeItem', key);
+    }
+  } catch(e) {}
+  return true;
 }
 async function loadCloudChunks() {
   const cloud = tg?.CloudStorage;
