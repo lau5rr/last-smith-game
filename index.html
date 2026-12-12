@@ -1482,13 +1482,13 @@ async function loadGameAsync() {
         value.eggs[id] = Math.max(0, Math.floor(Number(count) || 0));
         if (value.eggs[id] === 0) delete value.eggs[id];
       }
-      if (typeof value.uidCounter !== 'number' || !isFinite(value.uidCounter) || value.uidCounter < 1) {
-        const maxUid = Math.max(0,
-          ...value.monsters.map(m => Number(m?.uid) || 0),
-          ...value.weapons.map(m => Number(m?.uid) || 0),
-          ...value.machines.map(m => Number(m?.uid) || 0));
-        value.uidCounter = maxUid + 1;
-      }
+      const maxUid = Math.max(0,
+        ...value.monsters.map(item => Number(item?.uid) || 0),
+        ...value.weapons.map(item => Number(item?.uid) || 0),
+        ...value.machines.map(item => Number(item?.uid) || 0)),
+        savedUidCounter = Number(parsed.uidCounter);
+      // The default value (1) must not hide a missing or stale counter.
+      value.uidCounter = Math.max(1, Number.isFinite(savedUidCounter) ? savedUidCounter : 1, maxUid + 1);
       return value;
     } catch(e) { return null; }
   };
