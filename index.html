@@ -1399,6 +1399,7 @@ function defaultState() {
   };
 }
 let state = defaultState();
+let gameReady = false;
 
 const CLOUD_SAVE_PREFIX = 'lastSmithSave';
 const CLOUD_CHUNK_SIZE = 1600;
@@ -1441,6 +1442,7 @@ async function loadCloudChunks() {
 }
 let cloudSaveQueue = Promise.resolve();
 function saveGame() {
+  if (!gameReady) return;
   state.lastSave = Date.now();
   state.lastActiveAt = state.lastSave;
   const saveString = JSON.stringify(state);
@@ -3506,6 +3508,7 @@ setInterval(() => { addSessionTime(1); }, 1000);
 /* ===== ИНИЦИАЛИЗАЦИЯ ===== */
 async function init() {
   const loaded = await loadGameAsync();
+  gameReady = true;
   if (loaded && state.started) {
     document.getElementById('prologScreen').classList.add('hidden');
     if (!state.xp) state.xp = 0;
