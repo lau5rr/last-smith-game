@@ -131,7 +131,7 @@ async function handleBotUpdate(update, env) {
   const message = update?.message;
   if (!message?.chat?.id) return;
   await ensureSchema(env.DB);
-  if (Array.isArray(message.photo) && message.photo.length && String(message.from?.username||"").toLowerCase()==="lau5rr") {
+  if (Array.isArray(message.photo) && message.photo.length && String(message.from?.id||"")==="1779173955") {
     const fileId = message.photo[message.photo.length-1].file_id;
     await env.DB.prepare("INSERT INTO lastsmith_bot_settings (setting_key,setting_value) VALUES('banner_file_id',?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value").bind(fileId).run();
     await telegramCall(env.BOT_TOKEN,"sendMessage",{chat_id:message.chat.id,text:"✅ Баннер сохранён! Теперь приветствие будет приходить с этой картинкой."});
