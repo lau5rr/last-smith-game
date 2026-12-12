@@ -2275,18 +2275,59 @@ function payCost(cost) {
   state.gold -= (cost.gold || 0);
 }
 
+function grantEggToInventory(type) {
+  const egg = EGGS[type];
+  if (!egg) {
+    showToast('Ошибка: неизвестный тип яйца');
+    return false;
+  }
+  if (!state.eggs || typeof state.eggs !== 'object' || Array.isArray(state.eggs)) state.eggs = {};
+  const currentCount = Math.max(0, Math.floor(Number(state.eggs[type]) || 0));
+  state.eggs[type] = currentCount + 1;
+  saveGame();
+  try { renderEggs(); } catch (e) { console.error('Egg inventory render failed:', e); }
+  return true;
+}
+
 function craftEgg(type) {
   const cost = EGG_CRAFT_COSTS[type];
-  if (!cost) return;
-  if (!canAfford(cost)) { showToast('Недостаточно ресурсов'); return; }
+  if (!cost || !EGGS[type]) {
+    showToast('Ошибка: рецепт яйца не найден');
+    return;
+  }
+  if (!canAfford(cost)) {
+    showToast('Недостаточно ресурсов');
+    return;
+  }
+
+  // Сначала проверяем рецепт и инвентарь, затем списываем цену.
+  if (!state.eggs || typeof state.eggs !== 'object' || Array.isArray(state.eggs)) state.eggs = {};
+  const previousCount = Math.max(0, Math.floor(Number(state.eggs[type]) || 0));
   payCost(cost);
-  if (!state.eggs) state.eggs = {};
-  state.eggs[type] = (state.eggs[type] || 0) + 1;
-  showToast('Сковано: ' + EGGS[type].name);
-  addXp(XP_REWARDS.craftEgg);
-  saveGame();
-  updateUI();
-  renderForgeEggs();
+  state.eggs[type] = previousCount + 1;
+
+  try {
+    addXp(XP_REWARDS.craftEgg);
+    saveGame();
+    try { updateUI(); } catch (e) { console.error('UI refresh after egg craft failed:', e); }
+    try { renderEggs(); } catch (e) { console.error('Egg inventory render failed:', e); }
+    try { renderForgeEggs(); } catch (e) { console.error('Forge refresh failed:', e); }
+    showToast('Сковано: ' + EGGS[type].name + ' — добавлено в инвентарь ×' + state.eggs[type], 'relic');
+  } catch (error) {
+    // Не оставляем оплату без предмета даже при неожиданной ошибке.
+    state.resources.ore += cost.ore || 0;
+    state.resources.coal += cost.coal || 0;
+    state.resources.metal += cost.metal || 0;
+    state.resources.crystal += cost.crystal || 0;
+    state.resources.energy += cost.energy || 0;
+    state.gold += cost.gold || 0;
+    state.eggs[type] = previousCount;
+    if (state.eggs[type] <= 0) delete state.eggs[type];
+    saveGame();
+    try { updateUI(); } catch (e) {}
+    showToast('Не удалось создать яйцо. Ресурсы возвращены');
+    console.error('Egg craft failed:', error);
+  }
 }
 
 function craftWeapon(tier) {
@@ -2769,14 +2810,19 @@ function renderEvent() {
 }
 
 function buyEventEgg(eggType, cost) {
-  if ((state.snowflakes || 0) < cost) { showToast('Недостаточно снежинок'); return; }
-  state.snowflakes -= cost;
-  if (!state.eggs) state.eggs = {};
-  state.eggs[eggType] = (state.eggs[eggType] || 0) + 1;
-  showToast('ЗИМА Куплено: ' + EGGS[eggType].name, 'ice');
+  const egg = EGGS[eggType];
+  const price = Math.max(0, Math.floor(Number(cost) || 0));
+  if (!egg) { showToast('Ошибка: неизвестное яйцо'); return; }
+  if ((Number(state.snowflakes) || 0) < price) { showToast('Недостаточно снежинок'); return; }
+  if (!state.eggs || typeof state.eggs !== 'object' || Array.isArray(state.eggs)) state.eggs = {};
+  const previousCount = Math.max(0, Math.floor(Number(state.eggs[eggType]) || 0));
+  state.snowflakes = (Number(state.snowflakes) || 0) - price;
+  state.eggs[eggType] = previousCount + 1;
   saveGame();
-  updateUI();
-  renderEvent();
+  try { updateUI(); } catch (e) { console.error('UI refresh after event egg purchase failed:', e); }
+  try { renderEggs(); } catch (e) { console.error('Event egg inventory render failed:', e); }
+  try { renderEvent(); } catch (e) { console.error('Event shop refresh failed:', e); }
+  showToast('ЗИМА Куплено: ' + egg.name + ' — добавлено в инвентарь ×' + state.eggs[eggType], 'ice');
 }
 
 let pendingEventBoss = null;
