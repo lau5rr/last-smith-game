@@ -3115,8 +3115,33 @@ function openSubscribeLink() {
   if (tg && tg.openTelegramLink) tg.openTelegramLink(SUBSCRIBE_CONFIG.channel);
   else window.open(SUBSCRIBE_CONFIG.channel, '_blank');
 }
-function claimSubscribeReward() {
-  showToast('Проверка подписки пока не подключена к серверу бота. Награда не выдана.');
+let subscribeClaimInProgress = false;
+async function claimSubscribeReward() {
+  if (subscribeClaimInProgress) return;
+  if (!telegramAuthHeaders()) {
+    showToast('Открой игру через Telegram, чтобы проверить подписку.');
+    return;
+  }
+  subscribeClaimInProgress = true;
+  try {
+    await serverSaveQueue;
+    const result = await serverRequest('/api/subscribe/claim', { method: 'POST' });
+    if (!result || !result.save) throw new Error('Сервер не вернул сохранение. Попробуй ещё раз.');
+    state.eggs = result.save.eggs && typeof result.save.eggs === 'object' ? result.save.eggs : state.eggs;
+    state.lastSave = Number(result.save.lastSave) || Date.now();
+    localStorage.setItem('smithSubClaimed', '1');
+    saveGame();
+    updateUI();
+    renderEggs();
+    renderForgeEggs();
+    const modal = document.getElementById('subscribeModal');
+    if (modal) modal.classList.add('hidden');
+    showToast(result.alreadyClaimed ? 'Награда уже была получена — яйцо восстановлено из сохранения.' : 'Подписка подтверждена! Легендарное яйцо получено.', 'relic');
+  } catch(error) {
+    showToast(error.message || 'Не удалось проверить подписку. Попробуй позже.');
+  } finally {
+    subscribeClaimInProgress = false;
+  }
 }
 
 /* ===== ИВЕНТ ===== */
