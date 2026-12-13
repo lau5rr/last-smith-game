@@ -90,7 +90,7 @@
     padding:10px 14px; outline:none; border-radius:2px; }
   .search-bar input:focus { border-color:var(--gold-dim); }
   .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-grid label{font-size:13px;color:var(--text-dim)}.admin-grid input,.admin-input{display:block;background:var(--bg2);border:2px solid var(--line);color:var(--text);font-family:VT323,monospace;font-size:17px;padding:9px;min-width:0;width:100%;margin-top:4px}.admin-player,.admin-promo{padding:10px;border:1px solid var(--line);margin:6px 0;background:var(--bg2);font-size:14px}.admin-player{cursor:pointer}
-  .settings-option{padding:14px 4px;border-bottom:1px solid var(--line);font-size:17px}.settings-option label{display:flex;align-items:center;justify-content:space-between;gap:14px}.settings-option input{width:22px;height:22px;accent-color:var(--gold);flex-shrink:0}body.compact-ui .block{padding:10px;margin-bottom:10px}body.compact-ui .tab{min-height:48px;padding:8px 3px}body.reduced-motion *,body.reduced-motion *::before,body.reduced-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .settings-option{padding:14px 4px;border-bottom:1px solid var(--line);font-size:17px}.settings-option label{display:flex;align-items:center;justify-content:space-between;gap:14px}.settings-option input{width:22px;height:22px;accent-color:var(--gold);flex-shrink:0}.settings-help{font-size:13px;color:var(--text-dim);line-height:1.35;margin-top:6px}body.compact-ui #resources{padding:4px 0}body.compact-ui .res{padding:1px 2px}body.compact-ui .res-label{font-size:10px}body.compact-ui .res-val{font-size:16px}body.compact-ui #titleBar{padding:7px 10px}body.compact-ui #main{padding:8px 10px 130px}body.compact-ui .section{margin:9px 0 7px;font-size:13px}body.compact-ui .block{padding:9px;margin-bottom:8px}body.compact-ui .block-header{font-size:15px;margin-bottom:8px;padding-bottom:6px}body.compact-ui .row{padding:8px 10px;margin-bottom:6px;gap:8px}body.compact-ui .btn{min-height:40px;padding:8px 11px;font-size:14px}body.compact-ui .btn.big{padding:10px 16px;font-size:17px}body.compact-ui .tab{min-height:42px;padding:7px 2px;font-size:12px}body.compact-ui .tab-row.main .tab{padding:8px 2px;font-size:12px}body.compact-ui .tab-row.sub .tab{padding:7px 2px;font-size:12px}body.compact-ui .modal-content{padding:14px}body.compact-ui .monster-grid{gap:7px}body.compact-ui .m-card{padding:8px 5px}body.compact-ui .m-sprite{width:54px;height:54px}
   .search-bar select { background:var(--bg2); border:2px solid var(--line);
     color:var(--text); font-family:'VT323',monospace; font-size:15px;
     padding:10px; outline:none; cursor:pointer; border-radius:2px; }
@@ -840,9 +840,8 @@
   <div class="modal-content">
     <button class="close-btn" onclick="closeModal(&quot;playerSettingsModal&quot;)">×</button>
     <h2>НАСТРОЙКИ</h2>
-    <div class="settings-option"><label><span>Вибрация при уведомлениях</span><input id="settingVibration" type="checkbox" onchange="updatePlayerSetting(&quot;vibration&quot;,this.checked)"></label></div>
-    <div class="settings-option"><label><span>Компактный интерфейс</span><input id="settingCompact" type="checkbox" onchange="updatePlayerSetting(&quot;compactUI&quot;,this.checked)"></label></div>
-    <div class="settings-option"><label><span>Уменьшить анимации</span><input id="settingMotion" type="checkbox" onchange="updatePlayerSetting(&quot;reducedMotion&quot;,this.checked)"></label></div>
+    <div class="settings-option"><label><span>Компактный интерфейс</span><input id="settingCompact" type="checkbox" onchange="updatePlayerSetting(&quot;compactUI&quot;,this.checked)"></label><div class="settings-help">Уменьшает панели, кнопки и отступы, чтобы больше помещалось на экране.</div></div>
+    <button class="btn big" style="width:100%;margin-top:16px" onclick="replayFirstRunGuide()">⚒ ПОВТОРИТЬ ОБУЧЕНИЕ</button>
     <button class="btn" style="width:100%;margin-top:16px" onclick="closeModal(&quot;playerSettingsModal&quot;)">ГОТОВО</button>
   </div>
 </div>
@@ -4117,11 +4116,12 @@ function showToast(text, type = '') {
 }
 
 const PLAYER_SETTINGS_KEY='lastSmithPlayerSettings';
-const DEFAULT_PLAYER_SETTINGS={vibration:true,compactUI:false,reducedMotion:false};
+const DEFAULT_PLAYER_SETTINGS={compactUI:false};
 function getPlayerSettings(){try{return {...DEFAULT_PLAYER_SETTINGS,...JSON.parse(localStorage.getItem(PLAYER_SETTINGS_KEY)||'{}')};}catch(e){return {...DEFAULT_PLAYER_SETTINGS};}}
-function applyPlayerSettings(){const s=getPlayerSettings();document.body.classList.toggle('compact-ui',!!s.compactUI);document.body.classList.toggle('reduced-motion',!!s.reducedMotion);}
-function openPlayerSettings(){const s=getPlayerSettings();document.getElementById('settingVibration').checked=!!s.vibration;document.getElementById('settingCompact').checked=!!s.compactUI;document.getElementById('settingMotion').checked=!!s.reducedMotion;document.getElementById('playerSettingsModal').classList.remove('hidden');}
-function updatePlayerSetting(key,value){const s=getPlayerSettings();if(!(key in DEFAULT_PLAYER_SETTINGS))return;s[key]=!!value;localStorage.setItem(PLAYER_SETTINGS_KEY,JSON.stringify(s));applyPlayerSettings();showToast('Настройки сохранены','success');}
+function applyPlayerSettings(){const s=getPlayerSettings();document.body.classList.toggle('compact-ui',!!s.compactUI);}
+function openPlayerSettings(){const s=getPlayerSettings();document.getElementById('settingCompact').checked=!!s.compactUI;document.getElementById('playerSettingsModal').classList.remove('hidden');}
+function updatePlayerSetting(key,value){if(key!=='compactUI')return;const s=getPlayerSettings();s.compactUI=!!value;localStorage.setItem(PLAYER_SETTINGS_KEY,JSON.stringify(s));applyPlayerSettings();showToast('Компактный интерфейс '+(s.compactUI?'включён':'выключен'),'success');}
+function replayFirstRunGuide(){const modal=document.getElementById('playerSettingsModal');if(modal)modal.classList.add('hidden');if(!state.started){showToast('Сначала начни новую игру.','error');return;}firstRunPreviewMode=true;firstRunIndex=0;renderFirstRunGuide();const overlay=document.getElementById('firstRunGuide');if(overlay)overlay.classList.remove('hidden');}
 
 /* ===== ПРОФИЛЬ ===== */
 function getPlayerName() {
