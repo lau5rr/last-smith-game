@@ -90,7 +90,8 @@
     padding:10px 14px; outline:none; border-radius:2px; }
   .search-bar input:focus { border-color:var(--gold-dim); }
   .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-grid label{font-size:13px;color:var(--text-dim)}.admin-grid input,.admin-input{display:block;background:var(--bg2);border:2px solid var(--line);color:var(--text);font-family:VT323,monospace;font-size:17px;padding:9px;min-width:0;width:100%;margin-top:4px}.admin-player,.admin-promo{padding:10px;border:1px solid var(--line);margin:6px 0;background:var(--bg2);font-size:14px}.admin-player{cursor:pointer}
-  .settings-option{padding:14px 4px;border-bottom:1px solid var(--line);font-size:17px}.settings-option label{display:flex;align-items:center;justify-content:space-between;gap:14px}.settings-option input{width:22px;height:22px;accent-color:var(--gold);flex-shrink:0}.settings-help{font-size:13px;color:var(--text-dim);line-height:1.35;margin-top:6px}body.compact-ui #resources{padding:4px 0}body.compact-ui .res{padding:1px 2px}body.compact-ui .res-label{font-size:10px}body.compact-ui .res-val{font-size:16px}body.compact-ui #titleBar{padding:7px 10px}body.compact-ui #main{padding:8px 10px 130px}body.compact-ui .section{margin:9px 0 7px;font-size:13px}body.compact-ui .block{padding:9px;margin-bottom:8px}body.compact-ui .block-header{font-size:15px;margin-bottom:8px;padding-bottom:6px}body.compact-ui .row{padding:8px 10px;margin-bottom:6px;gap:8px}body.compact-ui .btn{min-height:40px;padding:8px 11px;font-size:14px}body.compact-ui .btn.big{padding:10px 16px;font-size:17px}body.compact-ui .tab{min-height:42px;padding:7px 2px;font-size:12px}body.compact-ui .tab-row.main .tab{padding:8px 2px;font-size:12px}body.compact-ui .tab-row.sub .tab{padding:7px 2px;font-size:12px}body.compact-ui .modal-content{padding:14px}body.compact-ui .monster-grid{gap:7px}body.compact-ui .m-card{padding:8px 5px}body.compact-ui .m-sprite{width:54px;height:54px}
+  .settings-option{padding:14px 4px;border-bottom:1px solid var(--line);font-size:17px}.settings-option label{display:flex;align-items:center;justify-content:space-between;gap:14px}.settings-option input{width:22px;height:22px;accent-color:var(--gold);flex-shrink:0}.settings-help{font-size:13px;color:var(--text-dim);line-height:1.35;margin-top:6px}html.compact-ui #main .block,body.compact-ui #main .block{padding:7px 9px!important;margin-bottom:7px!important}html.compact-ui #main .block-header,body.compact-ui #main .block-header{font-size:14px!important;margin-bottom:6px!important;padding-bottom:5px!important}html.compact-ui #main .btn,body.compact-ui #main .btn{min-height:36px!important;padding:6px 9px!important;font-size:13px!important}html.compact-ui #main .btn.big,body.compact-ui #main .btn.big{min-height:40px!important;padding:8px 12px!important;font-size:15px!important}html.compact-ui #main .row,body.compact-ui #main .row{padding:6px 8px!important;margin-bottom:5px!important}html.compact-ui #main .monster-grid,body.compact-ui #main .monster-grid{gap:6px!important}html.compact-ui #main .m-card,body.compact-ui #main .m-card{padding:6px 4px!important}html.compact-ui #main .tab,body.compact-ui #main .tab{min-height:38px!important;padding:5px 2px!important;font-size:11px!important}
+  body.compact-ui #resources{padding:4px 0}body.compact-ui .res{padding:1px 2px}body.compact-ui .res-label{font-size:10px}body.compact-ui .res-val{font-size:16px}body.compact-ui #titleBar{padding:7px 10px}body.compact-ui #main{padding:8px 10px 130px}body.compact-ui .section{margin:9px 0 7px;font-size:13px}body.compact-ui .block{padding:9px;margin-bottom:8px}body.compact-ui .block-header{font-size:15px;margin-bottom:8px;padding-bottom:6px}body.compact-ui .row{padding:8px 10px;margin-bottom:6px;gap:8px}body.compact-ui .btn{min-height:40px;padding:8px 11px;font-size:14px}body.compact-ui .btn.big{padding:10px 16px;font-size:17px}body.compact-ui .tab{min-height:42px;padding:7px 2px;font-size:12px}body.compact-ui .tab-row.main .tab{padding:8px 2px;font-size:12px}body.compact-ui .tab-row.sub .tab{padding:7px 2px;font-size:12px}body.compact-ui .modal-content{padding:14px}body.compact-ui .monster-grid{gap:7px}body.compact-ui .m-card{padding:8px 5px}body.compact-ui .m-sprite{width:54px;height:54px}
   .search-bar select { background:var(--bg2); border:2px solid var(--line);
     color:var(--text); font-family:'VT323',monospace; font-size:15px;
     padding:10px; outline:none; cursor:pointer; border-radius:2px; }
@@ -721,16 +722,63 @@
     <div id="viewAdmin" class="hidden">
       <div class="block">
         <div class="block-header"><span class="bh-icon gold"></span>АДМИН-ПАНЕЛЬ</div>
-        <div style="font-size:14px;color:var(--text-dim);margin-bottom:12px">Игроки и управление рассылками.</div>
+        <div class="block" style="border:1px solid var(--ice);margin-top:10px"><div class="block-header"><span class="bh-icon ice"></span>ВИДИМОСТЬ МОЕГО АККАУНТА</div><div id="adminVisibilityStatus" style="font-size:14px;color:var(--text-dim);margin:8px 0">Проверяем настройки…</div><button id="adminVisibilityBtn" class="btn big ice" style="width:100%" onclick="adminToggleVisibility()">ЗАГРУЗКА…</button><div style="font-size:12px;color:var(--text-dim);margin-top:8px">Скрывает твой аккаунт из общего топа игроков. Админ-панель и сохранение останутся доступны.</div></div>
+        <div class="block" style="border:1px solid var(--gold-dim);margin-top:10px"><div class="block-header"><span class="bh-icon gold"></span>БЕЗОПАСНОСТЬ БОТА</div><div style="font-size:13px;color:var(--text-dim);line-height:1.5;margin:8px 0">После добавления Secret <b>BOT_WEBHOOK_SECRET</b> в настройках Cloudflare нажми кнопку, чтобы переключить Telegram на новый защищённый webhook. Сам секрет никому не отправляй.</div><button id="adminWebhookBtn" class="btn" style="width:100%" onclick="adminSetupWebhook()">ПЕРЕПОДКЛЮЧИТЬ TELEGRAM WEBHOOK</button><div id="adminWebhookStatus" style="font-size:12px;color:var(--text-dim);margin-top:8px"></div></div><button class="btn" style="width:100%;margin-top:8px" onclick="adminPreviewFirstRunGuide()">ПРЕДПРОСМОТР ПЕРВОЙ МИНУТЫ</button>
+        <div style="font-size:14px;color:var(--text-dim);margin-bottom:12px">Управление игроками. Все операции проверяются сервером.</div>
         <button class="btn big" style="width:100%;margin-bottom:10px" onclick="adminOpenAllPlayers()">ОТКРЫТЬ ВСЕХ ИГРОКОВ</button>
-        <div class="search-bar"><input id="adminSearch" placeholder="Поиск по Telegram ID или нику"><button class="btn small" onclick="adminSearchPlayers(true)">НАЙТИ</button></div>
-        <div id="adminPlayersCount" style="font-size:13px;color:var(--text-dim);margin-bottom:6px"></div>
-        <div id="adminPlayers" class="block-empty-msg">Нажми «Открыть всех игроков» или найди игрока.</div>
+        <div class="search-bar"><input id="adminSearch" placeholder="Telegram ID или ник"><button class="btn small" onclick="adminSearchPlayers()">НАЙТИ</button></div>
+        <div id="adminPlayers" class="block-empty-msg">Загрузка списка игроков…</div>
+        <div id="adminPlayersCount" style="font-size:13px;color:var(--text-dim);margin-top:8px"></div>
         <button id="adminLoadMore" class="btn small" style="width:100%;display:none;margin-top:8px" onclick="adminLoadMorePlayers()">ПОКАЗАТЬ ЕЩЁ</button>
       </div>
       <div class="block">
+        <div class="block-header"><span class="bh-icon green"></span>ВЫДАТЬ / СПИСАТЬ РЕСУРСЫ</div>
+        <input id="adminTarget" class="admin-input" placeholder="Telegram ID игрока" style="width:100%;margin-bottom:8px">
+        <div class="admin-grid">
+          <label>Золото<input id="adm_gold" type="number" value="0"></label><label>Снежинки<input id="adm_snowflakes" type="number" value="0"></label>
+          <label>Руда<input id="adm_ore" type="number" value="0"></label><label>Уголь<input id="adm_coal" type="number" value="0"></label>
+          <label>Металл<input id="adm_metal" type="number" value="0"></label><label>Кристалл<input id="adm_crystal" type="number" value="0"></label>
+          <label>Энергия<input id="adm_energy" type="number" value="0"></label><label>Обычные яйца<input id="adm_egg_common" type="number" value="0"></label>
+          <label>Необычные яйца<input id="adm_egg_uncommon" type="number" value="0"></label><label>Редкие яйца<input id="adm_egg_rare" type="number" value="0"></label>
+          <label>Легендарные яйца<input id="adm_egg_legend" type="number" value="0"></label>
+        </div>
+        <button class="btn big" style="width:100%;margin-top:12px" onclick="adminGrant()">ПРИМЕНИТЬ</button>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon gold"></span>УРОВЕНЬ И ПРЕДМЕТЫ ИГРОКА</div>
+        <label>Установить уровень<input id="adminLevelValue" type="number" min="1" max="100000" value="1" class="admin-input" style="width:100%"></label>
+        <button class="btn small" style="width:100%;margin-top:8px" onclick="adminSetPlayerLevel()">ИЗМЕНИТЬ УРОВЕНЬ</button>
+        <label style="display:block;margin-top:12px">Тип предмета<select id="adminAssetType" class="admin-input" style="width:100%"><option value="monster">Питомец</option><option value="weapon">Оружие</option><option value="machine">Машина</option></select></label>
+        <label style="display:block;margin-top:8px">Предмет<select id="adminAssetId" class="admin-input" style="width:100%"></select></label>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="adminAssetRelic" type="checkbox" style="width:auto"> Реликтовый питомец</label>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" style="flex:1" onclick="adminAsset('grant')">ВЫДАТЬ</button><button class="btn small" style="flex:1" onclick="adminAsset('remove')">УДАЛИТЬ</button></div>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon red"></span>УПРАВЛЕНИЕ ИГРОКОМ</div>
+        <button class="btn small" style="width:100%;margin-bottom:8px" onclick="adminPlayerAction('reset')">СБРОСИТЬ ПРОГРЕСС ИГРОКА</button>
+        <button class="btn small" style="width:100%;margin-bottom:8px" onclick="adminPlayerAction('block')">ЗАБЛОКИРОВАТЬ ИГРОКА</button>
+        <button class="btn small" style="width:100%" onclick="adminPlayerAction('unblock')">СНЯТЬ БЛОКИРОВКУ</button>
+      </div>
+      <div class="block">
+        <div class="block-header"><span class="bh-icon ice"></span>ПРОМОКОДЫ</div>
+        <input id="promoCode" class="admin-input" placeholder="Например WINTER2026" maxlength="40" style="width:100%;margin-bottom:8px">
+        <div class="admin-grid">
+          <label>Золото<input id="pr_gold" type="number" value="0"></label><label>Снежинки<input id="pr_snowflakes" type="number" value="0"></label>
+          <label>Руда<input id="pr_ore" type="number" value="0"></label><label>Уголь<input id="pr_coal" type="number" value="0"></label>
+          <label>Металл<input id="pr_metal" type="number" value="0"></label><label>Кристалл<input id="pr_crystal" type="number" value="0"></label>
+          <label>Энергия<input id="pr_energy" type="number" value="0"></label><label>Обычные яйца<input id="pr_egg_common" type="number" value="0"></label><label>Необычные яйца<input id="pr_egg_uncommon" type="number" value="0"></label><label>Редкие яйца<input id="pr_egg_rare" type="number" value="0"></label>
+          <label>Легендарные яйца<input id="pr_egg_legend" type="number" value="0"></label>
+        </div>
+        <label style="display:block;margin-top:8px">Лимит активаций (0 — без лимита)<input id="promoMaxUses" type="number" min="0" value="0" class="admin-input" style="width:100%"></label>
+        <label style="display:block;margin-top:8px">Дата окончания (необязательно)<input id="promoExpires" type="datetime-local" class="admin-input" style="width:100%"></label>
+        <button class="btn big ice" style="width:100%;margin-top:12px" onclick="adminCreatePromo()">СОЗДАТЬ ПРОМОКОД</button>
+        <div id="adminPromos" style="margin-top:12px"></div>
+      </div>
+      <div class="block"><button class="btn small" onclick="switchView('profile')">← В ПРОФИЛЬ</button></div>
+
+      <div class="block">
         <div class="block-header"><span class="bh-icon ice"></span>РАССЫЛКА В TELEGRAM-БОТ</div>
-        <div style="font-size:14px;color:var(--text-dim);line-height:1.45;margin-bottom:10px">Сообщение придёт игрокам в личный чат с ботом. Доставку тем, кто заблокировал бота, Telegram отклонит.</div>
+        <div style="font-size:14px;color:var(--text-dim);line-height:1.45;margin-bottom:10px">Отправка сообщения игрокам, которые запускали бота. Если пользователь заблокировал бота, Telegram не доставит сообщение.</div>
         <textarea id="adminBroadcastText" class="admin-input" rows="5" maxlength="3500" placeholder="Напиши сообщение для всех игроков..." style="width:100%;resize:vertical"></textarea>
         <div id="adminBroadcastStatus" style="font-size:13px;color:var(--text-dim);margin:10px 0">Рассылка не запущена.</div>
         <button id="adminBroadcastBtn" class="btn big ice" style="width:100%" onclick="adminStartBroadcast()">НАЧАТЬ РАССЫЛКУ</button>
@@ -841,7 +889,7 @@
     <button class="close-btn" onclick="closeModal(&quot;playerSettingsModal&quot;)">×</button>
     <h2>НАСТРОЙКИ</h2>
     <div class="settings-option"><label><span>Компактный интерфейс</span><input id="settingCompact" type="checkbox" onchange="updatePlayerSetting(&quot;compactUI&quot;,this.checked)"></label><div class="settings-help">Уменьшает панели, кнопки и отступы, чтобы больше помещалось на экране.</div></div>
-    <button class="btn big" style="width:100%;margin-top:16px" onclick="replayFirstRunGuide()">⚒ ПОВТОРИТЬ ОБУЧЕНИЕ</button>
+    <button class="btn big" style="width:100%;margin-top:16px" onclick="replayFirstRunGuide()">⚒ ПРОЙТИ ОБУЧЕНИЕ ЗАНОВО</button>
     <button class="btn" style="width:100%;margin-top:16px" onclick="closeModal(&quot;playerSettingsModal&quot;)">ГОТОВО</button>
   </div>
 </div>
@@ -1520,11 +1568,27 @@ async function adminSearchPlayers(reset=true){
   const page=reset?0:adminPlayersPage,list=document.getElementById("adminPlayers");if(!list)return;
   adminPlayersBusy=true;const more=document.getElementById("adminLoadMore"),count=document.getElementById("adminPlayersCount");
   if(reset){list.replaceChildren();list.textContent="Загружаем игроков…";if(more)more.style.display="none";}
-  try{const data=await serverRequest("/api/admin/players?q="+encodeURIComponent(q)+"&page="+page+"&limit=50");if(reset)list.replaceChildren();
-    const players=Array.isArray(data.players)?data.players:[];if(!players.length&&reset)list.textContent="Игроки не найдены.";
-    for(const player of players){const card=document.createElement("div");card.className="admin-player";card.textContent=String(player.player_name||"Игрок")+" · ID: "+String(player.telegram_id)+" · Ур. "+String(player.level)+" · Очки "+String(player.score);list.appendChild(card);}
-    adminPlayersPage=page+1;if(count)count.textContent="Найдено: "+String(data.total||0)+" · Показано: "+String(Math.min((page+1)*50,Number(data.total)||0));if(more)more.style.display=data.hasMore?"block":"none";
-  }catch(error){if(reset)list.textContent="Не удалось загрузить игроков.";showToast("Ошибка: "+String(error?.message||error),"error");}finally{adminPlayersBusy=false;}
+  try{
+    const data=await serverRequest("/api/admin/players?q="+encodeURIComponent(q)+"&page="+page+"&limit=50");
+    if(reset)list.replaceChildren();
+    const players=Array.isArray(data.players)?data.players:[];
+    if(!players.length&&reset)list.textContent="Игроки не найдены.";
+    for(const player of players){
+      const card=document.createElement("div");card.className="admin-player";
+      card.textContent=String(player.player_name||"Игрок")+" · ID: "+String(player.telegram_id)+" · Ур. "+String(player.level)+" · Очки "+String(player.score);
+      card.style.cursor="pointer";
+      card.addEventListener("click",()=>{
+        const target=document.getElementById("adminTarget");if(target)target.value=String(player.telegram_id||"");
+        const level=document.getElementById("adminLevelValue");if(level)level.value=String(player.level||1);
+        card.style.outline="1px solid var(--gold)";
+      });
+      list.appendChild(card);
+    }
+    adminPlayersPage=page+1;
+    if(count)count.textContent="Найдено: "+String(data.total||0)+" · Показано: "+String(Math.min((page+1)*50,Number(data.total)||0));
+    if(more)more.style.display=data.hasMore?"block":"none";
+  }catch(error){if(reset)list.textContent="Не удалось загрузить игроков.";showToast("Ошибка: "+String(error?.message||error),"error");}
+  finally{adminPlayersBusy=false;}
 }
 function adminOpenAllPlayers(){const search=document.getElementById("adminSearch");if(search)search.value="";adminSearchPlayers(true);}
 function adminLoadMorePlayers(){adminSearchPlayers(false);}
@@ -4054,7 +4118,7 @@ function closeBattleScreen() {
 /* ===== ВКЛАДКИ ===== */
 function switchView(name) {
   if(name==="admin"&&!isAdminUser()){showToast("Доступ запрещён","error");return;}
-  if(name==="admin"){adminLoadBroadcast();}
+  if(name==="admin"){adminInitSelectors();adminSearchPlayers(true);adminLoadPromos();adminLoadVisibility();adminLoadBroadcast();}
   document.body.classList.toggle('winter-event', name === 'event');
   document.querySelectorAll('#main > div').forEach(v => v.classList.add('hidden'));
   const view = document.getElementById('view' + name.charAt(0).toUpperCase() + name.slice(1));
@@ -4118,7 +4182,7 @@ function showToast(text, type = '') {
 const PLAYER_SETTINGS_KEY='lastSmithPlayerSettings';
 const DEFAULT_PLAYER_SETTINGS={compactUI:false};
 function getPlayerSettings(){try{return {...DEFAULT_PLAYER_SETTINGS,...JSON.parse(localStorage.getItem(PLAYER_SETTINGS_KEY)||'{}')};}catch(e){return {...DEFAULT_PLAYER_SETTINGS};}}
-function applyPlayerSettings(){const s=getPlayerSettings();document.body.classList.toggle('compact-ui',!!s.compactUI);}
+function applyPlayerSettings(){const s=getPlayerSettings();document.documentElement.classList.toggle('compact-ui',!!s.compactUI);document.body.classList.toggle('compact-ui',!!s.compactUI);}
 function openPlayerSettings(){const s=getPlayerSettings();document.getElementById('settingCompact').checked=!!s.compactUI;document.getElementById('playerSettingsModal').classList.remove('hidden');}
 function updatePlayerSetting(key,value){if(key!=='compactUI')return;const s=getPlayerSettings();s.compactUI=!!value;localStorage.setItem(PLAYER_SETTINGS_KEY,JSON.stringify(s));applyPlayerSettings();showToast('Компактный интерфейс '+(s.compactUI?'включён':'выключен'),'success');}
 function replayFirstRunGuide(){const modal=document.getElementById('playerSettingsModal');if(modal)modal.classList.add('hidden');if(!state.started){showToast('Сначала начни новую игру.','error');return;}firstRunPreviewMode=true;firstRunIndex=0;renderFirstRunGuide();const overlay=document.getElementById('firstRunGuide');if(overlay)overlay.classList.remove('hidden');}
