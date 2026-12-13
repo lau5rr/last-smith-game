@@ -1647,7 +1647,7 @@ async function serverRequest(path, options={}) {
   const auth = telegramAuthHeaders();
   if (!auth) { loadDiagnostic = "Telegram не передал данные авторизации (initData)."; throw new Error(loadDiagnostic); }
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
+  const timeout = setTimeout(() => controller.abort(), 20000);
   try {
     const response = await fetch(SERVER_API_URL + path, {
       ...options,
