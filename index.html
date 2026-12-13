@@ -89,7 +89,7 @@
     color:var(--text); font-family:'VT323',monospace; font-size:17px;
     padding:10px 14px; outline:none; border-radius:2px; }
   .search-bar input:focus { border-color:var(--gold-dim); }
-  .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-grid label{font-size:13px;color:var(--text-dim)}.admin-grid input,.admin-input{display:block;background:var(--bg2);border:2px solid var(--line);color:var(--text);font-family:VT323,monospace;font-size:17px;padding:9px;min-width:0;width:100%;margin-top:4px}.admin-player,.admin-promo{padding:10px;border:1px solid var(--line);margin:6px 0;background:var(--bg2);font-size:14px}.admin-player{cursor:pointer}
+  .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-grid label{font-size:13px;color:var(--text-dim)}.admin-grid input,.admin-input{display:block;background:var(--bg2);border:2px solid var(--line);color:var(--text);font-family:VT323,monospace;font-size:17px;padding:9px;min-width:0;width:100%;margin-top:4px}.admin-player,.admin-promo{padding:10px;border:1px solid var(--line);margin:6px 0;background:var(--bg2);font-size:14px}.admin-player{display:flex;align-items:center;gap:9px;cursor:default;border-radius:3px}.admin-player.is-hidden{opacity:.68;border-style:dashed}.admin-player.selected{border-color:var(--gold);background:var(--panel2)}.admin-player-number{flex:0 0 34px;text-align:center;color:var(--gold);font-size:18px;font-weight:bold}.admin-player-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}.admin-player-info strong{font-size:16px;color:var(--text)}.admin-player-info span{font-size:12px;color:var(--text-dim)}.admin-player-status{font-size:11px;color:var(--green)}.admin-player.is-hidden .admin-player-status{color:var(--rust)}.admin-player-controls{display:flex;flex-direction:column;gap:5px}.admin-player-controls .btn{min-height:30px;padding:4px 7px;font-size:12px;letter-spacing:1px}.admin-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 14px}.admin-shortcuts .btn{padding:8px 4px;min-height:38px;font-size:13px;letter-spacing:1px}.admin-panel-hint{padding:9px;background:var(--bg2);border-left:3px solid var(--gold-dim);font-size:13px;color:var(--text-dim);line-height:1.35;margin:8px 0 12px}@media(max-width:390px){.admin-player{gap:6px;padding:7px}.admin-player-number{flex-basis:26px}.admin-player-controls .btn{font-size:11px;padding:3px 5px}}
   .settings-modal-content{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
   .settings-guide-head{display:flex;align-items:center;gap:12px;padding:14px 4px 10px;border-bottom:1px solid var(--line);margin-top:4px}
   .settings-guide-icon{width:42px;height:42px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--gold-dim);font-size:23px;flex-shrink:0}
@@ -736,6 +736,11 @@
     <div id="viewAdmin" class="hidden">
       <div class="block">
         <div class="block-header"><span class="bh-icon gold"></span>АДМИН-ПАНЕЛЬ</div>
+        <div class="admin-panel-hint">Быстрые переходы к нужному инструменту. Выбери игрока в списке — его ID автоматически подставится в поля управления.</div>
+        <div class="admin-shortcuts">
+          <button class="btn" onclick="adminJumpTo(1)">ИГРОКИ</button><button class="btn" onclick="adminJumpTo(2)">РЕСУРСЫ</button><button class="btn" onclick="adminJumpTo(3)">ПРЕДМЕТЫ</button>
+          <button class="btn" onclick="adminJumpTo(4)">БЛОКИРОВКА</button><button class="btn" onclick="adminJumpTo(5)">ПРОМОКОДЫ</button><button class="btn" onclick="adminJumpTo(7)">РАССЫЛКА</button>
+        </div>
         <div class="block" style="border:1px solid var(--ice);margin-top:10px"><div class="block-header"><span class="bh-icon ice"></span>ВИДИМОСТЬ МОЕГО АККАУНТА</div><div id="adminVisibilityStatus" style="font-size:14px;color:var(--text-dim);margin:8px 0">Проверяем настройки…</div><button id="adminVisibilityBtn" class="btn big ice" style="width:100%" onclick="adminToggleVisibility()">ЗАГРУЗКА…</button><div style="font-size:12px;color:var(--text-dim);margin-top:8px">Скрывает твой аккаунт из общего топа игроков. Админ-панель и сохранение останутся доступны.</div></div>
         <div class="block" style="border:1px solid var(--gold-dim);margin-top:10px"><div class="block-header"><span class="bh-icon gold"></span>БЕЗОПАСНОСТЬ БОТА</div><div style="font-size:13px;color:var(--text-dim);line-height:1.5;margin:8px 0">После добавления Secret <b>BOT_WEBHOOK_SECRET</b> в настройках Cloudflare нажми кнопку, чтобы переключить Telegram на новый защищённый webhook. Сам секрет никому не отправляй.</div><button id="adminWebhookBtn" class="btn" style="width:100%" onclick="adminSetupWebhook()">ПЕРЕПОДКЛЮЧИТЬ TELEGRAM WEBHOOK</button><div id="adminWebhookStatus" style="font-size:12px;color:var(--text-dim);margin-top:8px"></div></div><button class="btn" style="width:100%;margin-top:8px" onclick="adminPreviewFirstRunGuide()">ПРЕДПРОСМОТР ПЕРВОЙ МИНУТЫ</button>
         <div style="font-size:14px;color:var(--text-dim);margin-bottom:12px">Управление игроками. Все операции проверяются сервером.</div>
@@ -1543,6 +1548,7 @@ async function adminSetupWebhook(){
   }finally{if(btn)btn.disabled=false;}
 }
 async function adminToggleVisibility(){try{const btn=document.getElementById("adminVisibilityBtn"),hidden=btn?.dataset.hidden!=="1";await serverRequest("/api/admin/visibility",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hidden})});await adminLoadVisibility();showToast(hidden?"Ты скрыт из общего топа":"Ты снова виден в общем топе","success");if(document.getElementById("viewProfile")&&!document.getElementById("viewProfile").classList.contains("hidden"))renderLeaderboard();}catch(e){showToast("Ошибка: "+e.message,"error");}}
+function adminJumpTo(index){const root=document.getElementById("viewAdmin"),blocks=root?.querySelectorAll(":scope > .block");const target=blocks?.[index];if(target)target.scrollIntoView({behavior:"smooth",block:"start"});}
 let adminPlayersPage=0;
 let adminPlayersBusy=false;
 async function adminResetOwnProgress(){
@@ -1589,22 +1595,36 @@ async function adminSearchPlayers(reset=true){
     if(reset)list.replaceChildren();
     const players=Array.isArray(data.players)?data.players:[];
     if(!players.length&&reset)list.textContent="Игроки не найдены.";
-    for(const player of players){
-      const card=document.createElement("div");card.className="admin-player";
-      card.textContent=String(player.player_name||"Игрок")+" · ID: "+String(player.telegram_id)+" · Ур. "+String(player.level)+" · Очки "+String(player.score);
-      card.style.cursor="pointer";
-      card.addEventListener("click",()=>{
-        const target=document.getElementById("adminTarget");if(target)target.value=String(player.telegram_id||"");
-        const level=document.getElementById("adminLevelValue");if(level)level.value=String(player.level||1);
-        card.style.outline="1px solid var(--gold)";
-      });
+    players.forEach((player,index)=>{
+      const card=document.createElement("div");card.className="admin-player"+(player.hidden?" is-hidden":"");
+      const number=document.createElement("span");number.className="admin-player-number";number.textContent="#"+String(page*50+index+1);
+      const info=document.createElement("div");info.className="admin-player-info";
+      const name=document.createElement("strong");name.textContent=String(player.player_name||"Игрок");
+      const meta=document.createElement("span");meta.textContent="ID: "+String(player.telegram_id)+" · Ур. "+String(player.level)+" · Очки "+String(player.score);
+      const status=document.createElement("small");status.className="admin-player-status";status.textContent=player.hidden?"СКРЫТ ИЗ ТОПА":"ВИДЕН В ТОПЕ";
+      info.append(name,meta,status);
+      const controls=document.createElement("div");controls.className="admin-player-controls";
+      const select=document.createElement("button");select.type="button";select.className="btn small";select.textContent="ВЫБРАТЬ";
+      select.addEventListener("click",event=>{event.stopPropagation();const target=document.getElementById("adminTarget");if(target)target.value=String(player.telegram_id||"");const level=document.getElementById("adminLevelValue");if(level)level.value=String(player.level||1);document.querySelectorAll(".admin-player.selected").forEach(x=>x.classList.remove("selected"));card.classList.add("selected");});
+      const visibility=document.createElement("button");visibility.type="button";visibility.className="btn small "+(player.hidden?"ice":"");visibility.textContent=player.hidden?"ПОКАЗАТЬ":"СКРЫТЬ";
+      visibility.addEventListener("click",event=>{event.stopPropagation();adminSetPlayerVisibility(player.telegram_id,!player.hidden,visibility);});
+      controls.append(select,visibility);card.append(number,info,controls);
       list.appendChild(card);
-    }
+    });
     adminPlayersPage=page+1;
     if(count)count.textContent="Найдено: "+String(data.total||0)+" · Показано: "+String(Math.min((page+1)*50,Number(data.total)||0));
     if(more)more.style.display=data.hasMore?"block":"none";
   }catch(error){if(reset)list.textContent="Не удалось загрузить игроков.";showToast("Ошибка: "+String(error?.message||error),"error");}
   finally{adminPlayersBusy=false;}
+}
+async function adminSetPlayerVisibility(telegramId,hidden,button){
+  if(!isAdminUser()){showToast("Доступ запрещён","error");return;}
+  if(button)button.disabled=true;
+  try{
+    await serverRequest("/api/admin/player-visibility",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({telegramId:String(telegramId),hidden:!!hidden})});
+    showToast(hidden?"Игрок скрыт из общего топа":"Игрок снова виден в общем топе","success");
+    await adminSearchPlayers(true);
+  }catch(error){showToast("Не удалось изменить видимость: "+error.message,"error");if(button)button.disabled=false;}
 }
 function adminOpenAllPlayers(){const search=document.getElementById("adminSearch");if(search)search.value="";adminSearchPlayers(true);}
 function adminLoadMorePlayers(){adminSearchPlayers(false);}
@@ -3470,7 +3490,7 @@ let leaderboardRequestId = 0;
 async function getLeaderboard() {
   try {
     const result = await serverRequest('/api/leaderboard');
-    return Array.isArray(result?.players) ? result.players : [];
+    return Array.isArray(result?.players) ? result.players.slice(0,10) : [];
   } catch(error) {
     console.warn('Leaderboard unavailable:', error);
     return null;
@@ -3498,7 +3518,7 @@ async function renderLeaderboard() {
     box.appendChild(msg);
     return;
   }
-  players.forEach(player => {
+  players.slice(0,10).forEach(player => {
     const row = document.createElement('div');
     row.className = 'leaderboard-row';
     row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--border,rgba(255,255,255,.08))';
