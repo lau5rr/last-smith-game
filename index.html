@@ -738,12 +738,12 @@
         <div class="block-header"><span class="bh-icon gold"></span>АДМИН-ПАНЕЛЬ</div>
         <div class="admin-panel-hint">Быстрые переходы к нужному инструменту. Выбери игрока в списке — его ID автоматически подставится в поля управления.</div>
         <div class="admin-shortcuts">
-          <button class="btn" onclick="adminJumpTo(1)">ИГРОКИ</button><button class="btn" onclick="adminJumpTo(2)">РЕСУРСЫ</button><button class="btn" onclick="adminJumpTo(3)">ПРЕДМЕТЫ</button>
-          <button class="btn" onclick="adminJumpTo(4)">БЛОКИРОВКА</button><button class="btn" onclick="adminJumpTo(5)">ПРОМОКОДЫ</button><button class="btn" onclick="adminJumpTo(7)">РАССЫЛКА</button>
+          <button class="btn" onclick="adminJumpTo('adminPlayerTools')">ИГРОКИ</button><button class="btn" onclick="adminJumpTo('adminResources')">РЕСУРСЫ</button><button class="btn" onclick="adminJumpTo('adminItems')">ПРЕДМЕТЫ</button>
+          <button class="btn" onclick="adminJumpTo('adminModeration')">БЛОКИРОВКА</button><button class="btn" onclick="adminJumpTo('adminPromosSection')">ПРОМОКОДЫ</button><button class="btn" onclick="adminJumpTo('adminBroadcastSection')">РАССЫЛКА</button>
         </div>
         <div class="block" style="border:1px solid var(--ice);margin-top:10px"><div class="block-header"><span class="bh-icon ice"></span>ВИДИМОСТЬ МОЕГО АККАУНТА</div><div id="adminVisibilityStatus" style="font-size:14px;color:var(--text-dim);margin:8px 0">Проверяем настройки…</div><button id="adminVisibilityBtn" class="btn big ice" style="width:100%" onclick="adminToggleVisibility()">ЗАГРУЗКА…</button><div style="font-size:12px;color:var(--text-dim);margin-top:8px">Скрывает твой аккаунт из общего топа игроков. Админ-панель и сохранение останутся доступны.</div></div>
         <div class="block" style="border:1px solid var(--gold-dim);margin-top:10px"><div class="block-header"><span class="bh-icon gold"></span>БЕЗОПАСНОСТЬ БОТА</div><div style="font-size:13px;color:var(--text-dim);line-height:1.5;margin:8px 0">После добавления Secret <b>BOT_WEBHOOK_SECRET</b> в настройках Cloudflare нажми кнопку, чтобы переключить Telegram на новый защищённый webhook. Сам секрет никому не отправляй.</div><button id="adminWebhookBtn" class="btn" style="width:100%" onclick="adminSetupWebhook()">ПЕРЕПОДКЛЮЧИТЬ TELEGRAM WEBHOOK</button><div id="adminWebhookStatus" style="font-size:12px;color:var(--text-dim);margin-top:8px"></div></div><button class="btn" style="width:100%;margin-top:8px" onclick="adminPreviewFirstRunGuide()">ПРЕДПРОСМОТР ПЕРВОЙ МИНУТЫ</button>
-        <div style="font-size:14px;color:var(--text-dim);margin-bottom:12px">Управление игроками. Все операции проверяются сервером.</div>
+        <div id="adminPlayerTools" style="font-size:14px;color:var(--text-dim);margin-bottom:12px">Управление игроками. Все операции проверяются сервером.</div>
         <button class="btn big" style="width:100%;margin-bottom:10px" onclick="adminOpenAllPlayers()">ОТКРЫТЬ ВСЕХ ИГРОКОВ</button>
         <div class="search-bar"><input id="adminSearch" placeholder="Telegram ID или ник"><button class="btn small" onclick="adminSearchPlayers()">НАЙТИ</button></div>
         <div id="adminPlayers" class="block-empty-msg">Загрузка списка игроков…</div>
@@ -751,7 +751,7 @@
         <button id="adminLoadMore" class="btn small" style="width:100%;display:none;margin-top:8px" onclick="adminLoadMorePlayers()">ПОКАЗАТЬ ЕЩЁ</button>
       </div>
       <div class="block">
-        <div class="block-header"><span class="bh-icon green"></span>ВЫДАТЬ / СПИСАТЬ РЕСУРСЫ</div>
+        <div class="block-header" id="adminResources"><span class="bh-icon green"></span>ВЫДАТЬ / СПИСАТЬ РЕСУРСЫ</div>
         <input id="adminTarget" class="admin-input" placeholder="Telegram ID игрока" style="width:100%;margin-bottom:8px">
         <div class="admin-grid">
           <label>Золото<input id="adm_gold" type="number" value="0"></label><label>Снежинки<input id="adm_snowflakes" type="number" value="0"></label>
@@ -764,7 +764,7 @@
         <button class="btn big" style="width:100%;margin-top:12px" onclick="adminGrant()">ПРИМЕНИТЬ</button>
       </div>
       <div class="block">
-        <div class="block-header"><span class="bh-icon gold"></span>УРОВЕНЬ И ПРЕДМЕТЫ ИГРОКА</div>
+        <div class="block-header" id="adminItems"><span class="bh-icon gold"></span>УРОВЕНЬ И ПРЕДМЕТЫ ИГРОКА</div>
         <label>Установить уровень<input id="adminLevelValue" type="number" min="1" max="100000" value="1" class="admin-input" style="width:100%"></label>
         <button class="btn small" style="width:100%;margin-top:8px" onclick="adminSetPlayerLevel()">ИЗМЕНИТЬ УРОВЕНЬ</button>
         <label style="display:block;margin-top:12px">Тип предмета<select id="adminAssetType" class="admin-input" style="width:100%"><option value="monster">Питомец</option><option value="weapon">Оружие</option><option value="machine">Машина</option></select></label>
@@ -773,13 +773,13 @@
         <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" style="flex:1" onclick="adminAsset('grant')">ВЫДАТЬ</button><button class="btn small" style="flex:1" onclick="adminAsset('remove')">УДАЛИТЬ</button></div>
       </div>
       <div class="block">
-        <div class="block-header"><span class="bh-icon red"></span>УПРАВЛЕНИЕ ИГРОКОМ</div>
+        <div class="block-header" id="adminModeration"><span class="bh-icon red"></span>УПРАВЛЕНИЕ ИГРОКОМ</div>
         <button class="btn small" style="width:100%;margin-bottom:8px" onclick="adminPlayerAction('reset')">СБРОСИТЬ ПРОГРЕСС ИГРОКА</button>
         <button class="btn small" style="width:100%;margin-bottom:8px" onclick="adminPlayerAction('block')">ЗАБЛОКИРОВАТЬ ИГРОКА</button>
         <button class="btn small" style="width:100%" onclick="adminPlayerAction('unblock')">СНЯТЬ БЛОКИРОВКУ</button>
       </div>
       <div class="block">
-        <div class="block-header"><span class="bh-icon ice"></span>ПРОМОКОДЫ</div>
+        <div class="block-header" id="adminPromosSection"><span class="bh-icon ice"></span>ПРОМОКОДЫ</div>
         <input id="promoCode" class="admin-input" placeholder="Например WINTER2026" maxlength="40" style="width:100%;margin-bottom:8px">
         <div class="admin-grid">
           <label>Золото<input id="pr_gold" type="number" value="0"></label><label>Снежинки<input id="pr_snowflakes" type="number" value="0"></label>
@@ -796,7 +796,7 @@
       <div class="block"><button class="btn small" onclick="switchView('profile')">← В ПРОФИЛЬ</button></div>
 
       <div class="block">
-        <div class="block-header"><span class="bh-icon ice"></span>РАССЫЛКА В TELEGRAM-БОТ</div>
+        <div class="block-header" id="adminBroadcastSection"><span class="bh-icon ice"></span>РАССЫЛКА В TELEGRAM-БОТ</div>
         <div style="font-size:14px;color:var(--text-dim);line-height:1.45;margin-bottom:10px">Отправка сообщения игрокам, которые запускали бота. Если пользователь заблокировал бота, Telegram не доставит сообщение.</div>
         <textarea id="adminBroadcastText" class="admin-input" rows="5" maxlength="3500" placeholder="Напиши сообщение для всех игроков..." style="width:100%;resize:vertical"></textarea>
         <div id="adminBroadcastStatus" style="font-size:13px;color:var(--text-dim);margin:10px 0">Рассылка не запущена.</div>
@@ -1548,7 +1548,7 @@ async function adminSetupWebhook(){
   }finally{if(btn)btn.disabled=false;}
 }
 async function adminToggleVisibility(){try{const btn=document.getElementById("adminVisibilityBtn"),hidden=btn?.dataset.hidden!=="1";await serverRequest("/api/admin/visibility",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hidden})});await adminLoadVisibility();showToast(hidden?"Ты скрыт из общего топа":"Ты снова виден в общем топе","success");if(document.getElementById("viewProfile")&&!document.getElementById("viewProfile").classList.contains("hidden"))renderLeaderboard();}catch(e){showToast("Ошибка: "+e.message,"error");}}
-function adminJumpTo(index){const root=document.getElementById("viewAdmin"),blocks=root?.querySelectorAll(":scope > .block");const target=blocks?.[index];if(target)target.scrollIntoView({behavior:"smooth",block:"start"});}
+function adminJumpTo(id){const target=document.getElementById(id);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});}
 let adminPlayersPage=0;
 let adminPlayersBusy=false;
 async function adminResetOwnProgress(){
