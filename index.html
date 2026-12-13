@@ -90,6 +90,20 @@
     padding:10px 14px; outline:none; border-radius:2px; }
   .search-bar input:focus { border-color:var(--gold-dim); }
   .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-grid label{font-size:13px;color:var(--text-dim)}.admin-grid input,.admin-input{display:block;background:var(--bg2);border:2px solid var(--line);color:var(--text);font-family:VT323,monospace;font-size:17px;padding:9px;min-width:0;width:100%;margin-top:4px}.admin-player,.admin-promo{padding:10px;border:1px solid var(--line);margin:6px 0;background:var(--bg2);font-size:14px}.admin-player{cursor:pointer}
+  .settings-modal-content{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+  .settings-guide-head{display:flex;align-items:center;gap:12px;padding:14px 4px 10px;border-bottom:1px solid var(--line);margin-top:4px}
+  .settings-guide-icon{width:42px;height:42px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--gold-dim);font-size:23px;flex-shrink:0}
+  .settings-guide-title{color:var(--gold);font-size:17px;letter-spacing:.5px}
+  .settings-guide-topics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .settings-guide-topic{min-height:62px;padding:9px 10px;text-align:left;background:var(--bg2);border:1px solid var(--line);color:var(--text);font-family:'VT323';font-size:17px;line-height:1.2}
+  .settings-guide-topic:active{border-color:var(--gold);background:var(--panel2)}
+  .settings-guide-topic span{display:block;color:var(--text-dim);font-size:13px;margin-top:4px}
+  .settings-guide-detail{margin-top:12px;padding:13px;background:var(--bg2);border:1px solid var(--gold-dim);line-height:1.45}
+  .settings-guide-detail h3{color:var(--gold);font-size:21px;margin-bottom:9px}
+  .settings-guide-detail p{font-size:16px;margin:8px 0;color:var(--text)}
+  .settings-guide-detail .guide-tip{padding:9px;margin-top:10px;background:var(--panel);border-left:3px solid var(--gold);font-size:14px;color:var(--text-dim)}
+  .settings-guide-actions{display:flex;gap:8px;margin-top:12px}
+  .settings-guide-actions .btn{flex:1;min-width:0;font-size:14px;padding:9px 5px}
   .settings-option{padding:14px 4px;border-bottom:1px solid var(--line);font-size:17px}.settings-option label{display:flex;align-items:center;justify-content:space-between;gap:14px}.settings-option input{width:22px;height:22px;accent-color:var(--gold);flex-shrink:0}.settings-help{font-size:13px;color:var(--text-dim);line-height:1.35;margin-top:6px}html.compact-ui #main .block,body.compact-ui #main .block{padding:7px 9px!important;margin-bottom:7px!important}html.compact-ui #main .block-header,body.compact-ui #main .block-header{font-size:14px!important;margin-bottom:6px!important;padding-bottom:5px!important}html.compact-ui #main .btn,body.compact-ui #main .btn{min-height:36px!important;padding:6px 9px!important;font-size:13px!important}html.compact-ui #main .btn.big,body.compact-ui #main .btn.big{min-height:40px!important;padding:8px 12px!important;font-size:15px!important}html.compact-ui #main .row,body.compact-ui #main .row{padding:6px 8px!important;margin-bottom:5px!important}html.compact-ui #main .monster-grid,body.compact-ui #main .monster-grid{gap:6px!important}html.compact-ui #main .m-card,body.compact-ui #main .m-card{padding:6px 4px!important}html.compact-ui #main .tab,body.compact-ui #main .tab{min-height:38px!important;padding:5px 2px!important;font-size:11px!important}
   body.compact-ui #resources{padding:4px 0}body.compact-ui .res{padding:1px 2px}body.compact-ui .res-label{font-size:10px}body.compact-ui .res-val{font-size:16px}body.compact-ui #titleBar{padding:7px 10px}body.compact-ui #main{padding:8px 10px 130px}body.compact-ui .section{margin:9px 0 7px;font-size:13px}body.compact-ui .block{padding:9px;margin-bottom:8px}body.compact-ui .block-header{font-size:15px;margin-bottom:8px;padding-bottom:6px}body.compact-ui .row{padding:8px 10px;margin-bottom:6px;gap:8px}body.compact-ui .btn{min-height:40px;padding:8px 11px;font-size:14px}body.compact-ui .btn.big{padding:10px 16px;font-size:17px}body.compact-ui .tab{min-height:42px;padding:7px 2px;font-size:12px}body.compact-ui .tab-row.main .tab{padding:8px 2px;font-size:12px}body.compact-ui .tab-row.sub .tab{padding:7px 2px;font-size:12px}body.compact-ui .modal-content{padding:14px}body.compact-ui .monster-grid{gap:7px}body.compact-ui .m-card{padding:8px 5px}body.compact-ui .m-sprite{width:54px;height:54px}
   .search-bar select { background:var(--bg2); border:2px solid var(--line);
@@ -885,11 +899,13 @@
 </div>
 
 <div class="modal hidden" id="playerSettingsModal">
-  <div class="modal-content">
+  <div class="modal-content settings-modal-content">
     <button class="close-btn" onclick="closeModal(&quot;playerSettingsModal&quot;)">×</button>
     <h2>НАСТРОЙКИ</h2>
     <div class="settings-option"><label><span>Компактный интерфейс</span><input id="settingCompact" type="checkbox" onchange="updatePlayerSetting(&quot;compactUI&quot;,this.checked)"></label><div class="settings-help">Уменьшает панели, кнопки и отступы, чтобы больше помещалось на экране.</div></div>
-    <button class="btn big" style="width:100%;margin-top:16px" onclick="replayFirstRunGuide()">⚒ ПРОЙТИ ОБУЧЕНИЕ ЗАНОВО</button>
+    <div class="settings-guide-head"><div class="settings-guide-icon">📖</div><div><div class="settings-guide-title">ОБУЧЕНИЕ И СПРАВОЧНИК</div><div class="settings-help">Выбери тему, чтобы разобраться в механиках. Прогресс не сбрасывается.</div></div></div>
+    <div id="settingsGuideTopics" class="settings-guide-topics"></div>
+    <div id="settingsGuideDetail" class="settings-guide-detail hidden"></div>
     <button class="btn" style="width:100%;margin-top:16px" onclick="closeModal(&quot;playerSettingsModal&quot;)">ГОТОВО</button>
   </div>
 </div>
@@ -4183,8 +4199,43 @@ const PLAYER_SETTINGS_KEY='lastSmithPlayerSettings';
 const DEFAULT_PLAYER_SETTINGS={compactUI:false};
 function getPlayerSettings(){try{return {...DEFAULT_PLAYER_SETTINGS,...JSON.parse(localStorage.getItem(PLAYER_SETTINGS_KEY)||'{}')};}catch(e){return {...DEFAULT_PLAYER_SETTINGS};}}
 function applyPlayerSettings(){const s=getPlayerSettings();document.documentElement.classList.toggle('compact-ui',!!s.compactUI);document.body.classList.toggle('compact-ui',!!s.compactUI);}
-function openPlayerSettings(){const s=getPlayerSettings();document.getElementById('settingCompact').checked=!!s.compactUI;document.getElementById('playerSettingsModal').classList.remove('hidden');}
+function openPlayerSettings(){const s=getPlayerSettings();document.getElementById('settingCompact').checked=!!s.compactUI;renderSettingsGuide();document.getElementById('playerSettingsModal').classList.remove('hidden');}
 function updatePlayerSetting(key,value){if(key!=='compactUI')return;const s=getPlayerSettings();s.compactUI=!!value;localStorage.setItem(PLAYER_SETTINGS_KEY,JSON.stringify(s));applyPlayerSettings();showToast('Компактный интерфейс '+(s.compactUI?'включён':'выключен'),'success');}
+const SETTINGS_GUIDE = [
+  {id:'basics',icon:'⚒️',title:'Начало и ресурсы',sub:'Что означают ресурсы',view:'dig',body:['В верхней панели всегда видны основные запасы: руда, уголь, металл, кристаллы и энергия. Золото и уровень отображают общий прогресс.','Ресурсы нужны для рецептов в кузне. Следи за запасами перед созданием предметов и яиц.'],tip:'Если нужного материала мало — отправь свободных питомцев на его добычу.',button:'ОТКРЫТЬ ДОБЫЧУ'},
+  {id:'pets',icon:'🐾',title:'Обитатели и яйца',sub:'Инкубатор и питомцы',view:'monsters',body:['Яйца хранятся в блоке «Яйца в инвентаре». Нажми на яйцо, чтобы поместить его в инкубатор.','В инкубаторе одновременно помещается до трёх яиц. Когда вылупление завершится, забери нового обитателя.','У питомцев разные характеристики: атака помогает в боях, а показатель добычи определяет полезность при сборе ресурсов.'],tip:'Собирай разных питомцев: одни лучше подходят для добычи, другие — для арены.',button:'ОТКРЫТЬ ОБИТАТЕЛЕЙ'},
+  {id:'dig',icon:'⛏️',title:'Добыча ресурсов',sub:'Назначение питомцев',view:'dig',body:['Открой вкладку «Копать». Тапни по свободному питомцу — он начнёт добывать ресурс.','Повторный тап по назначенному питомцу снимает его с добычи. Количество занятых мест и доход в секунду показаны прямо в разделе.','Питомцы продолжают приносить ресурсы и во время твоего отсутствия — результат начисляется при возвращении.'],tip:'Проверяй доход в секунду и распределяй питомцев так, чтобы хватало материалов для нужных рецептов.',button:'ПЕРЕЙТИ К ДОБЫЧЕ'},
+  {id:'forge',icon:'🔥',title:'Кузня и крафт',sub:'Яйца и оружие',view:'forge',body:['В разделе «Кузня» находятся рецепты создания яиц и оружия.','Перед созданием проверь стоимость рецепта и наличие всех необходимых ресурсов. После подтверждения материалы будут потрачены.','Новое оружие помогает подготовить питомцев к более сложным волнам арены.'],tip:'Не расходуй весь запас редкого ресурса на один рецепт — сначала реши, что сейчас важнее для развития.',button:'ОТКРЫТЬ КУЗНЮ'},
+  {id:'arena',icon:'⚔️',title:'Арена',sub:'Бойцы и волны',view:'arena',body:['Сначала выбери питомца, которого отправишь в бой. Затем выбери доступную волну.','Когда боец и волна выбраны, нажми «В бой». Сила питомца и его подготовка влияют на результат.','Максимальная пройденная волна отображается в профиле.'],tip:'Если волна слишком сложная, вернись к добыче и крафту, чтобы усилить команду.',button:'ОТКРЫТЬ АРЕНУ'},
+  {id:'event',icon:'❄️',title:'Зимний ивент',sub:'Боссы и снежинки',view:'event',body:['В зимнем событии можно сражаться с ледяными боссами и получать снежинки.','Снежинки используются в специальной лавке для обмена на зимние яйца.','Событие рассчитано на опытных кузнецов: перед боем оцени силу своей команды.'],tip:'Сначала усили питомцев и оружие в обычных разделах, а затем пробуй одолеть ледяных владык.',button:'ОТКРЫТЬ ИВЕНТ'},
+  {id:'collection',icon:'📚',title:'Коллекция и оружие',sub:'Что уже собрано',view:'collection',body:['В коллекции можно просматривать собранных обитателей и оружие. Для удобства доступны поиск и фильтры по редкости.','Текущий арсенал находится во вкладке «Оружие». Там можно посмотреть имеющиеся предметы.'],tip:'Заглядывай в коллекцию после вылупления яиц и создания нового оружия.',button:'ОТКРЫТЬ КОЛЛЕКЦИЮ'},
+  {id:'progress',icon:'🏆',title:'Задания и профиль',sub:'Награды и рекорды',view:'profile',body:['В профиле отображаются уровень, опыт, время в игре, количество питомцев и оружия, а также рекорд арены.','Здесь же находятся ежедневные награды, таблица рекордов и приглашение друзей.','Вкладка «Задания» показывает ежедневные цели и награды за их выполнение.'],tip:'Забирай ежедневные награды и проверяй задания при каждом возвращении в игру.',button:'ОТКРЫТЬ ПРОФИЛЬ'}
+];
+function renderSettingsGuide(){
+  const list=document.getElementById('settingsGuideTopics'),detail=document.getElementById('settingsGuideDetail');
+  if(!list||!detail)return;
+  detail.classList.add('hidden');list.classList.remove('hidden');
+  list.innerHTML='';
+  SETTINGS_GUIDE.forEach(topic=>{
+    const b=document.createElement('button');b.type='button';b.className='settings-guide-topic';
+    b.innerHTML=topic.icon+' '+topic.title+'<span>'+topic.sub+'</span>';
+    b.onclick=()=>openSettingsGuideTopic(topic.id);list.appendChild(b);
+  });
+}
+function openSettingsGuideTopic(id){
+  const topic=SETTINGS_GUIDE.find(x=>x.id===id);if(!topic)return;
+  const list=document.getElementById('settingsGuideTopics'),detail=document.getElementById('settingsGuideDetail');
+  if(!list||!detail)return;
+  list.classList.add('hidden');detail.classList.remove('hidden');
+  detail.innerHTML='';
+  const title=document.createElement('h3');title.textContent=topic.icon+' '+topic.title;detail.appendChild(title);
+  topic.body.forEach(line=>{const p=document.createElement('p');p.textContent=line;detail.appendChild(p);});
+  const tip=document.createElement('div');tip.className='guide-tip';tip.textContent='СОВЕТ КУЗНЕЦУ: '+topic.tip;detail.appendChild(tip);
+  const actions=document.createElement('div');actions.className='settings-guide-actions';
+  const back=document.createElement('button');back.className='btn';back.textContent='← ТЕМЫ';back.onclick=renderSettingsGuide;
+  const go=document.createElement('button');go.className='btn primary';go.textContent=topic.button;go.onclick=()=>{closeModal('playerSettingsModal');switchView(topic.view);};
+  actions.append(back,go);detail.appendChild(actions);
+}
 function replayFirstRunGuide(){const modal=document.getElementById('playerSettingsModal');if(modal)modal.classList.add('hidden');if(!state.started){showToast('Сначала начни новую игру.','error');return;}firstRunPreviewMode=true;firstRunIndex=0;renderFirstRunGuide();const overlay=document.getElementById('firstRunGuide');if(overlay)overlay.classList.remove('hidden');}
 
 /* ===== ПРОФИЛЬ ===== */
